@@ -21,7 +21,7 @@ def page(fname,title,desc,body,head_extra=''):
 <meta name="theme-color" content="#1f1a63">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="https://edengoeshome.com/images/cover.jpg">
+<meta property="og:image" content="https://edengoeshome.com/images/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -58,7 +58,7 @@ def dates_cards():
 
 ld='''<script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-'''+',\n'.join(f'''{{"@type":"TheaterEvent","name":"Eden Goes Home","startDate":"2026-12-{d}T{t}-05:00","eventStatus":"https://schema.org/EventScheduled","location":{{"@type":"Place","name":"Teatro LATEA","address":{{"@type":"PostalAddress","streetAddress":"107 Suffolk St","addressLocality":"New York","addressRegion":"NY","addressCountry":"US"}}}},"performer":{{"@type":"Person","name":"Lena Streitwieser"}},"image":"https://edengoeshome.com/images/cover.jpg","offers":{{"@type":"Offer","url":"{TIX}"}}}}''' for d,t in [('08','21:00:00'),('09','18:30:00'),('12','16:30:00')])+'\n]}\n</script>\n'
+'''+',\n'.join(f'''{{"@type":"TheaterEvent","name":"Eden Goes Home","startDate":"2026-12-{d}T{t}-05:00","eventStatus":"https://schema.org/EventScheduled","location":{{"@type":"Place","name":"Teatro LATEA","address":{{"@type":"PostalAddress","streetAddress":"107 Suffolk St","addressLocality":"New York","addressRegion":"NY","addressCountry":"US"}}}},"performer":{{"@type":"Person","name":"Lena Streitwieser"}},"image":"https://edengoeshome.com/images/og.jpg","offers":{{"@type":"Offer","url":"{TIX}"}}}}''' for d,t in [('08','21:00:00'),('09','18:30:00'),('12','16:30:00')])+'\n]}\n</script>\n'
 
 
 SYN="When Trinity College Dublin student Eden Summers unexpectedly has to move back &lsquo;home&rsquo; to her small town in the U.S. due to her grandmother&rsquo;s illness, she struggles to navigate balancing family, friends, and school with her dream of a bigger future. Exploring themes of generational tension, socio-economic status, mental health, and national identity, <em>Eden Goes Home</em> is a moving new musical by Lena Streitwieser."
@@ -73,7 +73,7 @@ index=f"""<section class="hero">
 <div class="btns"><a class="btn" href="{TIX}">Get tickets</a><a class="btn alt" href="support.html">Donate</a></div>
 <div class="count" id="countdown" aria-label="Countdown to opening night"><div><b>&middot;</b><span>days</span></div><div><b>&middot;</b><span>hrs</span></div><div><b>&middot;</b><span>min</span></div><div><b>&middot;</b><span>sec</span></div></div>
 </div>
-<div class="poster-wrap"><img class="poster" src="images/cover.jpg" width="1000" height="1000" alt="Eden Goes Home cover art: the title above a purple house silhouette with a green figure standing inside it, set over a map of Ireland with a small paper airplane."></div>
+<div class="poster-wrap"><img class="poster" src="images/poster.webp" width="684" height="964" alt="Eden Goes Home, a new musical by Lena Streitwieser: an oil-painted airplane window looking out over clouds at sunset."></div>
 </div><div class="torn"></div></section>
 <section class="sheet" id="tickets"><div class="wrap">
 <h2>Performances</h2>
@@ -142,7 +142,7 @@ BAND=[
 ('&Oacute;rla Meyers','Piano, Band Lead',"&Oacute;rla is the pianist for <em>Eden Goes Home</em>. She is a senior in the Dual BA program between Sciences Po Paris and Columbia University. &Oacute;rla studies Political Science but music is where most of her energy goes these days. She grew up immersed in both NYC&rsquo;s classical music scene and the rich traditional music of Ireland, where her parents now live. This summer, she wrote and recorded original music, a challenging but exciting experience. She feels lucky to have been exposed to a wide variety of music genres over the years, and even luckier that she gets to add musical theatre to that list with <em>Eden Goes Home</em>!"),
 ('Jonathan Parker','Bass',"Jonathan Parker is a New York City based bassist whose work spans musical theatre, orchestral performance, and jazz. His credits include Bright Star, Kinky Boots, Rent, and Hairspray, as well as performances with the Salisbury Symphony and Knoxville Opera. Notable performances and tours with Doc Severinsen, Mike Flanigin, and Sue Foley. He holds a Master of Music in Jazz Performance from the University of Tennessee, Knoxville. He is excited to be a part of <em>Eden Goes Home</em>!"),
 ('Benjamin Warshavsky','Guitar',''),
-('Miranda Hall','Violin',''),
+('Miranda Hall Jim&eacute;nez','Violin',"Miranda Hall Jim&eacute;nez (she/they) is an Afro-Latine actor, musician, and movement artist based in Brooklyn, New York. They graduated from The University of Maryland, College Park in 2020 with a B.A. in Theatre Performance and was a KCACTF Irene Ryan Finalist. She has performed across the DMV with The Kennedy Center, The National Portrait Gallery, and We Happy Few. Since relocating to New York City, Miranda has performed and collaborated with Roundabout Theatre Company, New Georges, National Black Theatre, The Drama League and The People&rsquo;s Theater. When not performing, find Miranda dancing Brazilian Zouk and Salsa in the East Village."),
 ]
 import re as _re
 def _initials(n):
