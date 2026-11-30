@@ -22,8 +22,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${NEOCITIES_API_KEY:-}" ]; then
-            echo "NEOCITIES_API_KEY_EDENGOESHOME secret is not set." >&2
-            exit 1
+            echo "NEOCITIES_API_KEY_EDENGOESHOME secret is not set; skipping the edengoeshome.com upload."
+            exit 0
           fi
           root=src/building/edengoeshome
           batch=(); size=0
