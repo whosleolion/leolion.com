@@ -5,6 +5,7 @@ FA='https://fundraising.fracturedatlas.org/eden-goes-home/campaigns/1019a599-339
 TIX='https://innovationtickets.com/product/eden-goes-home/'
 NYTF='https://newyorktheaterfestival.com/eden-goes-home/'
 IG='https://www.instagram.com/edengoeshome/'
+TT='https://www.tiktok.com/@edengoeshomemusical'
 PAGES=[('index.html','Home'),('about.html','About'),('artists.html','Artists'),('support.html','Support')]
 
 def page(fname,title,desc,body,head_extra=''):
@@ -14,8 +15,8 @@ def page(fname,title,desc,body,head_extra=''):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- STAGING: remove this noindex line when the site is ready to be found by search engines -->
-<meta name="robots" content="noindex">
+<link rel="canonical" href="https://edengoeshome.com/{'' if fname=='index.html' else fname}">
+<meta property="og:url" content="https://edengoeshome.com/{'' if fname=='index.html' else fname}">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta name="theme-color" content="#1f1a63">
@@ -42,7 +43,7 @@ def page(fname,title,desc,body,head_extra=''):
 <p><em>Eden Goes Home</em> is a new musical by Lena Streitwieser, fully staged at Winterfest, presented by the <a href="{NYTF}">New York Theater Festival</a>, December 2026.</p>
 </div>
 <div>
-<p><a href="{IG}">Instagram @edengoeshome</a><br><a href="{TIX}">Tickets</a> &middot; <a href="{FA}">Donate</a></p>
+<p><a href="{IG}">Instagram @edengoeshome</a> &middot; <a href="{TT}">TikTok @edengoeshomemusical</a><br><a href="{TIX}">Tickets</a> &middot; <a href="{FA}">Donate</a></p>
 <p class="credits">Website by <a href="https://leolion.com">Leo Lion</a>.</p>
 </div></div></footer>
 <script src="js/site.js"></script>
@@ -196,6 +197,8 @@ support=head('Support the Show')+f"""
 </div>
 <div class="btns"><a class="btn" href="{FA}">Donate</a></div></div></section>"""
 
+open(os.path.join(OUT,'robots.txt'),'w').write('User-agent: *\nAllow: /\n\nSitemap: https://edengoeshome.com/sitemap.xml\n')
+open(os.path.join(OUT,'sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>https://edengoeshome.com/{u}</loc></url>\n' for u in ['','about.html','artists.html','support.html'])+'</urlset>\n')
 for f,t,d,b,h in [
  ('index.html','Eden Goes Home — A New Musical','A new musical by Lena Streitwieser. Winterfest, Dec 8–12, 2026, Teatro LATEA, New York. Tickets and donations.',index,ld),
  ('about.html','About — Eden Goes Home','The story of Eden Goes Home and the road to Winterfest 2026.',about,''),
