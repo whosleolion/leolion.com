@@ -151,3 +151,22 @@ html,body{overflow-x:hidden}
 }
 @media(max-width:360px){.nav li a{padding:6px 8px;font-size:.85rem}.wrap{padding:0 14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+
+/* rehearsal photos */
+.rehearsal{padding-bottom:56px}
+.strip{list-style:none;margin:8px 0 0;padding:14px max(20px,calc((100vw - var(--maxw))/2 + 20px)) 24px;display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.strip li{flex:0 0 auto;scroll-snap-align:start}
+.strip li:nth-child(odd) .print{transform:rotate(-1.6deg)}
+.strip li:nth-child(even) .print{transform:rotate(1.4deg)}
+.print{display:block;background:#fff;padding:10px 10px 12px;box-shadow:5px 6px 0 rgba(31,26,99,.28);transition:transform .2s}
+.print:hover,.print:focus-visible{transform:rotate(0) scale(1.03)!important}
+.print img{height:300px;width:auto;display:block}
+.banner{margin:6px 0 30px;background:#fff;padding:10px 10px 8px;box-shadow:6px 7px 0 rgba(31,26,99,.28);transform:rotate(-.4deg)}
+.banner img{width:100%;height:auto;display:block}
+.banner figcaption{font-size:.85rem;color:#555;padding-top:6px;text-align:right}
+.lightbox{border:0;padding:0;background:transparent;max-width:94vw;max-height:92vh}
+.lightbox::backdrop{background:rgba(20,16,60,.85)}
+.lightbox img{max-width:94vw;max-height:86vh;display:block;border:8px solid #fff}
+.lightbox button{position:fixed;top:14px;right:18px;font:800 1rem "Nunito",sans-serif;background:var(--gold);color:var(--navy);border:3px solid var(--navy);border-radius:99px;padding:8px 16px;cursor:pointer}
+@media(max-width:780px){.print img{height:220px}.strip{gap:18px}.banner{margin-bottom:22px}}
+@media(prefers-reduced-motion:reduce){.print{transition:none}}

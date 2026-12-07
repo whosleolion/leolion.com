@@ -65,6 +65,22 @@ ld='''<script type="application/ld+json">
 SYN="When Trinity College Dublin student Eden Summers unexpectedly has to move back &lsquo;home&rsquo; to her small town in the U.S. due to her grandmother&rsquo;s illness, she struggles to navigate balancing family, friends, and school with her dream of a bigger future. Exploring themes of generational tension, socio-economic status, mental health, and national identity, <em>Eden Goes Home</em> is a moving new musical by Lena Streitwieser."
 CREDIT='<p class="small">Description by Bella Littler.</p>'
 
+
+REH_ALT=['Two actors lying head to head on the rehearsal-room floor, smiling up at the camera',
+ 'Two actors mid-dance in a sunny rehearsal studio',
+ 'The ensemble striking a pose with arms raised',
+ 'The pianist smiling at an upright piano',
+ 'Three band members with guitar and violin behind music stands',
+ 'Two cast members pulling faces during a break',
+ 'Two actors rehearsing a dance step together',
+ 'Cast members lounging on the floor between scenes']
+def strip():
+    items=''.join(f'<li><a class="print" href="images/rehearsal/rehearsal-{i}.webp"><img src="images/rehearsal/rehearsal-{i}.webp" alt="{a}" loading="lazy" decoding="async"></a></li>' for i,a in enumerate(REH_ALT,1))
+    return f'''<section class="sheet rehearsal"><div class="wrap"><h2>In Rehearsal</h2></div>
+<ul class="strip" aria-label="Rehearsal photos">{items}</ul></section>'''
+def banner(name,alt):
+    return f'<figure class="banner"><img src="images/rehearsal/banner-{name}.webp" alt="{alt}" width="1800" height="787" loading="lazy" decoding="async"><figcaption>In rehearsal, fall 2026</figcaption></figure>'
+
 index=f"""<section class="hero">
 <div class="wrap"><div>
 <span class="eyebrow">A new musical &middot; Winterfest 2026</span>
@@ -82,6 +98,7 @@ index=f"""<section class="hero">
 {dates_cards()}
 <div class="btns"><a class="btn" href="{TIX}">Buy tickets</a></div>
 </div></section>
+{strip()}
 <section class="bricks"><div class="wrap two">
 <div><h2>What is Eden Goes Home?</h2>
 <p>{SYN}</p>{CREDIT}
@@ -99,8 +116,8 @@ about=head('About the Show')+f"""
 <div><p><em>Eden Goes Home</em> may only focus on one family, but their struggles serve as a microcosm of broader societal issues. As Eden and her family grapple with the domestic changes brought about by their financial, emotional, and personal strife, they eventually learn to lean on each other rather than mourning in isolation. When the lights dim and the music swells, the audience will grieve and laugh with the Summers family on stage. Ultimately, both the characters on the stage and the viewers in the audience will be transformed.</p>
 <p style="margin-top:24px"><span class="tag">Generational tension</span><span class="tag">Socio-economic status</span><span class="tag">Mental health</span><span class="tag">National identity</span></p></div>
 </div></section>
-<section class="bricks"><div class="wrap two">
-<div><h2>Eden Goes Home&rsquo;s Journey!</h2>
+<section class="bricks"><div class="wrap"><h2>Eden Goes Home&rsquo;s Journey!</h2>{banner('about','The ensemble striking a pose with arms raised in the rehearsal studio')}</div><div class="wrap two">
+<div>
 <p><em>Eden Goes Home</em> began with a single song. Director Lena Streitwieser wrote what would eventually become &ldquo;Putting on a Show,&rdquo; a crucial song for Eden near the beginning of the musical. When Lena&rsquo;s parents heard the song, they remarked that it sounded like it belonged in a musical, and that small observation sparked the idea for <em>Eden Goes Home</em>.</p>
 <p>Like Eden, Lena attended college abroad and found herself grappling with the question of what &ldquo;home&rdquo; really means. From that starting point, the musical grew through writing, collaboration, and the work of an all-female production team.</p></div>
 <div>
@@ -169,12 +186,12 @@ def roster(people):
 
 artists=head('The Artists')+f"""
 <section class="sheet"><div class="wrap"><h2>Crew</h2>{roster(CREW)}</div></section>
-<section class="bricks"><div class="wrap"><h2>Cast</h2>{roster(CAST)}</div></section>
-<section class="sheet"><div class="wrap"><h2>Band</h2>{roster(BAND)}</div></section>"""
+<section class="bricks"><div class="wrap"><h2>Cast</h2>{banner('cast','Cast members lounging on the rehearsal-room floor')}{roster(CAST)}</div></section>
+<section class="sheet"><div class="wrap"><h2>Band</h2>{banner('band','Band members with guitar and violin at rehearsal')}{roster(BAND)}</div></section>"""
 
 support=head('Support the Show')+f"""
 <section class="sheet"><div class="wrap two">
-<div><h2>What Your Gift Supports</h2>
+<div><h2>What Your Gift Supports</h2>{banner('support','The band and cast rehearsing together in the studio')}
 <p>Bringing a new musical from an idea to a fully staged production takes the work of many artists and collaborators. Your gift directly supports the people who make that work possible.</p>
 <p>Campaign funds will help us compensate the artists and creative team behind <em>Eden Goes Home</em>, while maintaining equal pay, union compliance, and the high production value that this project deserves. Your contribution helps make sure that every part of the process, from the performers onstage to the designers, musicians, technicians, and creative team behind the scenes, is treated as essential to the creation of the show.</p>
 <p>By supporting <em>Eden Goes Home</em>, you aren&rsquo;t simply helping us put on a performance. You&rsquo;re helping an original musical take its next step toward a larger life.</p>
