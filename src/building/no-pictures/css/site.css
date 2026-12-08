@@ -137,14 +137,15 @@ h1, h2, h3, p { margin: 0; }
 
 .hero__echo { position: absolute; left: 0; right: 0; top: 92%; z-index: 1; opacity: .16; pointer-events: none; user-select: none; filter: blur(calc(1px + var(--fog) * 3px)); }
 
-.hero__cast {
-  position: relative; z-index: 2; width: min(1100px, 100%); margin: 0 auto; align-self: end;
-  height: clamp(240px, 39vh, 450px);
+.hero__cast {                                     /* sized by height, so short windows never let the faces swallow the title */
+  --h: clamp(240px, 47vh, 560px);
+  position: relative; z-index: 2; width: 100%; margin: 0 auto; align-self: end; height: var(--h); margin-bottom: 5.4rem;
+  display: flex; justify-content: center; align-items: flex-end;
 }
-.hero__cast img { position: absolute; bottom: 0; --shade: drop-shadow(0 16px 24px rgba(91, 22, 80, .25)); }
-.hero__cast .c-mid { left: 50%; width: min(52%, 540px); transform: translateX(-50%); z-index: 3; }
-.hero__cast .c-left { left: 2%; width: min(34%, 360px); z-index: 2; }
-.hero__cast .c-right { right: 2%; width: min(34%, 360px); z-index: 2; }
+.hero__cast img { position: relative; width: auto; max-width: none; --shade: drop-shadow(0 16px 24px rgba(91, 22, 80, .25)); }
+.hero__cast .c-mid { order: 2; height: var(--h); z-index: 3; }
+.hero__cast .c-left { order: 1; height: calc(var(--h) * .6); margin-right: calc(var(--h) * -.14); z-index: 2; }
+.hero__cast .c-right { order: 3; height: calc(var(--h) * .86); margin-left: calc(var(--h) * -.1); z-index: 2; }
 
 .hero__when {
   position: absolute; z-index: 4; left: 0; right: 0; bottom: 0;
@@ -275,10 +276,7 @@ html.fog-wall, html.fog-wall body { overflow: hidden; height: 100%; }
   .hero__echo { display: none; }
   .hero { min-height: 0; }
   .hero__tag { margin-bottom: 2.2rem; }
-  .hero__cast { height: clamp(330px, 50vh, 480px); margin-top: .5rem; }
-  .hero__cast .c-mid { width: 78%; }
-  .hero__cast .c-left { width: 44%; left: -6%; }
-  .hero__cast .c-right { width: 44%; right: -6%; }
+  .hero__cast { --h: 228px; margin-top: .5rem; margin-bottom: 9.6rem; }
   .hero__when { border-radius: 40% 40% 0 0 / 14% 14% 0 0; padding: 1rem 0 1.2rem; }
   .show__grid, .artist .wrap, .foot .wrap { grid-template-columns: 1fr; }
   .show__finger { justify-self: center; max-width: 320px; }
