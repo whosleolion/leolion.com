@@ -300,10 +300,80 @@ html.fog-wall, html.fog-wall body { overflow: hidden; height: 100%; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tickets .stubs { margin-top: 0; }
 .show__warn { font-size: .9rem; color: var(--plum-2); }
-@media (max-width: 560px) { .credits__list { grid-template-columns: 1fr; } }
-@media (max-width: 560px) {
-  .hero__praise { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .hero__praise li { padding: 0 .6rem; }
-  .hero__praise strong { white-space: normal; font-size: .9rem; line-height: 1.15; }
-  .hero__praise span { font-size: .75rem; }
+
+/* ---------- phone pass ---------- */
+main { overflow-x: clip; }
+@media (max-width: 900px) {
+  .hero__grid { container-type: inline-size; }
+}
+@media (max-width: 640px) {
+  :root { --wrap: min(1240px, 100% - 2.5rem); }
+
+  /* nav: one clean line */
+  .nav { height: 58px; }
+  .brand { font-size: .95rem; line-height: .92; }
+  .brand b { display: none; }
+  .nav .btn { white-space: nowrap; min-height: 2.5rem; padding: .45rem .95rem; font-size: .8rem; }
+
+  /* hero: title, cast, then the when + praise */
+  .hero { padding: calc(58px + 1.6rem) 0 3.2rem; }
+  .hero__grid { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .hero__copy { display: contents; }
+  .hero__by { order: 1; font-size: .95rem; margin-bottom: .7rem; }
+  .hero h1 { order: 2; font-size: 10.9cqi; }
+  .hero h1 span:nth-child(2) { margin-left: .2em; }
+  .hero__tag { order: 3; margin-top: 1.1rem; font-size: 1.2rem; }
+  .hero__stage { order: 4; height: 360px; margin: 1.2rem -1.25rem 0; }
+  .hero__blob { inset: 8% 4% 0 10%; }
+  .hero__stage .c-mid { left: 22%; }
+  .hero__stage .c-right { right: 0; }
+  .hero__stage .c-left { left: 0; }
+  .hero__badge { width: 5.6rem; font-size: .85rem; padding: .8em; left: 1.25rem; top: 4%; }
+  .hero__when { order: 5; margin-top: 1.4rem; display: grid; gap: 1rem; }
+  .when { font-size: 2.1rem; }
+  .when small { font-size: .82rem; }
+  .hero__praise {
+    order: 6; margin-top: 1.8rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 2px solid var(--plum); padding-top: 1rem;
+  }
+  .hero__praise li { padding: 0 .5rem; align-items: center; text-align: center; border-left: 1.5px solid rgba(90, 22, 80, .35); }
+  .hero__praise li:first-child { padding-left: 0; }
+  .hero__praise span { font-size: .72rem; letter-spacing: .02em; }
+  .hero__praise strong { font-size: .98rem; font-stretch: 75%; white-space: nowrap; }
+
+  /* tickets */
+  .tickets { padding: 3.6rem 0 3.2rem; }
+  .stubs { gap: 1.6rem; }
+  .stub:nth-child(1), .stub:nth-child(2) { transform: none; }
+  .stub__main { padding: 1.4rem 1.5rem 1.3rem; }
+  .stub__date { font-size: 3.6rem; }
+  .stub__go { padding: 1rem 1.2rem 1.2rem; }
+
+  /* the show */
+  .show { padding: 3.6rem 0 3.4rem; }
+  .show .kicker { margin-bottom: 1.1rem; font-size: 1.05rem; }
+  .statement { font-size: 2.15rem; max-width: none; }
+  .statement .w { opacity: 1; }
+  .show__copy { margin-top: 1.6rem; font-size: 1.05rem; line-height: 1.55; }
+  .show__copy .btn { margin-top: 1.6rem; }
+  .show__finger { width: 72%; max-width: 280px; margin: .4rem auto 0; transform: rotate(3deg); }
+
+  /* credits: compact two-up */
+  .credits { padding: 2.8rem 0 3rem; }
+  .credits__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem 1.2rem; }
+  .credits__list div { padding-top: .7rem; }
+  .credits__list dt { font-size: .68rem; }
+  .credits__list dd { font-size: 1.05rem; font-stretch: 100%; line-height: 1.15; }
+
+  /* artist */
+  .artist { padding: 3.4rem 0 3.6rem; }
+  .artist .wrap { gap: 1.8rem; }
+  .artist__photo { width: 82%; margin: 0 auto; }
+  .artist__photo::before { inset: 10% -4% -2% 4%; }
+  .artist h2 { font-size: 2.9rem; }
+  .artist__bio { margin-top: 1.2rem; font-size: 1.05rem; line-height: 1.55; }
+
+  /* footer */
+  .foot { padding: 2.6rem 0 2.8rem; }
+  .foot .wrap { gap: 1.6rem; }
 }
