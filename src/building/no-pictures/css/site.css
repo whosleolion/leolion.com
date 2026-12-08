@@ -302,3 +302,6 @@ html.fog-wall, html.fog-wall body { overflow: hidden; height: 100%; }
   .btn, .stub, .print, .print img { transition: none; }
   .statement .w { opacity: 1; }
 }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tickets .stubs { margin-top: 0; }
