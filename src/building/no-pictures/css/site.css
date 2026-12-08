@@ -373,7 +373,8 @@ main { overflow-x: clip; }
 
 /* phones: blur filters tear into hard dark edges on mobile Safari, so there the fog only drains and fades */
 @media (max-width: 900px), (hover: none) {
-  .photo { filter: var(--shade) saturate(calc(1 - var(--fog) * .8)) brightness(calc(1 + var(--fog) * .18)); opacity: calc(1 - var(--fog) * .35); }
+  .photo { filter: var(--shade) saturate(calc(1 - var(--fog) * .8)) brightness(calc(1 + var(--fog) * .18)); }
+  .page { --dim: calc(1 - var(--fog) * .35); }
   .page :is(h1, h2, h3, p, dl, .btn, .stub__main) { filter: none; opacity: calc(1 - var(--fog) * var(--fog) * .45); }
 }
 @media (max-width: 640px) {
@@ -396,4 +397,38 @@ main { overflow-x: clip; }
   .show__finger { transform: none; width: 78%; max-width: 300px; margin: 0 auto -2px; }
   .show__finger img { display: block; }
   .credits { position: relative; z-index: 2; }
+}
+
+/* ---------- she turns away: past ~60% fog every Laura fades to the back of her head ---------- */
+.page { --away: clamp(0, (var(--fog) - .55) * 7, 1); }
+.photo.back { opacity: calc(var(--dim, 1) * var(--away)); pointer-events: none; }
+.hero__stage img:not(.back), .show__finger img:not(.back), .artist__photo img:not(.back) { opacity: calc(var(--dim, 1) * (1 - var(--away))); }
+.show__finger, .artist__photo { position: relative; }
+.show__finger .back, .artist__photo .back { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- the three hero Lauras pop now and then ---------- */
+@keyframes pop {
+  0%, 84%, 100% { translate: 0 0; scale: 1; }
+  88% { translate: 0 -14px; scale: 1.035; }
+  92% { translate: 0 0; scale: .99; }
+  95% { translate: 0 -4px; scale: 1.01; }
+}
+.hero__stage .c-mid { animation: pop 5.2s cubic-bezier(.3, 1.4, .5, 1) 1.2s infinite; }
+.hero__stage .c-right { animation: pop 6.4s cubic-bezier(.3, 1.4, .5, 1) 3.1s infinite; }
+.hero__stage .c-left { animation: pop 7.3s cubic-bezier(.3, 1.4, .5, 1) 4.6s infinite; }
+@media (prefers-reduced-motion: reduce) { .hero__stage img { animation: none; } }
+
+/* ---------- sound toggle ---------- */
+.snd {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; margin-right: -1rem;
+  border: 0; border-radius: 50%; background: transparent; color: var(--plum); cursor: pointer;
+}
+.snd[hidden] { display: none; }
+.snd svg { width: 1.4rem; height: 1.4rem; }
+.snd:hover { background: color-mix(in srgb, var(--pink) 40%, transparent); }
+.snd:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+.snd[aria-pressed="true"] .snd__off, .snd[aria-pressed="false"] .snd__on { display: none; }
+@media (max-width: 900px) {
+  .snd { margin-left: auto; margin-right: -.6rem; }
+  .nav .btn { margin-left: 0; }
 }

@@ -29,6 +29,9 @@
         <li><a href="#show">The show</a></li>
         <li><a href="#artist">Artist</a></li>
       </ul>
+      <button class="snd" type="button" aria-pressed="true" aria-label="Sound" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="snd__on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="snd__off" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
       <a class="btn btn--sm btn--pink" href="https://tickets.thetanknyc.org/EventAvailability?EventId=175201&amp;ref=bookNow&amp;scroll=timeAndDates" rel="noopener">Get tickets</a>
     </div>
   </header>
@@ -54,8 +57,11 @@
         <div class="hero__stage" aria-hidden="false">
           <span class="hero__blob" aria-hidden="true"></span>
           <img class="photo c-mid" src="img/hero-mid.webp" width="1000" height="1176" alt="Laura Clare Browne rolling her eyes and holding an empty picture frame">
+          <img class="photo c-mid back" src="img/back-mid.webp" width="1000" height="1176" alt="" aria-hidden="true" loading="lazy" decoding="async">
           <img class="photo c-right" src="img/hero-right.webp" width="760" height="1096" alt="Laura Clare Browne sticking her tongue out, one hand raised in a rock sign">
+          <img class="photo c-right back" src="img/back-right.webp" width="760" height="1096" alt="" aria-hidden="true" loading="lazy" decoding="async">
           <img class="photo c-left" src="img/hero-left.webp" width="760" height="646" alt="Laura Clare Browne, teeth gritted, tearing a photograph of someone in half">
+          <img class="photo c-left back" src="img/back-left.webp" width="760" height="646" alt="" aria-hidden="true" loading="lazy" decoding="async">
           <p class="hero__badge display" aria-hidden="true"><span>A</span><span>solo</span><span>show</span></p>
         </div>
       </div>
@@ -103,6 +109,7 @@
         </div>
         <div class="show__finger">
           <img class="photo" src="img/finger.webp" width="900" height="1336" alt="Laura Clare Browne grinning, both middle fingers up" loading="lazy">
+          <img class="photo back" src="img/back-finger.webp" width="900" height="1336" alt="" aria-hidden="true" loading="lazy" decoding="async">
         </div>
       </div>
     </section>
@@ -124,7 +131,7 @@
 
     <section class="artist" id="artist" aria-labelledby="artist-h">
       <div class="wrap">
-        <div class="artist__photo"><img class="photo" src="img/artist.webp" width="900" height="852" alt="Laura Clare Browne, smiling, one finger raised by her head" loading="lazy"></div>
+        <div class="artist__photo"><img class="photo" src="img/artist.webp" width="900" height="852" alt="Laura Clare Browne, smiling, one finger raised by her head" loading="lazy"><img class="photo back" src="img/back-artist.webp" width="900" height="852" alt="" aria-hidden="true" loading="lazy" decoding="async"></div>
         <div>
           <h2 id="artist-h" class="display"><small>The artist</small>Laura Clare Browne</h2>
           <!-- TODO: replace with Laura's own bio -->
@@ -161,5 +168,6 @@
 
 <script src="js/site.js" defer></script>
 <script src="js/fog.js" defer></script>
+<script src="js/sound.js" defer></script>
 </body>
 </html>
