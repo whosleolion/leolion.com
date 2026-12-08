@@ -71,8 +71,11 @@
 
   function brush(f) {
     if (px < 0) { ppx = ppy = -999; return; }
-    const r = (34 + 120 * Math.pow(1 - f, 1.2)) / SCALE;      // radius in canvas px
-    const strength = 0.9 - 0.8 * f;
+    if (walled && px === ppx && py === ppy) return;
+    // before the wall: a wipe clears at once (less the thicker it gets).
+    // at the wall: each pass only thins the fog a little; rub long enough and it opens.
+    const r = (walled ? 70 : 34 + 120 * Math.pow(1 - f, 1.2)) / SCALE;   // radius in canvas px
+    const strength = walled ? 0.07 : 0.9 - 0.8 * f;
     const cx = px / SCALE, cy = py / SCALE;
     // stamp along the segment so quick moves leave a trail, not dots
     const fx = ppx < 0 ? cx : ppx / SCALE, fy = ppy < 0 ? cy : ppy / SCALE;
@@ -86,7 +89,8 @@
         if (d >= 1) continue;
         const v = (1 - d * d) * strength;
         const k = y * W + x;
-        if (v > mask[k]) mask[k] = v;
+        if (walled) mask[k] = Math.min(1, mask[k] + v);
+        else if (v > mask[k]) mask[k] = v;
       }
     }
     ppx = px; ppy = py;
@@ -123,7 +127,7 @@
     const th = 0.8 - f * 0.66;                                // coverage threshold
     const cap = 0.22 + 0.78 * Math.pow(f, 0.6);               // how opaque the thickest wisps get
     const fill = smooth(0.86, 1, f);                          // everything goes solid at the end
-    const heal = (0.0016 + 0.012 * f) * (reduce ? 0.5 : 1);   // how fast wiped glass fogs back over
+    const heal = (walled ? 0.0035 : 0.0016 + 0.012 * f) * (reduce ? 0.5 : 1);   // how fast wiped glass fogs back over
     for (let j = 0; j < H; j++) {
       const bias = (j / H - 0.35) * 0.55 * (1 - f * 0.6);     // fog pools low first
       for (let i = 0; i < W; i++) {

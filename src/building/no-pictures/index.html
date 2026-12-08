@@ -35,27 +35,24 @@
 
   <main id="top">
     <section class="hero" aria-labelledby="title">
-      <p class="hero__tag"><span>Payback’s a bitch…</span> <span>and so is she!</span></p>
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <p class="hero__by display">Laura Clare Browne in…</p>
+          <h1 id="title" class="display extrude"><span>There are</span><span>no pictures</span><span>of us</span></h1>
+          <p class="hero__tag"><span>Payback’s a bitch…</span> <span>and so is she!</span></p>
+          <div class="hero__when">
+            <p class="when display">Dec 16 &amp; 19<small>9:30 PM · The Tank, NYC</small></p>
+            <a class="btn" href="https://tickets.thetanknyc.org/EventAvailability?EventId=175201&amp;ref=bookNow&amp;scroll=timeAndDates" rel="noopener">Get tickets</a>
+          </div>
+        </div>
 
-      <div class="hero__head">
-      <div class="hero__title">
-        <p class="hero__by display">Laura Clare<br>Browne in…</p>
-        <h1 id="title" class="display extrude"><span>There are no</span><span>pictures of us</span></h1>
-        <p class="hero__solo display">A solo<br>show…</p>
-      </div>
-
-      </div>
-
-      <div class="hero__cast">
-        <img class="photo c-left" src="img/hero-left.webp" width="760" height="646" alt="Laura Clare Browne, teeth gritted, tearing a photograph of someone in half">
-        <img class="photo c-right" src="img/hero-right.webp" width="760" height="1096" alt="Laura Clare Browne sticking her tongue out, one hand raised in a rock sign">
-        <img class="photo c-mid" src="img/hero-mid.webp" width="1000" height="1176" alt="Laura Clare Browne rolling her eyes and holding an empty picture frame">
-      </div>
-
-      <div class="hero__when">
-        <div class="wrap">
-          <p class="when display">Dec 16 &amp; 19<small>@ 9:30 PM · The Tank</small></p>
-          <a class="btn" href="https://tickets.thetanknyc.org/EventAvailability?EventId=175201&amp;ref=bookNow&amp;scroll=timeAndDates" rel="noopener">Get tickets</a>
+        <div class="hero__stage" aria-hidden="false">
+          <span class="hero__blob" aria-hidden="true"></span>
+          <span class="hero__dot" aria-hidden="true"></span>
+          <img class="photo c-mid" src="img/hero-mid.webp" width="1000" height="1176" alt="Laura Clare Browne rolling her eyes and holding an empty picture frame">
+          <img class="photo c-right" src="img/hero-right.webp" width="760" height="1096" alt="Laura Clare Browne sticking her tongue out, one hand raised in a rock sign">
+          <img class="photo c-left" src="img/hero-left.webp" width="760" height="646" alt="Laura Clare Browne, teeth gritted, tearing a photograph of someone in half">
+          <p class="hero__badge display" aria-hidden="true">A solo<br>show</p>
         </div>
       </div>
     </section>
@@ -162,14 +159,8 @@
 </div>
 
 <!-- what's left when the fog closes: the other poster -->
-<div id="wall" hidden role="status">
-  <img class="w-ghost" src="img/wall.jpg" alt="" aria-hidden="true">
-  <div class="w-body">
-    <p class="w-title display">There are no<br>pictures of us</p>
-    <p class="w-credits">Directed by Jeremiah Lara<br>Written by Matthew Schott<br>Starring Matthew Schott &amp; Laura Clare Browne</p>
-    <p class="w-where">December 16 &amp; 19 · 9:30 PM · The Tank</p>
-  </div>
-  <p class="w-again">The fog has closed in. Reload the page to clear the air.</p>
+<div id="wall" hidden aria-hidden="true">
+  <p class="w-scrawl marker">can you see me?</p>
 </div>
 
 <script src="js/site.js" defer></script>
