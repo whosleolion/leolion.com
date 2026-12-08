@@ -246,7 +246,7 @@ h1, h2, h3, p { margin: 0; }
 .foot h2 { font-size: 1.6rem; color: var(--pink); line-height: .95; }
 .foot h3 { font-family: "Figtree"; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--pink); margin-bottom: .6rem; }
 .foot a { text-underline-offset: 3px; }
-.foot .fine { grid-column: 1 / -1; font-size: 1.15rem; color: #b98fb2; border-top: 1px solid #4a2745; padding-top: 1.2rem; transform: rotate(-1.5deg); transform-origin: left; letter-spacing: .02em; }
+.foot .fine { grid-column: 1 / -1; font-size: 1.15rem; color: #b98fb2; border-top: 1px solid #4a2745; padding-top: 1.2rem; letter-spacing: .02em; }
 
 /* ---------- the fog ---------- */
 #fog { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 60; pointer-events: none; image-rendering: auto; }
