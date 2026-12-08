@@ -32,28 +32,4 @@
     addEventListener('resize', update);
     update();
   }
-
-  // 2. "Your face here": put your own photo in the frame (stays in the browser).
-  const input = document.getElementById('face-in');
-  const img = document.getElementById('frame-img');
-  const prop = document.getElementById('frame');
-  const label = document.querySelector('label[for="face-in"]');
-  if (input && img && prop) {
-    input.addEventListener('change', () => {
-      const f = input.files && input.files[0];
-      if (!f || !f.type.startsWith('image/')) return;
-      if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
-      const url = URL.createObjectURL(f);
-      img.dataset.url = url; img.src = url; img.hidden = false;
-      prop.classList.add('is-filled'); prop.classList.remove('is-gone');
-      img.alt = 'Your photo, in the frame';
-    });
-    label && label.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
-
-    // the picture doesn't last: once the fog is up, it goes
-    setInterval(() => {
-      const fog = parseFloat(getComputedStyle(root).getPropertyValue('--fog')) || 0;
-      if (prop.classList.contains('is-filled')) prop.classList.toggle('is-gone', fog > 0.5);
-    }, 700);
-  }
 })();
