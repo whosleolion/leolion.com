@@ -27,10 +27,9 @@
 
   // the mix, from the fog level: Riley alone, then a slow handover as the fog arrives
   function mix(f) {
-    return {
-      r: 0.3 * (1 - smooth(0.01, 0.32, f)),
-      f: 0.75 * smooth(0.02, 0.4, f) + 0.25 * smooth(0.85, 1, f),
-    };
+    // the ambience creeps in over the whole fog and stays low: a quarter of Riley's level at 60%, never past .2
+    const a = Math.pow(smooth(0.03, 1, f), 1.8);
+    return { r: 0.3 * (1 - smooth(0.02, 0.5, f)), f: 0.2 * a };
   }
 
   let started = false;
