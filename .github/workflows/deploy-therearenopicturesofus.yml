@@ -1,0 +1,43 @@
+name: Deploy There Are No Pictures of Us to Neocities
+
+# Uploads src/building/no-pictures/ to the root of the `therearenopicturesofus` Neocities site
+# (therearenopicturesofus.com). Needs the repo secret NEOCITIES_API_KEY_THEREARENOPICTURESOFUS.
+on:
+  push:
+    branches: ["master"]
+    paths:
+      - "src/building/no-pictures/**"
+      - ".github/workflows/deploy-therearenopicturesofus.yml"
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upload to Neocities
+        env:
+          NEOCITIES_API_KEY: ${{ secrets.NEOCITIES_API_KEY_THEREARENOPICTURESOFUS }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NEOCITIES_API_KEY:-}" ]; then
+            echo "NEOCITIES_API_KEY_THEREARENOPICTURESOFUS secret is not set; skipping the therearenopicturesofus.com upload."
+            exit 0
+          fi
+          root=src/building/no-pictures
+          batch=(); size=0
+          flush() {
+            [ "${#batch[@]}" -eq 0 ] && return
+            args=(); for e in "${batch[@]}"; do args+=(-F "${e%%|*}=@${e#*|}"); done
+            code=$(curl -sS -o /tmp/resp.json -w '%{http_code}' -H "Authorization: Bearer ${NEOCITIES_API_KEY}" "${args[@]}" https://neocities.org/api/upload)
+            cat /tmp/resp.json; echo
+            [ "$code" -eq 200 ] || { echo "Neocities upload failed: HTTP $code" >&2; exit 1; }
+            batch=(); size=0
+          }
+          while IFS= read -r -d '' f; do
+            s=$(stat -c%s "$f")
+            if [ "${#batch[@]}" -ge 20 ] || [ $((size + s)) -gt 20000000 ]; then flush; fi
+            batch+=("${f#$root/}|$f"); size=$((size + s))
+          done < <(find "$root" -type f -print0)
+          flush
