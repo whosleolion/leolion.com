@@ -43,7 +43,7 @@ def page(fname,title,desc,body,head_extra=''):
 <p><em>Eden Goes Home</em> is a new musical by Lena Streitwieser, fully staged at Winterfest, presented by the <a href="{NYTF}">New York Theater Festival</a>, December 2026.</p>
 </div>
 <div>
-<p><a href="{IG}">Instagram @edengoeshome</a> &middot; <a href="{TT}">TikTok @edengoeshomemusical</a><br><a href="{TIX}">Tickets</a> &middot; <a href="{FA}">Donate</a></p>
+<p><a href="{IG}">Instagram @edengoeshome</a> &middot; <a href="{TT}">TikTok @edengoeshomemusical</a><br><a href="{FA}">Donate</a></p>
 <p class="credits">Website by <a href="https://leolion.com">Leo Lion</a>.</p>
 </div></div></footer>
 <script src="js/site.js"></script>
@@ -59,7 +59,7 @@ def dates_cards():
 
 ld='''<script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-'''+',\n'.join(f'''{{"@type":"TheaterEvent","name":"Eden Goes Home","startDate":"2026-12-{d}T{t}-05:00","eventStatus":"https://schema.org/EventScheduled","location":{{"@type":"Place","name":"Teatro LATEA","address":{{"@type":"PostalAddress","streetAddress":"107 Suffolk St","addressLocality":"New York","addressRegion":"NY","addressCountry":"US"}}}},"performer":{{"@type":"Person","name":"Lena Streitwieser"}},"image":"https://edengoeshome.com/images/og.jpg","offers":{{"@type":"Offer","url":"{TIX}"}}}}''' for d,t in [('08','21:00:00'),('09','18:30:00'),('12','16:30:00')])+'\n]}\n</script>\n'
+'''+',\n'.join(f'''{{"@type":"TheaterEvent","name":"Eden Goes Home","startDate":"2026-12-{d}T{t}-05:00","eventStatus":"https://schema.org/EventScheduled","location":{{"@type":"Place","name":"Teatro LATEA","address":{{"@type":"PostalAddress","streetAddress":"107 Suffolk St","addressLocality":"New York","addressRegion":"NY","addressCountry":"US"}}}},"performer":{{"@type":"Person","name":"Lena Streitwieser"}},"image":"https://edengoeshome.com/images/og.jpg"}}''' for d,t in [('08','21:00:00'),('09','18:30:00'),('12','16:30:00')])+'\n]}\n</script>\n'
 
 
 SYN="When Trinity College Dublin student Eden Summers unexpectedly has to move back &lsquo;home&rsquo; to her small town in the U.S. due to her grandmother&rsquo;s illness, she struggles to navigate balancing family, friends, and school with her dream of a bigger future. Exploring themes of generational tension, socio-economic status, mental health, and national identity, <em>Eden Goes Home</em> is a moving new musical by Lena Streitwieser."
@@ -86,17 +86,18 @@ index=f"""<section class="hero">
 <span class="eyebrow">A new musical &middot; Winterfest 2026</span>
 <h1>Eden Goes <em>Home</em></h1>
 <p class="script lede">Who are you when &ldquo;home&rdquo; isn&rsquo;t home?</p>
-<p class="lede"><b>December 8&ndash;12, 2026</b><br>Teatro LATEA &middot; 107 Suffolk St, New York</p>
-<div class="btns"><a class="btn" href="{TIX}">Get tickets</a><a class="btn alt" href="support.html">Donate</a></div>
-<div class="count" id="countdown" aria-label="Countdown to opening night"><div><b>&middot;</b><span>days</span></div><div><b>&middot;</b><span>hrs</span></div><div><b>&middot;</b><span>min</span></div><div><b>&middot;</b><span>sec</span></div></div>
+<p class="lede"><b>Performed December 8&ndash;12, 2026</b><br>Teatro LATEA &middot; 107 Suffolk St, New York</p>
+<div class="btns"><a class="btn" href="about.html">About the show</a><a class="btn alt" href="artists.html">Meet the artists</a></div>
 </div>
 <div class="poster-wrap"><img class="poster" src="images/poster.webp" width="684" height="964" alt="Eden Goes Home, a new musical by Lena Streitwieser: an oil-painted airplane window looking out over clouds at sunset."></div>
 </div><div class="torn"></div></section>
-<section class="sheet" id="tickets"><div class="wrap">
+<section class="sheet" id="performances"><div class="wrap">
 <h2>Performances</h2>
 <p class="presented">Winterfest &middot; presented by the <a href="{NYTF}">New York Theater Festival</a></p>
 {dates_cards()}
-<div class="btns"><a class="btn" href="{TIX}">Buy tickets</a></div>
+</div></section>
+<section class="bricks" id="media"><div class="wrap"><h2>Production Photos &amp; Video</h2>
+<div class="cards"><div class="card"><h3>Production photos</h3><p class="small">Coming soon.</p></div><div class="card"><h3>Performance video</h3><p class="small">Coming soon.</p></div></div>
 </div></section>
 {strip()}
 <section class="bricks"><div class="wrap two">
@@ -129,8 +130,7 @@ about=head('About the Show')+f"""
 <p>In a way, Eden&rsquo;s plight is universal; we all yearn for human connection, worry too much about blending in, and strive to find our place in this wide world. Eden is not the only character in <em>Eden Goes Home</em> with deeply human goals, however: her father, George, works two jobs to provide for his wife and daughter, while constantly being concerned that his efforts aren&rsquo;t enough. The pressure he feels to support his family is immense, though he keeps it buried underneath his sunny fa&ccedil;ade. His wife, Julie, straddles the difficult line between emotionally supporting her turbulent daughter, Eden, and being the sole caregiver for her rapidly aging and deteriorating mother, Nancy. The true identity of Nancy, or Granny, as Eden knows her, simmers underneath the surface of her dementia-rotten brain, crying to crawl back to the surface, where she might have a chance of being understood. In this sense, Granny&rsquo;s struggle mirrors Eden&rsquo;s own: they both crave connection, though encounter difficulties while finding an authentic way to achieve it.</p>
 <p>Although <em>Eden Goes Home</em> centers around one small, suburban family, its themes run deeper than their tree-lined avenue. Generational tensions run high, and permeate the prose as they accent the music. Each character&rsquo;s deep-seeded desire to be heard pushes through the noise either in a solo song, or in a multi-character ballad aiming to move the hearts of a captured audience. My goal is to reach audiences of all shapes and sizes. Due to the musical&rsquo;s inherent family-centered themes, I expect parents with young adult children to relate most strongly to the show, but I sincerely hope and expect people of all walks of life to feel connected to the characters and relate in some way to the journey they embark on together.</p>
 <p class="script">&mdash; Lena Streitwieser</p></div></div></section>
-<section class="bricks"><div class="wrap"><h2>Performances</h2>{dates_cards()}
-<div class="btns"><a class="btn" href="{TIX}">Get tickets</a></div></div></section>"""
+<section class="bricks"><div class="wrap"><h2>Performances</h2>{dates_cards()}</div></section>"""
 
 
 def ig(h): return f'<a href="https://www.instagram.com/{h}/">@{h}</a>'
@@ -217,7 +217,7 @@ support=head('Support the Show')+f"""
 open(os.path.join(OUT,'robots.txt'),'w').write('User-agent: *\nAllow: /\n\nSitemap: https://edengoeshome.com/sitemap.xml\n')
 open(os.path.join(OUT,'sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>https://edengoeshome.com/{u}</loc></url>\n' for u in ['','about.html','artists.html','support.html'])+'</urlset>\n')
 for f,t,d,b,h in [
- ('index.html','Eden Goes Home — A New Musical','A new musical by Lena Streitwieser. Winterfest, Dec 8–12, 2026, Teatro LATEA, New York. Tickets and donations.',index,ld),
+ ('index.html','Eden Goes Home — A New Musical','A new musical by Lena Streitwieser. Winterfest, Dec 8–12, 2026, Teatro LATEA, New York.',index,ld),
  ('about.html','About — Eden Goes Home','The story of Eden Goes Home and the road to Winterfest 2026.',about,''),
  ('artists.html','Artists — Eden Goes Home','Lena Streitwieser and the company of Eden Goes Home.',artists,''),
  ('support.html','Support — Eden Goes Home','Donate to Eden Goes Home, a fiscally sponsored project of Fractured Atlas. Tax-deductible.',support,'')]:
