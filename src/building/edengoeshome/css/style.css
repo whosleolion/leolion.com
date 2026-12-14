@@ -162,3 +162,14 @@ html,body{overflow-x:hidden}
 .lightbox button{position:fixed;top:14px;right:18px;font:800 1rem "Nunito",sans-serif;background:var(--gold);color:var(--navy);border:3px solid var(--navy);border-radius:99px;padding:8px 16px;cursor:pointer}
 @media(max-width:780px){.print img{height:220px}.strip{gap:18px}.banner{margin-bottom:22px}}
 @media(prefers-reduced-motion:reduce){.print{transition:none}}
+
+/* production photos, backstage pairs */
+.cards.media{grid-template-columns:5fr 2fr}
+.card .shots{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card .shots .print{padding:6px}
+.card .shots .print img{height:auto;width:100%}
+.pair{display:flex;gap:18px;margin:22px 0}
+.pair .print{flex:1}
+.pair .print img{height:auto;width:100%}
+.pair .print:first-child{transform:rotate(-1.4deg)}.pair .print:last-child{transform:rotate(1.2deg)}
+@media(max-width:780px){.cards.media{grid-template-columns:1fr}.card .shots{grid-template-columns:1fr}.pair{flex-direction:column}}
