@@ -149,7 +149,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
 </main>
 
 <footer id="contact"><div class="wrap"><span>Clara Francesca, New York</span><span>Photos: Ahron R. Foster, Melissa Segal and Clara's own</span></div></footer>
-<a class="tag" href="../">Direction B of 3</a>
+<a class="tag" href="../directions.html">Direction B of 3</a>
 <script>
 const links=document.querySelectorAll('.cast li a'),imgs=document.querySelectorAll('.cast .stage img');
 links.forEach(a=>{const show=()=>{links.forEach(x=>x.classList.toggle('on',x===a));imgs.forEach(i=>i.classList.toggle('on',i.dataset.k===a.dataset.img))};a.addEventListener('mouseenter',show);a.addEventListener('focus',show);a.addEventListener('click',e=>e.preventDefault())});
