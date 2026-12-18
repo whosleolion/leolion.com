@@ -25,6 +25,7 @@ h1{font-size:clamp(44px,6vw,92px);line-height:.95}
 h2{font-size:clamp(32px,3.6vw,52px);line-height:1.04;margin-bottom:clamp(24px,3vw,40px)}
 h3{font-size:clamp(24px,2vw,30px);line-height:1.1}
 h1 em,h2 em,.foot-line em{color:var(--gold)}
+h2 em{font-style:normal}
 .lead{font-size:clamp(18px,1.5vw,21px);max-width:38ch;color:var(--bone)}
 .num{font-family:var(--serif);color:var(--gold);font-size:1.15em;letter-spacing:.02em;margin-right:.6em}
 .gate-no{font-size:15px;color:var(--soft);margin-bottom:22px}
@@ -119,7 +120,7 @@ section{padding:var(--pad) 0}
 .video.playing{aspect-ratio:16/9}
 .reel-text p{color:var(--soft);max-width:44ch}
 .roles{margin:20px 0 16px;border-top:1px solid var(--line)}
-.roles li{padding:11px 0;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:20px;line-height:1.25}
+.roles li{padding:11px 0;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:20px;line-height:1.35}
 .reel-text .credits{font-size:14px;color:var(--muted)}
 
 /* The coach */
@@ -132,14 +133,14 @@ section{padding:var(--pad) 0}
 .facts li{position:relative;padding-left:14px}
 .facts li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;background:var(--gold);transform:rotate(45deg)}
 .pull{border-left:2px solid var(--red);padding-left:18px;margin:0 0 30px}
-.pull blockquote{font-family:var(--serif);font-size:clamp(21px,1.8vw,26px);line-height:1.25}
+.pull blockquote{font-family:var(--serif);font-size:clamp(21px,1.8vw,26px);line-height:1.32}
 .pull figcaption{margin-top:8px;font-size:14px;color:var(--muted)}
 
 /* Press */
 .press{background:var(--wine-mid);padding:clamp(56px,9vh,96px) 0}
 .quotes{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,4vw,56px)}
 .quotes figure{text-align:center}
-.quotes blockquote{font-family:var(--serif);font-size:clamp(21px,1.9vw,27px);line-height:1.25;max-width:30ch;margin-inline:auto}
+.quotes blockquote{font-family:var(--serif);font-size:clamp(21px,1.9vw,27px);line-height:1.32;max-width:30ch;margin-inline:auto}
 .quotes figcaption{margin-top:12px;color:var(--soft);font-size:14px}
 
 /* More of the work */
@@ -200,6 +201,7 @@ section{padding:var(--pad) 0}
   .role-grid{grid-template-columns:1fr 1fr;gap:12px}
   .role-name{font-size:18px}
   .role-show{font-size:13px}
+  .reel-text{text-align:center}
   .reel-text p{margin-inline:auto}
   .roles li{font-size:18px}
   .coach-text>p{margin-inline:auto}
