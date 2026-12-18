@@ -9,6 +9,7 @@ and copied into site/media/ the first time a page uses them (pass --web on a fre
 only when a page needs an image that is not in site/media/ yet).
 """
 import html, json, os, shutil, sys
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -130,6 +131,10 @@ def home():
         <div class="card-photo">{img(k, '')}</div>
         <h3>{e(t)}</h3><p>{e(n)}</p>
       </a>''' for u, t, k, n in H['more'])
+    logos = ''
+    for n, alt in H['logos']:
+        w_, h_ = Image.open(os.path.join(HERE, 'logos', n + '.png')).size
+        logos += f'<li><img src="media/logos/{n}.png" alt="{e(alt)}" width="{w_}" height="{h_}" loading="lazy" decoding="async"></li>'
     press = ''.join(f'<figure><blockquote>{e(q)}</blockquote><figcaption>{e(s)}</figcaption></figure>' for q, s in H['press'])
     cq, cs = H['coach_quote']
     body = f'''
@@ -187,6 +192,13 @@ def home():
   </div>
 </section>
 
+<section class="logos" aria-label="Speech coaching portfolio">
+  <div class="wrap">
+    <p class="eyebrow">Speech coaching portfolio</p>
+    <ul class="logo-grid">{logos}</ul>
+  </div>
+</section>
+
 <section class="press">
   <div class="wrap quotes">{press}</div>
 </section>
@@ -233,6 +245,7 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for d in ('css', 'js'):
         shutil.copytree(os.path.join(HERE, 'site-' + d), os.path.join(OUT, d), dirs_exist_ok=True)
+    shutil.copytree(os.path.join(HERE, 'logos'), os.path.join(OUT, 'media', 'logos'), dirs_exist_ok=True)
     home()
     for s in C.STUBS:
         stub(*s)

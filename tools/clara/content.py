@@ -45,6 +45,13 @@ HOME = {
     'coach_text': 'A trusted advisor to senior executives, transforming how leaders speak, think, and lead under pressure.',
     'coach_facts': ['Juris Doctor', 'Master’s in biomedical science, vocal anatomy', 'TEDx Modena and Berlin talks'],
     'coach_quote': ('“…from over 300 participants, I was voted ‘Favorite Speaker’! Clara rocks!”', 'David G., Associate General Counsel'),
+    # Client and portfolio logos from the old Speech Coach page, redrawn in one colour (tools/clara/logos/).
+    'logos': [('tedx-modena', 'TEDx Modena'), ('princeton', 'Princeton University'), ('columbia', 'Columbia University'),
+              ('nyu-stern', 'NYU Stern School of Business'), ('barnard', 'Barnard College'),
+              ('columbia-women-in-economics', 'Columbia Women in Economics'), ('monash', 'Monash University'), ('nfl', 'NFL'),
+              ('afl', 'AFL'), ('melbourne-storm', 'Melbourne Storm'), ('soho-house', 'Soho House'),
+              ('momentum', 'Momentum Management International'), ('rb-coaching', 'RB Coaching'),
+              ('actors-launchpad', 'Actors Launchpad'), ('episcopal-actors-guild', 'The Episcopal Actors’ Guild')],
     'more': [
         ('stage/', 'The stage', '2024/09/Skin-Of-Our-Teeth-1.jpg', 'Every production, with photos and reviews'),
         ('making-marx/', 'Making Marx', '2024/09/Clara-Francesca-Making-Marx-Arron-Macnamara-Photography-DSC01465-Enhanced-NR.jpg', 'Her solo show, directed by Guy Masterson'),

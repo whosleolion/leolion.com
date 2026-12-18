@@ -136,8 +136,14 @@ section{padding:var(--pad) 0}
 .pull blockquote{font-family:var(--serif);font-size:clamp(21px,1.8vw,26px);line-height:1.32}
 .pull figcaption{margin-top:8px;font-size:14px;color:var(--muted)}
 
+/* Portfolio logos: one oxblood band, every mark in bone */
+.logos{background:var(--wine);padding:clamp(48px,8vh,84px) 0;text-align:center}
+.logos .eyebrow{margin-bottom:clamp(28px,4vh,44px)}
+.logo-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(34px,5vh,52px) clamp(20px,4vw,56px);align-items:center;justify-items:center;max-width:1040px;margin-inline:auto}
+.logo-grid img{width:auto;height:auto;max-height:54px;max-width:min(150px,100%);opacity:.82}
+
 /* Press */
-.press{background:var(--wine-mid);padding:clamp(56px,9vh,96px) 0}
+.press{background:var(--water);padding:clamp(56px,9vh,96px) 0}
 .quotes{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,4vw,56px)}
 .quotes figure{text-align:center}
 .quotes blockquote{font-family:var(--serif);font-size:clamp(21px,1.9vw,27px);line-height:1.32;max-width:30ch;margin-inline:auto}
@@ -198,6 +204,8 @@ section{padding:var(--pad) 0}
   .split,.coach .split,.quotes,.foot-top{grid-template-columns:1fr}
   .sec-head{flex-direction:column;align-items:center;text-align:center}
   .range h2,.reel h2,.more h2,.coach-text{text-align:center}
+  .logo-grid{grid-template-columns:repeat(3,1fr);gap:30px 18px}
+  .logo-grid img{max-height:40px;max-width:min(96px,100%)}
   .role-grid{grid-template-columns:1fr 1fr;gap:12px}
   .role-name{font-size:18px}
   .role-show{font-size:13px}
