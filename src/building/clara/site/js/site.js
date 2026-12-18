@@ -2,7 +2,7 @@
 {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Menu (phones)
+  // Menu (phones and tablets)
   const menu = document.querySelector('.menu'), nav = document.getElementById('nav');
   if (menu) {
     const set = open => { nav.classList.toggle('open', open); menu.setAttribute('aria-expanded', open); menu.textContent = open ? 'Close' : 'Menu'; document.body.style.overflow = open ? 'hidden' : ''; };
@@ -11,21 +11,28 @@
     addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); menu.focus(); } });
   }
 
-  // The red thread fills as the page is read.
-  const root = document.documentElement;
-  const read = () => { const max = root.scrollHeight - innerHeight; root.style.setProperty('--read', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 1); };
-  if (!calm) { addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); read(); }
-
-  // The ember follows the pointer across the hero.
-  const hero = document.querySelector('[data-ember]');
-  if (hero && !calm && matchMedia('(hover: hover)').matches) {
-    hero.addEventListener('pointermove', e => {
-      const r = hero.getBoundingClientRect();
-      hero.style.setProperty('--ex', (e.clientX - r.left) + 'px');
-      hero.style.setProperty('--ey', (e.clientY - r.top) + 'px');
-      hero.style.setProperty('--eo', '.8');
+  // Hero slideshow: crossfades every 5.5 s, pauses on request, rests under reduced motion.
+  const box = document.querySelector('[data-slides]');
+  if (box) {
+    const slides = [...box.children], ticks = document.querySelectorAll('.ticks i');
+    const label = document.querySelector('.slide-label'), pause = document.querySelector('.pause');
+    let i = 0, timer = null;
+    const show = n => {
+      slides[i].classList.remove('on'); ticks[i]?.classList.remove('on');
+      i = (n + slides.length) % slides.length;
+      slides[i].classList.add('on'); ticks[i]?.classList.add('on');
+      if (label) label.textContent = slides[i].dataset.label;
+    };
+    const play = () => { stop(); timer = setInterval(() => show(i + 1), 5500); };
+    const stop = () => { clearInterval(timer); timer = null; };
+    if (calm) { pause?.setAttribute('aria-pressed', 'true'); pause?.setAttribute('aria-label', 'Play slideshow'); }
+    else play();
+    pause?.addEventListener('click', () => {
+      const paused = !!timer;
+      paused ? stop() : (show(i + 1), play());
+      pause.setAttribute('aria-pressed', paused); pause.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
     });
-    hero.addEventListener('pointerleave', () => { hero.style.removeProperty('--ex'); hero.style.removeProperty('--ey'); hero.style.removeProperty('--eo'); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else if (pause?.getAttribute('aria-pressed') !== 'true') play(); });
   }
 
   // Videos load only when asked for.
@@ -34,8 +41,4 @@
     f.src = v.dataset.src; f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.title = 'Video player';
     v.classList.add('playing'); v.replaceChildren(f);
   }));
-
-  // Gate rows show their photo.
-  const rows = document.querySelectorAll('.rows a'), shots = document.querySelectorAll('.row-photo img');
-  rows.forEach(a => { const show = () => shots.forEach((im, i) => im.classList.toggle('on', i == a.dataset.photo)); a.addEventListener('pointerenter', show); a.addEventListener('focus', show); });
 }

@@ -28,6 +28,9 @@ GATES = [
     ('VI', 'The journal', 'journal/'),
     ('VII', 'Contact', 'contact/'),
 ]
+NAV = [(g, n, u) for g, n, u in [
+    ('II', 'Actor', 'actor/'), ('III', 'Speech coach', 'speech-coach/'), ('IV', 'Stage', 'stage/'),
+    ('V', 'Puppetry', 'puppetry/'), ('VI', 'Journal', 'journal/')]]
 STAR = ('<svg class="star" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="currentColor">'
         '<polygon points="0,-48 8,-8 48,0 8,8 0,48 -8,8 -48,0 -8,-8"/>'
         '<polygon transform="rotate(45)" points="0,-36 6,-6 36,0 6,6 0,36 -6,6 -36,0 -6,-6"/></g></svg>')
@@ -54,11 +57,11 @@ def video(kind, vid, title, poster_key, root=''):
 
 
 def page(path, title, desc, gate, body, hero_class=''):
-    depth = path.count('/')
+    depth = len([p for p in path.split('/') if p])
     root = '../' * depth
     nav = ''.join(
-        f'<li><a href="{root}{u}"{" aria-current=" + chr(34) + "page" + chr(34) if g == gate else ""}>'
-        f'<span class="num">{g}</span>{e(n)}</a></li>' for g, n, u in GATES[1:])
+        f'<li><a href="{root}{u}"{" aria-current=" + chr(34) + "page" + chr(34) if g == gate else ""}>{e(n)}</a></li>'
+        for g, n, u in NAV)
     foot = ''.join(f'<li><a href="{root}{u}"><span class="num">{g}</span>{e(n)}</a></li>' for g, n, u in GATES)
     doc = f'''<!DOCTYPE html>
 <html lang="en">
@@ -75,12 +78,12 @@ def page(path, title, desc, gate, body, hero_class=''):
 </head>
 <body class="{hero_class}">
 <a class="skip" href="#main">Skip to content</a>
-<div class="thread" aria-hidden="true"><i></i></div>
 <header class="top">
   <div class="wrap">
-    <a class="mark" href="{root}" aria-label="Clara Francesca, home">{STAR}<span>Clara Francesca</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav id="nav" aria-label="Main"><ul>{nav}</ul></nav>
+    <nav id="nav" aria-label="Main"><ul>{nav}<li class="nav-contact"><a href="{root}contact/">Contact</a></li></ul></nav>
+    <a class="mark" href="{root}" aria-label="Clara Francesca, home">{STAR}<span>Clara Francesca</span></a>
+    <a class="contact" href="{root}contact/"{" aria-current=" + chr(34) + "page" + chr(34) if gate == "VII" else ""}>Contact</a>
   </div>
 </header>
 <main id="main">
@@ -109,68 +112,89 @@ def page(path, title, desc, gate, body, hero_class=''):
 
 
 def home():
-    r = ''
     H = C.HOME
+    slides = ''.join(
+        f'<figure class="slide{" on" if i == 0 else ""}" style="--pos:{p};--mpos:{mp}" data-label="{e(lab)}">'
+        f'{img(k, alt, lazy=False) if i == 0 else img(k, alt, lazy=False).replace(" fetchpriority=" + chr(34) + "high" + chr(34), " fetchpriority=" + chr(34) + "low" + chr(34))}</figure>'
+        for i, (k, alt, lab, p, mp) in enumerate(H['slides']))
+    ticks = ''.join(f'<i{" class=" + chr(34) + "on" + chr(34) if i == 0 else ""}></i>' for i in range(len(H['slides'])))
+    rng = ''.join(f'''
+      <a class="role" href="actor/">
+        <div class="role-photo">{img(k, alt)}</div>
+        <p><span class="role-name">{e(n)}</span><span class="role-show">{e(sh)}</span></p>
+      </a>''' for k, alt, n, sh in H['range'])
     roles = ''.join(f'<li>{e(x)}</li>' for x in H['roles'])
-    doors = ''.join(f'''
-      <a class="door" href="{d['href']}">
-        <div class="door-photo">{img(d['img'], d['alt'])}</div>
-        <div class="door-text"><span class="num">{d['gate']}</span><h3>{e(d['title'])}</h3><p>{e(d['text'])}</p><span class="go">{e(d['go'])}</span></div>
-      </a>''' for d in H['doors'])
-    rows = ''.join(f'''
-      <li><a href="{g['href']}" data-photo="{i}"><span class="num">{g['gate']}</span><span class="row-title">{e(g['title'])}</span><span class="row-note">{e(g['note'])}</span></a></li>'''
-                   for i, g in enumerate(H['gates']))
-    photos = ''.join(img(g['img'], '', cls='on' if i == 0 else '') for i, g in enumerate(H['gates']))
+    facts = ''.join(f'<li>{e(x)}</li>' for x in H['coach_facts'])
+    more = ''.join(f'''
+      <a class="card" href="{u}">
+        <div class="card-photo">{img(k, '')}</div>
+        <h3>{e(t)}</h3><p>{e(n)}</p>
+      </a>''' for u, t, k, n in H['more'])
     press = ''.join(f'<figure><blockquote>{e(q)}</blockquote><figcaption>{e(s)}</figcaption></figure>' for q, s in H['press'])
+    cq, cs = H['coach_quote']
     body = f'''
-<section class="hero" data-ember>
-  <div class="hero-photo">{img(H['hero_img'], 'Clara Francesca, headshot by Ahron R. Foster', lazy=False)}</div>
-  <div class="ember" aria-hidden="true"></div>
-  <div class="wrap hero-text">
-    <p class="gate-no" data-enter><span class="num">I</span> Actor and speech coach, New York</p>
-    <h1 data-enter="2">Fire with <em>technique.</em></h1>
-    <span class="redline" aria-hidden="true"></span>
-    <p class="lead" data-enter="3">{e(H['lead'])}</p>
-    <div class="actions" data-enter="3">
-      <a class="btn solid" href="actor/">I'm casting</a>
+<section class="hero" aria-label="Clara Francesca">
+  <div class="slides" data-slides>{slides}</div>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="wrap hero-foot">
+    <h1 data-enter>Actor and speech coach <span>in New York</span></h1>
+    <span class="hairline" aria-hidden="true"></span>
+    <div class="actions" data-enter="2">
+      <a class="btn solid" href="actor/">I’m casting</a>
       <a class="btn" href="speech-coach/">I want to be heard</a>
     </div>
-  </div>
-</section>
-
-<section class="forces">
-  <div class="wrap split">
-    <div>
-      <h2>Clara Francesca is… <em>powerful cosmic forces!</em></h2>
-      <p class="lead">{e(H['forces'])}</p>
-      <ul class="roles">{roles}</ul>
-      <a class="text-link" href="actor/">Reels, resume and headshot</a>
+    <div class="slide-meta" data-enter="3">
+      <p class="slide-label" aria-live="polite">{e(H['slides'][0][2])}</p>
+      <div class="ticks" aria-hidden="true">{ticks}</div>
+      <button class="pause" type="button" aria-pressed="false" aria-label="Pause slideshow"><span aria-hidden="true"></span></button>
     </div>
+  </div>
+</section>
+
+<section class="range">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2>She has the heat, <em>and she knows how to aim it</em></h2>
+      <a class="text-link" href="actor/">Reels, resume and headshot</a>
+    </header>
+    <div class="role-grid">{rng}</div>
+  </div>
+</section>
+
+<section class="reel">
+  <div class="wrap">
     {video('vimeo', H['reel'], 'Clara Francesca reel', H['reel_img'])}
+    <div class="reel-text">
+      <h2>Cosmic <em>forces</em></h2>
+      <p>{e(H['forces'])}</p>
+      <ul class="roles">{roles}</ul>
+      <p class="credits">{e(H['credits'])}</p>
+    </div>
   </div>
 </section>
 
-<section class="doors">
-  <div class="wrap">
-    <h2>So, who's <em>asking?</em></h2>
-    <div class="door-grid">{doors}</div>
-  </div>
-</section>
-
-<section class="gate-list">
-  <div class="wrap">
-    <h2>She does it all. <em>(Almost.)</em></h2>
-    <div class="split">
-      <ol class="rows">{rows}</ol>
-      <div class="row-photo" aria-hidden="true">{photos}</div>
+<section class="coach">
+  <div class="wrap split">
+    <div class="coach-photo">{img(H['coach_img'], 'Clara Francesca at a studio microphone')}</div>
+    <div class="coach-text">
+      <p class="eyebrow">The speech coach</p>
+      <h2>{H['coach_title']}</h2>
+      <p>{e(H['coach_text'])}</p>
+      <ul class="facts">{facts}</ul>
+      <figure class="pull"><blockquote>{e(cq)}</blockquote><figcaption>{e(cs)}</figcaption></figure>
+      <a class="btn solid" href="speech-coach/">Book a 15-minute call</a>
     </div>
   </div>
 </section>
 
 <section class="press">
+  <div class="wrap quotes">{press}</div>
+</section>
+
+<section class="more">
   <div class="wrap">
-    <h2>What they <em>said</em></h2>
-    <div class="quotes">{press}</div>
+    <h2>More of the <em>work</em></h2>
+    <div class="cards">{more}</div>
   </div>
 </section>
 '''
@@ -179,7 +203,7 @@ def home():
 
 def stub(path, gate, title, intro, items):
     """A gate that is mapped but not built yet: says what will live here, from the inventory."""
-    root = '../' * path.count('/')
+    root = '../' * len([p for p in path.split('/') if p])
     lis = ''.join(f'<li>{e(x)}</li>' for x in items)
     body = f'''
 <section class="page-head">
