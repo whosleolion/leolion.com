@@ -1,0 +1,42 @@
+name: Studio test sites
+
+# Publishes src/building/studio/<name>/ from any branch except master to
+# leolion.com/building/studio/<name>/, so a test site can be looked at without
+# merging. Nothing else is uploaded. This repo is public: no client or lead
+# details here (those publish from the private leolion.web repo).
+# Every page must carry a noindex tag or the run stops.
+on:
+  push:
+    branches-ignore: ["master"]
+    paths:
+      - "src/building/studio/**"
+      - ".github/workflows/studio-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-tests
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload the test sites
+        env:
+          NEOCITIES_API_KEY: ${{ secrets.NEOCITIES_API_KEY_LEOLIONCOM }}
+        run: |
+          set -euo pipefail
+          cd src/building/studio
+          bad=$(find . -type f | grep -Ev '^\./[A-Za-z0-9._/-]+$' || true)
+          [ -z "$bad" ] || { echo "Rename these (letters, numbers, . _ - only):"; echo "$bad"; exit 1; }
+          open=$(find . -name '*.html' -exec grep -LiE '<meta[^>]*name="robots"[^>]*noindex' {} +) || true
+          [ -z "$open" ] || { echo "Missing the noindex tag:"; echo "$open"; exit 1; }
+          find . -type f | sed 's#^\./##' | sort | while read -r f; do
+            status=$(curl -sS -o /tmp/r.json -w '%{http_code}' -H "Authorization: Bearer ${NEOCITIES_API_KEY}" \
+              -F "building/studio/${f}=@${f}" https://neocities.org/api/upload)
+            echo "building/studio/${f}: ${status}"
+            [ "$status" = 200 ] || { cat /tmp/r.json; exit 1; }
+          done
