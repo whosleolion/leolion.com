@@ -161,6 +161,7 @@ async function signIn(page, who, key) {
   { const { ctx, page } = await open(browser, { svc });
     await page.goto(base() + '#/e/vista-city'); await page.waitForSelector('.map-stage.is-ready');
     await signIn(page, 'leo', GM); await page.click('[data-act=pins]'); await page.waitForSelector('.pin-editing');
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); // pins are rebuilt here and placed on the next frame
     const label = page.locator('.pin', { hasText: 'Dogwall' }).locator('.pin-label');
     const bb = await label.boundingBox();
     await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.mouse.down();
