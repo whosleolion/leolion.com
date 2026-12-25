@@ -31,6 +31,7 @@ input{width:100%;min-height:44px;border:1.5px solid var(--soft);border-radius:10
 import { openStore } from '/building/convoy/js/store.js';
 import * as R from '/christmas26/battle/rules.js';
 import { board } from '/christmas26/battle/board.js';
+import { art, add } from '/christmas26/battle/art.js';
 const $ = i => document.getElementById(i), store = openStore('xmas26'), svg = $('b'), draw = board(svg, false), LVL = [1, 3, 5];
 let sel = null, tab = 'Waves', undo = [], zoom = 1, setup = false, pick = { who: new Set(R.HEROES.map(h => h.id)), lv: 3 }, drag = null, lastLog = [];
 const S = () => store.state, l = () => R.LV[S().level], here = () => S().scene === 'machine' ? 'machine' : 'sleigh', T = id => S().tok?.[id] && { id, ...S().tok[id] };
@@ -43,39 +44,54 @@ const splash = (t, s) => ({ splash: { n: uid(), t, s } });
 function levelTo(v) { const n = R.toks(S()).filter(t => t.k === 'hero').length, max = R.tank(R.LV[v], n), q = S().clone; return { level: v, clone: { max, hp: Math.max(1, Math.min(max, q.hp + max - q.max)) }, ...(v > S().level ? splash(`Level ${v}!`, `Everyone: tap ${v} on your sheet`) : {}) }; }
 function fix(p) { const was = S().repair?.p || 0; p = Math.max(0, Math.min(100, p)); return { 'repair/p': p, ...(was < R.LEVEL_UP && p >= R.LEVEL_UP && S().level < 5 ? levelTo(5) : was < 100 && p === 100 ? splash('Sleigh repaired!', 'Ready for takeoff') : {}) }; }
 function hurt(id, d) {
-  const t = T(id); if (!t) return; const hp = Math.min(t.max, t.hp - d), up = { fx: { n: uid(), hits: d > 0 ? { [id]: d } : {} } };
+  const t = T(id); if (!t) return; lastLog = [];
+  if (t.t === 'boss' && d > 0 && !S().off?.gears) { d = Math.max(1, Math.floor(d / 2)); lastLog = [`The shield halves it: ${d} damage.`]; }
+  const hp = Math.min(t.max, t.hp - d), up = { fx: { n: uid(), hits: d > 0 ? { [id]: d } : {} } };
   if (hp <= 0) { up[`tok/${id}`] = null; if (sel === id) sel = null; lastLog = [`${R.name(t, S())} is defeated.`]; if (t.t === 'boss') Object.assign(up, splash('Victory!', 'The boss is beaten')); } else up[`tok/${id}/hp`] = hp;
   act(up);
 }
 function move(id, x, y) { const t = T(id), z = R.size(t); x = Math.max(0, Math.min(R.W - z, x)); y = Math.max(0, Math.min(R.H - z, y)); if (x !== t.x || y !== t.y) act({ [`tok/${id}/x`]: x, [`tok/${id}/y`]: y }); else render(); }
 const A = {
   scene: v => act({ scene: v }),
-  phase() { const f = S().phase === 'foes'; lastLog = []; if (!f) return act({ phase: 'foes' });
+  phase() { const f = S().phase === 'foes'; lastLog = []; if (!f) { const e = R.machineEnd(S()); lastLog = e.log; return act({ phase: 'foes', fx: { n: uid(), hits: e.fx } }); }
     const up = { phase: 'heroes', round: S().round + 1 }, elf = S().tok?.elf, p = S().repair?.p || 0;
     if (p < 100 && elf && !elf.down) { const r = R.repair(S().repair?.help); lastLog = [`The engineer elf rolls ${r.t}: repair +${r.add}%.`]; Object.assign(up, fix(p + r.add), { 'repair/help': null }); }
     else if (p < 100) lastLog = ['The engineer elf is down, so no repair this round.'];
     if (p < 75 && (up['repair/p'] || 0) >= 75 && (S().wave || 0) < 5) lastLog.push('Repair passed 75%. Launch the boss wave now, so it arrives before takeoff.');
     // waves come by themselves, except where the heroes get a short rest
+    // the machine: the clock turns, and a dead core brings the place down
+    const turn = R.turnClock(S()); Object.assign(up, turn.up); lastLog.push(...turn.log);
+    if (S().blow && S().round > S().blow) {
+      const inn = R.toks(S()).filter(t => t.k === 'hero' && t.m === 'machine'), hits = {}, st = structuredClone(S()); up.blow = null; up.scene = 'sleigh';
+      for (const t of inn) { hits[t.id] = R.roll([2, 6, 0]); const [x, y] = R.place(st, 'sleigh', 9, 7); Object.assign(st.tok[t.id], { m: 'sleigh', x, y }); Object.assign(up, { [`tok/${t.id}/m`]: 'sleigh', [`tok/${t.id}/x`]: x, [`tok/${t.id}/y`]: y }); lastLog.push(`${R.name(t)} is thrown clear of the wreck and takes ${hits[t.id]}.`); }
+      up.fx = { n: uid(), hits }; if (!inn.length) lastLog.push('The machine collapses. Everyone got out.');
+    }
     const w = S().wave || 0, few = R.toks(S()).filter(t => t.k === 'foe' && t.m === 'sleigh').length <= 2;
     if (S().auto !== false && !S().off?.core && few && w && w < 5) {
-      if (w === 2 || w === 4) lastLog.push(`Quiet for now. Good time for a short rest, then launch wave ${w + 1}.`);
+      if (w === 2 || w === 4) lastLog.push(`Quiet for now. Good time for a short rest, then launch wave ${w + 1}.${w === 2 ? ' The ground has opened: now is the time to send heroes into the machine.' : ''}`);
       else { Object.assign(up, R.spawnWave({ ...S(), level: up.level || S().level }, w)); if (!up.splash) Object.assign(up, splash(`Wave ${w + 1}`, R.WAVES[w][0])); lastLog.push(`Wave ${w + 1} arrives: ${R.WAVES[w][0]}.`); }
     }
     act(up); },
   auto() { act({ auto: S().auto === false }); }, surprise() { act({ ...R.spawnWave(S(), Math.floor(Math.random() * 2), R.surprise(S())), scene: 'sleigh', ...splash('More of them!', '') }); },
   save(v) { const [id, i] = v.split(','), t = T(id), r = R.die(20); lastLog = [`${R.name(t, S())} ${R.SAVES[i]} save: ${r + R.save(t, +i)}`]; render(); },
   rep(d) { act(fix((S().repair?.p || 0) + +d)); }, help() { act({ 'repair/help': S().repair?.help ? null : true }); },
-  run() { const r = R.foeTurn(S(), here()); lastLog = r.log.length ? r.log : ['The enemies move.']; act({ ...r.up, fx: { n: uid(), hits: r.fx }, ...(r.up['clone/hp'] === 0 ? splash('The tank is broken!', 'Santa Clone needs help') : {}) }); },
+  run() { const r = R.foeTurn(S(), 'sleigh'), q = R.toks(S()).some(t => t.k === 'hero' && t.m === 'machine') ? R.foeTurn(S(), 'machine') : { up: {}, log: [], fx: {} }; Object.assign(r.up, q.up); Object.assign(r.fx, q.fx); r.log.push(...q.log); lastLog = r.log.length ? r.log : ['The enemies move.']; act({ ...r.up, fx: { n: uid(), hits: r.fx }, ...(r.up['clone/hp'] === 0 ? splash('The tank is broken!', 'Santa Clone needs help') : {}) }); },
   wave(i) { i = +i; if (S().off?.core && i < 4) return; act({ ...R.spawnWave(S(), i), scene: 'sleigh', ...splash(`Wave ${i + 1}`, R.WAVES[i][0]) }); },
   spawn(t) { const m = here(), [x, y] = R.place(S(), m, m === 'machine' ? 21 : 22, m === 'machine' ? 8 : 5, R.FOES[t].size), q = (S().seq || 0) + 1, o = R.newFoe(t, l(), Object.keys(S().tok || {}).filter(k => R.HEROES.some(h => h.id === k)).length || 1, x, y, m, q, R.nextNo(S(), t)); act({ [`tok/${o.id}`]: o, seq: q }); sel = o.id; },
   gift() { const [x, y] = R.place(S(), here(), 12, 8); act({ ['tok/g' + uid()]: { k: 'gift', m: here(), x, y } }); },
   hurt(v) { const [id, d] = v.split(','); hurt(id, +d); }, sel(id) { sel = sel === id ? null : id; render(); if (sel) $('sel').scrollIntoView({ block: 'nearest' }); },
+  lg(i) { const e = lastLog[i], [k, v] = e.b[1].split(':'); e.b = null; A[k](v); },
+  pull(v) { const [h, f] = v.split(','); if (!T(h) || !T(f)) return; const [x, y] = R.pull(S(), h, f); move(h, x, y); },
+  open(id) {
+    const r = R.die(6), g = r < 3 ? ['Hot cocoa', `Heal ${R.roll([2, 4, 2])}`] : r < 5 ? ['Lucky star', 'Advantage on your next attack'] : r < 6 ? ['Ornament bomb', `${R.roll([3, 6, 0])} damage to all within 10 ft of a target`] : ['Batteries', 'Get one used power back'];
+    sel = null; lastLog = [`${g[0]}: ${g[1]}.`]; act({ [`tok/${id}`]: null, ...splash(...g) });
+  },
   close() { sel = null; render(); }, del(id) { sel = null; act({ [`tok/${id}`]: null }); }, hide(id) { act({ [`tok/${id}/hid`]: T(id).hid ? null : true }); },
   down(id) { act({ [`tok/${id}/down`]: T(id).down ? null : true }); },
   go(id) { const t = T(id), m = t.m === 'machine' ? 'sleigh' : 'machine', [a, b] = R.START[m][0], [x, y] = R.place(S(), m, a, b); act({ [`tok/${id}/m`]: m, [`tok/${id}/x`]: x, [`tok/${id}/y`]: y }); },
   hit(id) { const F = R.FOES[T(id).t], q = T(id).l, r = R.die(20), d = R.roll(F.dmg[q]) + (r === 20 ? R.roll([F.dmg[q][0], F.dmg[q][1], 0]) : 0); lastLog = [`${R.name(T(id), S())} attacks: ${r + F.hit[q]} to hit, ${d} damage${r === 20 ? '. Critical hit!' : r === 1 ? '. Natural 1, a miss.' : ''}`]; render(); },
   sl(d) { const q = S().clone, hp = Math.max(0, Math.min(q.max, q.hp + +d)); act({ 'clone/hp': hp, ...(+d < 0 ? { fx: { n: uid(), hits: { clone: -d } } } : {}), ...(hp ? {} : splash('The tank is broken!', 'Santa Clone needs help')) }); },
-  off(id) { const on = !S().off?.[id], q = R.STATIONS.find(k => k.id === id); act({ [`off/${id}`]: on ? true : null, ...(on ? splash(`${q.n} off!`, q.fx) : {}) }); },
+  off(id) { const on = !S().off?.[id], q = R.STATIONS.find(k => k.id === id); if (on && id === 'core') lastLog = ['The machine is dying. Heroes inside have until the end of next round to reach the hatch. Then launch the boss.']; act({ [`off/${id}`]: on ? true : null, ...(id === 'core' ? { blow: on ? S().round : null } : {}), ...(on ? splash(`${q.n} off!`, id === 'core' ? 'Run for the hatch!' : q.fx) : {}) }); },
   alarm(d) { const v = Math.max(0, Math.min(3, (S().alarm || 0) + +d)); act({ alarm: v, ...(v === 3 && +d > 0 ? splash('Alarm!', 'The Tin Guards are hunting') : {}) }); },
   level(v) { act(levelTo(+v)); },
   name() { act({ bossName: $('bn2').value.trim() }); }, say() { const v = $('say').value.trim(); if (v) act(splash(v, '')); },
@@ -98,13 +114,13 @@ function selPanel() {
   const t = sel && T(sel), s = S(); $('sel').hidden = !t; if (!t) return;
   const other = t.m === 'machine' ? 'the sleigh' : 'the machine', head = `<div class="r"><h2 style="flex:1">${esc(t.t === 'boss' ? s.bossName || 'Boss' : R.name(t, s))}</h2>${t.k === 'foe' ? `<span class="hp">${t.hp}<span class="s"> / ${t.max}</span></span>` : ''}${btn('Close', 'close', '', 'style="flex:none"')}</div>`;
   if (t.k === 'elf') { $('sel').innerHTML = head + `<div class="r" style="margin-top:8px">${btn(t.down ? 'Back up' : 'Mark down', 'down:elf')}${btn(s.repair?.help ? 'Helped' : 'A hero helps', 'help', '', `aria-pressed="${!!s.repair?.help}"`)}</div><p class="s">Rolls a repair check by itself each round. No check while it is down.</p>`; return; }
-  if (t.k !== 'foe') { $('sel').innerHTML = head + `<div class="r" style="margin-top:8px">${t.k === 'hero' ? btn(t.down ? 'Back up' : 'Mark down', 'down:' + t.id) + btn('Send to ' + other, 'go:' + t.id) : btn('Opened: remove it', 'del:' + t.id)}</div>${t.k === 'gift' ? '<p class="s">Roll a d6. 1 or 2: cocoa, heal 2d4+2. 3 or 4: advantage on your next attack. 5: ornament bomb, 3d6 to everything within 10 ft of a target. 6: get one power back.</p>' : `<p class="s">AC ${R.HEROES.find(h => h.id === t.id).ac[l()]}. Players track their own HP.</p>`}`; return; }
+  if (t.k !== 'foe') { $('sel').innerHTML = head + `<div class="r" style="margin-top:8px">${t.k === 'hero' ? btn(t.down ? 'Back up' : 'Mark down', 'down:' + t.id) + btn('Send to ' + other, 'go:' + t.id) : btn('Open it', 'open:' + t.id, 'go')}</div>${t.k === 'gift' ? '<p class="s">When a hero reaches it, open it. The phone rolls what is inside and shows it on the TV.</p>' : `<p class="s">AC ${R.HEROES.find(h => h.id === t.id).ac[l()]}. Players track their own HP.</p>`}`; return; }
   const F = R.FOES[t.t], B = F.breath?.[t.l];
-  $('sel').innerHTML = head + `<p class="s">${stat(t)}. ${F.note}${F.spine ? ` Spines: hitting it from the next square costs the hero ${F.spine[t.l]} damage.` : ''} ${F.tr.join(' ')}</p>${B ? `<p class="s"><b>Breath, every other round:</b> 30 ft cone, ${B[0]} fire, DC ${B[1]} Dexterity for half. <b>Chains:</b> drag one hero within 30 ft up to 10 ft closer, DC ${B[1]} Strength.${s.off?.gears ? ' Shield is off.' : ' <b>Shield is on: halve the damage before you enter it.</b>'}</p>` : ''}
-  <div class="r">${quick(t.id, [1, 5, 10, -1, -5])}</div><form class="r" style="margin-top:6px" id="df"><input id="dn" type="number" inputmode="numeric" aria-label="Damage" placeholder="Damage"><button class="go" style="flex:none">Hit it</button></form>
+  $('sel').innerHTML = head + `<p class="s">${stat(t)}. ${F.note}${F.spine ? ` Spines: hitting it from the next square costs the hero ${F.spine[t.l]} damage.` : ''} ${F.tr.join(' ')}</p>${B ? `<p class="s"><b>Even rounds:</b> fire breath, 30 ft cone, ${B[0]}, DC ${B[1]} Dexterity for half. <b>Odd rounds:</b> attacks, then a chain that drags one hero 10 ft, DC ${B[1]} Strength. Run enemies does both. ${s.off?.gears ? 'The shield is off.' : '<b>The shield is on. Enter full damage and the phone halves it.</b>'}</p>` : ''}
+  <div class="r">${quick(t.id, [1, 5, 10, -1, -5])}</div><form class="r" style="margin-top:6px" id="df"><input id="dn" type="number" inputmode="numeric" aria-label="Damage" placeholder="Damage"><button class="go" style="flex:none">Hit it</button>${Object.entries(F.el || {}).map(([k, v]) => `<button style="flex:none" value="${v}">${k} ${v === 2 ? 'x2' : 'half'}</button>`).join('')}</form>
   <div class="r" style="margin-top:6px">${R.SAVES.map((q, i) => btn(`${q} save`, `save:${t.id},${i}`, '', 'style="font-size:14px;padding-inline:2px"')).join('')}</div>
   <div class="r" style="margin-top:6px">${btn('Roll attack', 'hit:' + t.id)}${btn(t.hid ? 'Show on TV' : 'Hide', 'hide:' + t.id)}${btn('Remove', 'del:' + t.id)}</div>`;
-  $('df').onsubmit = e => { e.preventDefault(); const v = +$('dn').value; if (v > 0) hurt(t.id, v); };
+  $('df').onsubmit = e => { e.preventDefault(); const v = Math.floor(+$('dn').value * (+e.submitter?.value || 1)); if (v > 0) hurt(t.id, v); else if (+$('dn').value > 0) hurt(t.id, 1); };
 }
 const TABS = {
   Waves(s) {
@@ -120,15 +136,16 @@ const TABS = {
   Goals(s) {
     return `<h2>Santa Clone: ${s.clone.hp} of ${s.clone.max}</h2><div class="r">${[-10, -5, -1, 1, 5, 10].map(d => btn(d > 0 ? '+' + d : d, 'sl:' + d)).join('')}</div><p class="s">Healing powers work on the tank too.</p>
     <h3>Sleigh repair: ${s.repair?.p || 0}%</h3><div class="r">${[-5, 1, 5, 10].map(d => btn((d > 0 ? '+' : '') + d + '%', 'rep:' + d)).join('')}${btn('Hero helps', 'help', '', `aria-pressed="${!!s.repair?.help}"`)}</div><p class="s">The elf rolls every time you tap Next round. A hero next to the sleigh can use an action to help, so it rolls twice and keeps the best. At 50% everyone becomes level 5.</p>
-    <h3>Machine: DC ${R.DC[l()]} to switch off</h3><div class="g">${R.STATIONS.map(q => `<div class="r"><div style="flex:1"><b>${q.n}</b><div class="s">${q.fx}</div></div>${btn(s.off?.[q.id] ? 'Off' : 'Switch off', 'off:' + q.id, '', `style="flex:none" aria-pressed="${!!s.off?.[q.id]}"`)}</div>`).join('')}</div>
+    <h3>Machine: DC ${R.DC[l()]} to switch off</h3><div class="g">${R.STATIONS.map(q => `<div class="r"><div style="flex:1"><b>${q.n}</b><div class="s">${q.fx}</div></div>${btn(s.off?.[q.id] ? 'Off' : 'Switch off', 'off:' + q.id, '', `style="flex:none" aria-pressed="${!!s.off?.[q.id]}"`)}${s.off?.[q.id] ? '' : btn('Failed', 'alarm:1', '', 'style="flex:none"')}</div>`).join('')}</div>
     <h3>Alarm: ${s.alarm || 0} of 3</h3><div class="r">${btn('-1', 'alarm:-1')}${btn('+1', 'alarm:1', 'go')}</div>`;
   },
   Setup(s) {
-    return `<h2>Level</h2><div class="r">${LVL.map(v => btn(v, 'level:' + v, '', `aria-pressed="${s.level === v}"`)).join('')}</div><p class="s">New enemies use this level. Ones already on the map stay as they are.</p><h3>Boss name on the TV</h3><div class="r"><input id="bn2" aria-label="Boss name" value="${esc(s.bossName || '')}">${btn('Save', 'name', '', 'style="flex:none"')}</div><h3>Big message on the TV</h3><div class="r"><input id="say" aria-label="Message">${btn('Show', 'say', '', 'style="flex:none"')}</div><h3>Start over</h3><button data-a="setup">New battle</button>`;
+    return `<h2>Level</h2><div class="r">${LVL.map(v => btn(v, 'level:' + v, '', `aria-pressed="${s.level === v}"`)).join('')}</div><p class="s">New enemies use this level. Ones already on the map stay as they are.</p><h3>Boss name on the TV</h3><div class="r"><input id="bn2" aria-label="Boss name" value="${esc(s.bossName || '')}">${btn('Save', 'name', '', 'style="flex:none"')}</div><h3>Big message on the TV</h3><div class="r"><input id="say" aria-label="Message">${btn('Show', 'say', '', 'style="flex:none"')}</div><h3>Art on this phone</h3><p class="s">Optional. Choose the same art file you gave the TV.</p><input type="file" id="mp" accept="image/*,.json,application/json" multiple aria-label="Art file"><h3>Start over</h3><button data-a="setup">New battle</button>`;
   },
   Help: () => `<h2>Each round</h2><ul><li>All heroes go, in any order. Move their pieces and enter damage.</li><li>Tap End heroes' turn, then Run enemies. They move and roll attacks by themselves. Read out the hits and players lower their own HP.</li><li>Tap Next round.</li></ul>
-  <h2>Sleigh</h2><ul><li>Enemies walk to the sleigh. Standing next to one stops it, except Dust Imps.</li><li>Green cactus patches are half speed for heroes. Rocks block movement.</li><li>Enemies at the sleigh hurt the Santa Clone's tank. They lose if it hits 0.</li><li>The engineer elf rolls a repair check each round: 10, 6 or 3 percent. Expect about 7 rounds to reach 50% and 15 to finish. Launch the boss at about 75%, whatever wave you are on.</li><li>At 50% the heroes jump to level 5. At 100% the sleigh can take off, and they win.</li></ul>
-  <h2>Machine</h2><ul><li>After wave 2 the ground opens near the sleigh. Send 2 or 3 heroes: tap a hero, then Send to the machine.</li><li>Play one round there, then one at the sleigh. Switch maps with the buttons at the top.</li><li>Next to a station, use an action and beat the DC with any skill that makes sense. A fail adds 1 alarm, and they can try again.</li><li>Ending a turn in a guard's light: DC ${R.DC[l()]} Stealth or 1 alarm. Drag guards along the halls yourself. At 3 alarm they hunt on their own.</li><li>Conveyor: end your turn on it and slide 10 ft back toward the hatch.</li><li>Vents glow on even rounds: anyone on one takes 1d6 fire.</li><li>When the Core is off, everyone inside gets one round to reach the hatch or takes 2d6.</li></ul>`
+  <h2>Sleigh</h2><ul><li>Enemies walk to the sleigh. Standing next to one stops it, except Dust Imps.</li><li>Loose stones are half speed for heroes. Rocks block movement.</li><li>Enemies at the sleigh hurt the Santa Clone's tank. They lose if it hits 0.</li><li>The engineer elf rolls a repair check each round: 10, 6 or 3 percent. Expect about 7 rounds to reach 50% and 15 to finish. Launch the boss at about 75%, whatever wave you are on.</li><li>At 50% the heroes jump to level 5. At 100% the sleigh can take off, and they win.</li></ul>
+  <h2>Machine</h2><ul><li>After wave 2 the ground opens near the sleigh. Send 2 or 3 heroes: tap a hero, then Send to the machine.</li><li>Both maps play in the same round. Switch the TV between them with the buttons at the top.</li><li>Next to a station, use an action and beat DC ${R.DC[l()]} with any skill that makes sense. Tap Switch off or Failed in Goals. A fail adds 1 alarm, and they can try again.</li><li>The phone tells you when a hero is in a guard's light or on a hot vent. At 3 alarm the guards hunt by themselves.</li><li>The big clock turns after every round and carries everyone on it.</li><li>To jump a gap between walkways: DC ${R.DC[l()]} Athletics or Acrobatics. A fail costs 1d6 and they stay put.</li><li>When the Core is off, everyone inside has until the end of the next round to reach the hatch.</li></ul>
+  <h2>What players do</h2><ul><li>Roll their own attacks, saves and checks.</li><li>Lower their own HP when you read out a hit.</li><li>Tell you their damage. The phone handles the boss's shield. For fire or cold, use the button next to Hit it.</li></ul>`
 };
 function render() {
   const s = S(), has = !!s.scene; $('off').hidden = store.status !== 'offline'; if (store.loaded === false) return;
@@ -139,7 +156,7 @@ function render() {
   $('turn').innerHTML = s.phase === 'foes' ? btn('Run enemies', 'run', 'go') + btn('Next round', 'phase') : btn(`Round ${s.round}: end heroes' turn`, 'phase', 'go');
   if (!drag) draw(s, here(), sel); $('un').disabled = !undo.length;
   if (!$('sel').contains(document.activeElement) || !T(sel)) selPanel();
-  $('log').hidden = !lastLog.length; $('log').innerHTML = lastLog.map(t => `<p>${esc(t)}</p>`).join('');
+  $('log').hidden = !lastLog.length; $('log').innerHTML = lastLog.map((e, i) => `<div class="r"><p style="flex:1">${esc(e.t || e)}</p>${e.b ? btn(e.b[0], 'lg:' + i, 'go', 'style="flex:none"') : ''}</div>`).join('');
   $('tabs').innerHTML = Object.keys(TABS).map(t => btn(t, 'tab:' + t, '', `aria-pressed="${t === tab}"`)).join('');
   if (!($('tab').contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) $('tab').innerHTML = TABS[tab](s);
 }
@@ -147,5 +164,6 @@ $('who').onclick = e => { const b = e.target.closest('[data-w]'); if (b) { pick.
 $('lvl').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { pick.lv = +b.dataset.l; render(); } };
 $('start').onclick = () => { if (S().scene) undo.push(JSON.stringify(S())); setup = false; sel = null; lastLog = []; tab = 'Waves'; store.replace(R.newGame(R.HEROES.map(h => h.id).filter(i => pick.who.has(i)), pick.lv, $('bn').value.trim())); };
 $('back').onclick = () => { setup = false; render(); };
-store.onChange(render); render();
+document.addEventListener('change', e => { if (e.target.id === 'mp') add([...e.target.files]).then(p => { draw.art(p); render(); }); });
+store.onChange(render); render(); art().then(p => { draw.art(p); render(); });
 </script></body></html>

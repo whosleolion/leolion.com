@@ -12,10 +12,10 @@ export const LV = { 1: 0, 3: 1, 5: 2 };
 // each list is levels 1, 3, 5. dmg: [dice, sides, plus]. sv: Str, Dex, Con, Wis saves (+1 at level 5). cost: threat points
 export const SAVES = ['Str', 'Dex', 'Con', 'Wis'];
 export const FOES = {
-  prickler: { n: 'Prickler', tier: 1, cost: 1, size: 1, sp: 30, ac: [11, 12, 13], hp: [5, 11, 20], hit: [3, 4, 5], dmg: [[1, 4, 0], [1, 6, 2], [2, 6, 2]], sv: [0, 1, 1, -1], note: 'Small walking cactus. Goes straight for the sleigh.', tr: ['Fire hurts it double.'] },
-  imp: { n: 'Dust Imp', tier: 1, cost: 1, size: 1, sp: 40, fly: 1, ac: [12, 13, 14], hp: [4, 10, 18], hit: [4, 5, 6], dmg: [[1, 4, 0], [1, 6, 3], [2, 6, 3]], sv: [-1, 3, 0, 1], note: 'Flies over rocks and past heroes, straight to the tank.', tr: ['Takes half damage from fire.', 'Only fights a hero if it cannot reach the sleigh.'] },
-  fright: { n: 'Cactus Fright', tier: 2, cost: 2, size: 1, sp: 25, ac: [12, 13, 14], hp: [11, 24, 42], hit: [4, 5, 6], dmg: [[1, 6, 1], [1, 8, 3], [2, 8, 3]], sv: [2, 0, 3, 0], spine: [1, 3, 5], sprout: 1, note: 'Tall cactus demon that grows more cactus.', tr: ['Sprout: once, on an even round, it drops a new Prickler next to it.', 'Fire hurts it double.'] },
-  fiend: { n: 'Sand Fiend', tier: 3, cost: 4, size: 2, sp: 30, ac: [12, 14, 15], hp: [16, 38, 65], hit: [4, 5, 7], dmg: [[1, 8, 1], [2, 6, 3], [2, 8, 4]], sv: [4, 0, 4, 0], note: 'Big demon that wades through everything.', tr: ['Cold hurts it double.', 'Cannot be knocked prone or pushed.'] },
+  prickler: { n: 'Prickler', tier: 1, cost: 1, size: 1, sp: 30, ac: [11, 12, 13], hp: [5, 11, 20], hit: [3, 4, 5], dmg: [[1, 4, 0], [1, 6, 2], [2, 6, 2]], sv: [0, 1, 1, -1], note: 'Small walking cactus. Goes straight for the sleigh.', el: { Fire: 2 }, tr: ['Fire hurts it double.'] },
+  imp: { n: 'Dust Imp', tier: 1, cost: 1, size: 1, sp: 40, fly: 1, ac: [12, 13, 14], hp: [4, 10, 18], hit: [4, 5, 6], dmg: [[1, 4, 0], [1, 6, 3], [2, 6, 3]], sv: [-1, 3, 0, 1], note: 'Flies over rocks and past heroes, straight to the tank.', el: { Fire: .5 }, tr: ['Takes half damage from fire.', 'Only fights a hero if it cannot reach the sleigh.'] },
+  fright: { n: 'Cactus Fright', tier: 2, cost: 2, size: 1, sp: 25, ac: [12, 13, 14], hp: [11, 24, 42], hit: [4, 5, 6], dmg: [[1, 6, 1], [1, 8, 3], [2, 8, 3]], sv: [2, 0, 3, 0], spine: [1, 3, 5], sprout: 1, note: 'Tall cactus demon that grows more cactus.', el: { Fire: 2 }, tr: ['Sprout: once, on an even round, it drops a new Prickler next to it.', 'Fire hurts it double.'] },
+  fiend: { n: 'Sand Fiend', tier: 3, cost: 4, size: 2, sp: 30, ac: [12, 14, 15], hp: [16, 38, 65], hit: [4, 5, 7], dmg: [[1, 8, 1], [2, 6, 3], [2, 8, 4]], sv: [4, 0, 4, 0], note: 'Big demon that wades through everything.', el: { Cold: 2 }, tr: ['Cold hurts it double.', 'Cannot be knocked prone or pushed.'] },
   guard: { n: 'Tin Guard', tier: 2, cost: 2, size: 1, sp: 30, ac: [12, 14, 15], hp: [9, 20, 34], hit: [3, 4, 6], dmg: [[1, 6, 0], [1, 8, 2], [2, 8, 2]], sv: [2, 1, 3, 0], note: 'Machine only. Watches the 10 ft around it.', tr: ['Only hunts once the alarm hits 3.', 'Immune to psychic damage.'] },
   boss: { n: 'Boss', tier: 4, cost: 0, size: 2, sp: 40, ac: [13, 15, 16], hp: [12, 30, 50], perHero: 1, hit: [5, 6, 8], dmg: [[1, 10, 2], [2, 8, 3], [3, 8, 4]], breath: [['2d6', 12], ['4d6', 13], ['7d6', 15]], sv: [4, 2, 4, 3], note: 'Two attacks a turn, or one once the Core is off.', tr: ['Shield: takes half damage while the Gearworks run.', 'Twice per battle it can choose to pass a save it failed.'] }
 };
@@ -33,23 +33,37 @@ export const SLEIGH = { x: 10, y: 5, w: 4, h: 2, per: [15, 25, 40] };
 // small groups get the tank of a group of five
 export const tank = (l, heroes) => SLEIGH.per[l] * Math.max(5, heroes);
 export const STATIONS = [
-  { id: 'boiler', n: 'Boiler', x: 11, y: 1, w: 2, h: 1, fx: 'Every new wave is half the size.' },
-  { id: 'gears', n: 'Gearworks', x: 12, y: 10, w: 2, h: 1, fx: 'The boss loses its shield and takes full damage.' },
-  { id: 'core', n: 'Core', x: 20, y: 5, w: 2, h: 2, fx: 'The machine dies. The boss only gets one attack a turn.' }
+  { id: 'boiler', n: 'Boiler', x: 6, y: 1, w: 2, h: 1, fx: 'Every new wave is half the size.' },
+  { id: 'gears', n: 'Gearworks', x: 11, y: 9, w: 2, h: 1, fx: 'The boss loses its shield and takes full damage.' },
+  { id: 'core', n: 'Core', x: 20, y: 6, w: 1, h: 1, fx: 'The machine dies. The boss only gets one attack a turn.' }
 ];
 export const DC = [11, 13, 15];
 // The engineer elf's check each round: d20+5, best of two if a hero helps. Percent repaired.
 export const LEVEL_UP = 50;
 export function repair(help) { const a = die(20), r = help ? Math.max(a, die(20)) : a, t = r + 5; return { t, add: r === 20 || t >= 17 ? 10 : t >= 12 ? 6 : 3 }; }
 // solid squares [x, y, w, h]
+// The machine's floor, one character per square: o is open.
+const FLOOR = `
+................ooooo...
+.........oooo.......o...
+......oooooooo......o...
+......oo.oooooo.....o...
+...ooooooo..oooooo.ooo..
+...o...ooo..ooo..o.ooo..
+...o...oooooooo..o.o.o..
+...o....oooooo...o.ooo..
+...o.....ooooo...o.ooo..
+...o......o..o...o...o..
+...o.............ooooo..
+...o....................`.trim().split('\n');
 export const WALLS = {
-  sleigh: [[2, 1, 2, 2], [19, 1, 3, 2], [3, 9, 3, 2], [18, 9, 2, 2], [8, 2, 1, 1], [15, 9, 1, 1], [8, 8, 1, 1], [15, 3, 1, 1]],
-  machine: [[0, 0, 24, 1], [0, 11, 24, 1], [0, 1, 1, 10], [23, 1, 1, 10], [6, 1, 1, 3], [6, 8, 1, 3], [17, 1, 1, 4], [17, 7, 1, 4], [7, 4, 2, 1], [12, 4, 5, 1], [7, 7, 5, 1], [15, 7, 2, 1]]
+  sleigh: [[3, 0, 7, 1], [3, 1, 5, 1], [1, 1, 2, 3], [3, 2, 3, 1], [18, 0, 2, 2], [22, 0, 2, 3], [0, 5, 1, 3], [3, 6, 1, 1], [0, 8, 1, 2], [2, 9, 3, 1], [6, 9, 2, 1], [4, 10, 4, 2], [8, 10, 1, 2], [21, 7, 3, 1], [17, 8, 7, 1], [15, 9, 3, 1], [15, 10, 1, 1], [14, 11, 2, 1]],
+  machine: FLOOR.flatMap((r, y) => [...r.matchAll(/\.+/g)].map(m => [m.index, y, m[0].length, 1]))
 };
-export const PATCH = [[5, 4, 2, 2], [17, 6, 2, 2], [11, 9, 2, 1]], BELT = [9, 5, 7, 2], VENTS = [[10, 3], [13, 8], [18, 5], [18, 6]];
+export const PATCH = [[13, 0, 3, 2], [12, 8, 3, 3]], VENTS = [[8, 6], [12, 2], [16, 4], [17, 8], [19, 10]];
 export const START = {
   sleigh: [[9, 4], [14, 4], [9, 7], [14, 7], [11, 4], [12, 7], [12, 4], [11, 7]],
-  machine: [[3, 5], [3, 6], [4, 5], [4, 6], [2, 5], [2, 6], [3, 4], [3, 7]]
+  machine: [[4, 4], [3, 4], [3, 5], [3, 6], [3, 7], [3, 8], [3, 9], [5, 4]]
 };
 export const mod = d => d[2] ? `${d[0]}d${d[1]}+${d[2]}` : `${d[0]}d${d[1]}`;
 export const die = n => 1 + Math.floor(Math.random() * n);
@@ -100,6 +114,31 @@ function walk(s, t, goals) {
   while (i > 0 && !free(s, t.m, ...path[i], z, t.id)) i--;   // flyers cannot stop on a rock
   return path[i] || [t.x, t.y];
 }
+const mid = t => [t.x + size(t) / 2, t.y + size(t) / 2], far = (a, b) => Math.hypot(mid(a)[0] - mid(b)[0], mid(a)[1] - mid(b)[1]);
+// 30 ft cone toward the closest hero: everyone it catches
+function blast(f, heroes) {
+  const by = heroes.filter(h => far(f, h) <= 7).sort((a, b) => far(f, a) - far(f, b)), ang = h => Math.atan2(mid(h)[1] - mid(f)[1], mid(h)[0] - mid(f)[0]);
+  return by.filter(h => Math.cos(ang(h) - ang(by[0])) > .85);
+}
+export function pull(s, id, by) { const h = { id, ...s.tok[id] }, f = { id: by, ...s.tok[by] }, d = far(h, f), k = Math.min(2, Math.max(0, d - 1.5)) / d; return place(s, h.m, Math.round(h.x + (mid(f)[0] - mid(h)[0]) * k), Math.round(h.y + (mid(f)[1] - mid(h)[1]) * k), 1, id); }
+// the machine when the heroes finish their turn: hot vents and guards' lights
+export function machineEnd(s) {
+  const log = [], fx = {}, hs = toks(s).filter(t => t.k === 'hero' && t.m === 'machine' && !t.down), gs = toks(s).filter(t => t.t === 'guard' && t.m === 'machine');
+  for (const h of hs) {
+    if (s.round % 2 === 0 && VENTS.some(([x, y]) => x === h.x && y === h.y)) { fx[h.id] = die(6); log.push(`A hot vent burns ${name(h)} for ${fx[h.id]}.`); }
+    if ((s.alarm || 0) < 3 && !s.off?.core && gs.some(g => Math.max(Math.abs(g.x - h.x), Math.abs(g.y - h.y)) <= 2)) log.push({ t: `${name(h)} is in a guard's light. DC ${DC[LV[s.level]]} Stealth or the alarm goes up.`, b: ['Failed', 'alarm:1'] });
+  }
+  return { log, fx };
+}
+// the great clock turns an eighth between rounds and carries whoever stands on it
+export const CLOCK = { x: 10.9, y: 4.6, r: 4.2 };
+export const onClock = t => Math.hypot(t.x + .5 - CLOCK.x, t.y + .5 - CLOCK.y) <= CLOCK.r;
+export function turnClock(state) {
+  const s = structuredClone(state), up = {}, log = [], on = toks(s).filter(t => t.m === 'machine' && t.k !== 'gift' && onClock(t)), q = Math.SQRT1_2; if (s.off?.core) return { up, log };
+  for (const t of on) s.tok[t.id].m = 'moving';
+  for (const t of on) { const a = t.x + .5 - CLOCK.x, b = t.y + .5 - CLOCK.y, [x, y] = place(s, 'machine', Math.round(CLOCK.x + (a - b) * q - .5), Math.round(CLOCK.y + (a + b) * q - .5)); Object.assign(s.tok[t.id], { m: 'machine', x, y }); up[`tok/${t.id}/x`] = x; up[`tok/${t.id}/y`] = y; if (t.k === 'hero') log.push(name(t)); }
+  return { up, log: log.length ? [`The clock turns and carries ${log.join(', ')}.`] : [] };
+}
 // The foes' whole turn on one map: move, then attack. Returns {updates, log, hits}
 export function foeTurn(state, m) {
   const s = structuredClone(state), up = {}, log = [], fx = {};
@@ -113,6 +152,8 @@ export function foeTurn(state, m) {
       const [x, y] = walk(s, f, goals);
       if (x !== f.x || y !== f.y) { f.x = s.tok[f.id].x = up[`tok/${f.id}/x`] = x; f.y = s.tok[f.id].y = up[`tok/${f.id}/y`] = y; }
     }
+    const breath = f.t === 'boss' && s.round % 2 === 0 && blast(f, heroes());
+    if (breath?.length) { const [d, dc] = F.breath[l], n = roll([+d.split('d')[0], 6, 0]); log.push(`${name(f, s)} breathes fire at ${breath.map(h => name(h)).join(', ')}: ${n} damage each. DC ${dc} Dexterity save for half.`); continue; }
     const atS = m === 'sleigh' && near(f.x, f.y, z, S), n = f.t === 'boss' && !s.off?.core ? 2 : 1;
     for (let i = 0; i < n; i++) {
       const foesBy = by(), h = f.t === 'imp' && atS ? null : foesBy[Math.floor(Math.random() * foesBy.length)];
@@ -123,6 +164,10 @@ export function foeTurn(state, m) {
       } else if (atS) { const d = Math.ceil(avg(F.dmg[l]) / 2); hp = Math.max(0, hp - d); log.push(`${name(f, s)} hits the clone's tank for ${d}`); fx.clone = (fx.clone || 0) + d; }
     }
   }
+  // the boss's chains, on odd rounds
+  for (const f of toks(s).filter(t => t.t === 'boss' && t.m === m && !t.hid && s.round % 2)) {
+    const h = heroes().filter(h => far(f, h) <= 7 && !near(f.x, f.y, 2, box(h)))[0]; if (h) log.push({ t: `${name(f, s)} throws a chain at ${name(h)}. DC ${FOES.boss.breath[f.l][1]} Strength save or be dragged 10 ft closer.`, b: ['Failed', `pull:${h.id},${f.id}`] });
+  }
   // each Cactus Fright sprouts one Prickler, on an even round
   if (m === 'sleigh' && s.round % 2 === 0) for (const f of toks(s).filter(t => t.k === 'foe' && t.m === m && !t.hid && !t.did && FOES[t.t].sprout)) {
     up[`tok/${f.id}/did`] = true;
@@ -132,7 +177,7 @@ export function foeTurn(state, m) {
   if (fx.clone) up['clone/hp'] = hp;
   return { up, log, fx };
 }
-const EDGE = [[[1, 5], [23, 6], [11, 0], [0, 7], [23, 4], [12, 11]], [[0, 4], [23, 7], [6, 0], [17, 0], [9, 11], [14, 11]]];
+const EDGE = [[[1, 4], [22, 5], [11, 0], [11, 11], [23, 4], [1, 7]], [[1, 4], [22, 3], [12, 0], [16, 0], [10, 11], [12, 11]]];
 export function spawnWave(state, i, list) {
   const s = structuredClone(state), up = {}, l = LV[s.level], h = Math.max(1, toks(s).filter(t => t.k === 'hero').length);
   let k = 0, seq = s.seq || 0; const e = EDGE[i % 2];
@@ -146,8 +191,8 @@ export function newFoe(t, l, h, x, y, m, seq, no) { const hp = FOES[t].hp[l] * (
 export function newGame(ids, level, bossName) {
   const l = LV[level], s = { scene: 'title', level, bossName, wave: 0, round: 1, phase: 'heroes', alarm: 0, seq: 2, tok: {} };
   ids.forEach((id, i) => { const [x, y] = START.sleigh[i]; s.tok[id] = { k: 'hero', m: 'sleigh', x, y }; });
-  [[6, 7], [16, 4], [13, 10]].forEach(([x, y], i) => s.tok['g' + i] = { k: 'gift', m: 'sleigh', x, y });
-  s.tok.f1 = newFoe('guard', l, 1, 13, 5, 'machine', 1, 1); s.tok.f2 = newFoe('guard', l, 1, 19, 8, 'machine', 2, 2);
+  [[6, 7, 'sleigh'], [17, 4, 'sleigh'], [13, 10, 'sleigh'], [16, 0, 'machine']].forEach(([x, y, m], i) => s.tok['g' + i] = { k: 'gift', m, x, y });
+  s.tok.f1 = newFoe('guard', l, 1, 13, 5, 'machine', 1, 1); s.tok.f2 = newFoe('guard', l, 1, 21, 8, 'machine', 2, 2);
   const max = tank(l, ids.length); s.clone = { hp: max, max }; s.repair = { p: 0 }; s.tok.elf = { k: 'elf', m: 'sleigh', x: 14, y: 5 };
   return s;
 }

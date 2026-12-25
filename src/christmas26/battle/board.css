@@ -5,3 +5,5 @@
 .die .in{animation:die .65s forwards}@keyframes die{30%{transform:scale(1.35)}100%{transform:scale(0) rotate(90deg);opacity:0}}
 .sl.hit{animation:hit .5s}
 @media(prefers-reduced-motion:reduce){.tks>g{transition:none}.hit .in,.sl.hit{animation:none}}
+.mp{fill:#fff;stroke:#171b21;stroke-width:9px;paint-order:stroke;stroke-linejoin:round}
+.tg{font:800 25px Anybody,"Arial Black",sans-serif}

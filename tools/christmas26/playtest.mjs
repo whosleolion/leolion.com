@@ -1,5 +1,5 @@
 // Headless check of the battle: a GM phone and a TV sharing a stand-in database.
-// NODE_PATH=$(npm root -g) node tools/christmas26/playtest.mjs [screenshot folder]
+// NODE_PATH=$(npm root -g) node tools/christmas26/playtest.mjs [screenshot folder] [folder of map pictures]
 import { createRequire } from 'node:module'; import assert from 'node:assert';
 import { start } from '../convoy/mock-rtdb.mjs';
 const { chromium, devices } = createRequire(import.meta.url)('playwright'), out = process.argv[2], port = 9126;
@@ -35,4 +35,12 @@ const base = `http://localhost:${port}/convoy/xmas26.json`, cur = await st(); fo
 await fetch(base, { method: 'PUT', body: JSON.stringify({ ...cur, off: {}, wave: 1, phase: 'foes', round: 3, scene: 'sleigh', auto: true }) }); await wait(300); await a('phase'); await wait(200); s = await st(); assert.equal(s.wave, 2); assert.equal(Object.values(s.tok).filter(t => t.t === 'imp').length, 4);
 await a('tab:Waves'); await a('spawn:fright'); await wait(100); const pr = async () => Object.values((await st()).tok).filter(t => t.t === 'prickler').length, n0 = await pr(); await a('phase'); await a('run'); await wait(200); assert.equal(await pr(), n0 + 1); await a('surprise'); await wait(200); assert.ok(Object.keys((await st()).tok).length > 14);
 await gm.reload(); await gm.waitForSelector('#play:visible'); assert.equal(await gm.evaluate(() => document.documentElement.scrollWidth), 390); await a('tab:Help'); await shot(gm, 'g-help');
+// the machine by the book: a dead core throws out whoever stays; the boss breathes on even rounds; gifts open
+const put = async x => { await fetch(base, { method: 'PUT', body: JSON.stringify(x) }); await wait(250); }, G = await st(); G.tok = Object.fromEntries(Object.entries(G.tok).filter(([, t]) => t.k !== 'foe')); Object.assign(G, { scene: 'sleigh', phase: 'heroes', round: 4, off: null, blow: null, auto: false, wave: 5, alarm: 0 });
+Object.assign(G.tok.blue, { m: 'machine', x: 8, y: 6 }); G.tok.b = { k: 'foe', t: 'boss', l: 2, no: 1, m: 'sleigh', x: 6, y: 4, hp: 200, max: 200 }; G.tok.g9 = { k: 'gift', m: 'sleigh', x: 20, y: 4 }; await put(G);
+await a('tab:Goals'); await a('off:core'); await a('phase'); await wait(150); assert.match(await gm.locator('#log').innerText(), /vent burns Blue/); await a('run'); await wait(150); assert.match(await gm.locator('#log').innerText(), /breathes fire/); await shot(gm, 'g-log');
+await a('phase'); await a('phase'); await a('phase'); await wait(200); s = await st(); assert.equal(s.tok.blue.m, 'sleigh'); assert.ok(!s.blow); assert.equal(s.round, 6);
+await a('tab:Foes'); const hp0 = s.tok.b.hp; await a('hurt:b,10'); await wait(150); assert.equal((await st()).tok.b.hp, hp0 - 5);
+// map pictures load from this computer
+if (process.argv[3]) { const fs = await import('node:fs'); await tv.setInputFiles('#pics input', fs.readdirSync(process.argv[3]).map(f => process.argv[3] + '/' + f)); await wait(1500); await shot(tv, 'p-sleigh'); await a('scene:machine'); await wait(900); await shot(tv, 'p-machine'); await tv.reload(); await wait(1200); assert.equal(await tv.locator('#b image').count(), 1); }
 assert.deepEqual(errs, []); console.log('ok'); await b.close(); srv.closeAllConnections?.(); srv.close();
