@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Christmas Guardians</title>
-<meta name="claude:search" content="Eight ready-to-play D&D 5e characters named by color: regular people who become Christmas-themed armored guardians. Each has a one-screen phone character sheet at levels 1, 3 and 5, with a hit point counter and power cards that open in a popup and track their uses, plus team rules for suiting up and a combined giant robot sleigh. Starts on a color select menu. Also known as pregens or pregenerated characters.">
+<meta name="claude:search" content="Eight ready-to-play D&D 5e characters named by color: regular people who become Christmas-themed armored guardians. Each has a one-screen phone character sheet at levels 1, 3 and 5, with a hit point counter and power cards that open in a popup and track their uses. Starts on a color select menu. Also known as pregens or pregenerated characters.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="description" content="Pick a color. Character sheets at levels 1, 3 and 5.">
@@ -31,14 +31,9 @@ nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;st
 /* roster */
 #roster header{padding-block:28px 18px}
 #roster h1{font-size:clamp(36px,11vw,64px)}
-#roster header p{margin-top:10px;font-size:16px;color:var(--soft);max-width:52ch}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{background:var(--c);color:var(--on);border-radius:14px;min-height:clamp(76px,14vh,132px);padding:12px 14px;display:flex;align-items:flex-end;font:800 20px/1.05 Anybody,sans-serif;font-stretch:115%}
+.tile{background:var(--c);color:var(--on);border-radius:14px;min-height:clamp(76px,16.5vh,150px);padding:12px 14px;display:flex;align-items:flex-end;font:800 20px/1.05 Anybody,sans-serif;font-stretch:115%}
 #menu{padding:14px;margin-top:56px}#menu .tile{min-height:68px;font-size:17px}.tile[aria-current]{outline:3px solid var(--ink);outline-offset:2px}
-.tr{display:grid;place-items:center;height:44px;margin-top:10px;font-weight:600;font-size:16px}
-#team{padding-block:32px 48px;font-size:16px;line-height:1.5}
-#team h2{font-size:26px;margin:30px 0 8px}#team h2:first-child{margin-top:0}
-#team p,#team li{max-width:66ch}#team ul{padding-left:20px}#team li{margin-top:5px}
 /* sheet */
 .hd{background:var(--c);color:var(--on)}
 .hd .w{padding-block:8px 9px}
@@ -77,26 +72,13 @@ dialog header{background:var(--c);color:var(--on);padding:16px 18px 14px}dialog 
 .lim{display:flex;align-items:center;gap:9px;font-size:15px;min-height:44px;margin-bottom:-8px}.lim .d{width:12px;height:12px}.un{margin-inline-start:auto;height:44px;padding-inline:8px;text-decoration:underline;text-underline-offset:3px}
 .go{height:52px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700}.cl{height:44px;font-weight:600}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
-@media(min-width:760px){.tiles{grid-template-columns:repeat(4,1fr)}#menu .tiles{grid-template-columns:1fr 1fr}.hd .w{padding-block:20px;max-width:720px}.body{padding-block:18px;gap:12px}}
+@media(min-width:760px){#list .tile{min-height:34vh;font-size:24px}.tiles{grid-template-columns:repeat(4,1fr)}#menu .tiles{grid-template-columns:1fr 1fr}.hd .w{padding-block:20px;max-width:720px}.body{padding-block:18px;gap:12px}}
 </style></head><body>
 <nav id="nav" hidden><div class="w"><button id="pick" aria-haspopup="dialog" aria-label="Change color"><i></i><b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="seg" id="seg" role="group" aria-label="Level"></div></div></nav>
-<main id="roster"><header class="w"><h1>Christmas Guardians</h1><p>Pick your color.</p></header>
-<div class="w tiles" id="list"></div>
-<section id="team" class="w">
-<h2>Levels</h2><p>Level 1 is a regular person. Levels 3 and 5 are armored guardians. Switch at the top of any sheet.</p><h2>Suiting up</h2><p>At levels 3 and 5, suiting up takes a bonus action. The sheet shows you suited. Out of the suit, your AC is 10 plus Dexterity and you only have your level 1 attack and moves.</p>
-<h2>Sleighzord</h2><p>Once per adventure, when every guardian is suited and standing, anyone can call it. All the suits lock together into one giant sleigh robot until the fight ends or it hits 0 HP. If it breaks, everyone lands safely with the HP they had before.</p>
-<ul><li><b>Body:</b> AC 18, speed 60 ft. HP is 20 per guardian at level 3, or 30 per guardian at level 5.</li>
-<li><b>Turns:</b> it acts on the highest guardian initiative. Each player picks one job per round, and no job can be picked twice until all five are taken.</li>
-<li><b>Fist:</b> +7 to hit, 3d10 damage. At level 5, +9 and 4d10.</li>
-<li><b>Runners:</b> move it up to 60 ft. Anything Large or smaller in the way is knocked prone.</li>
-<li><b>Red nose laser:</b> 60 ft line, 4d6 damage, DC 14 Dexterity save for half. At level 5, 6d6 and DC 16.</li>
-<li><b>Wreath shield:</b> +3 AC until next round.</li>
-<li><b>Cocoa tank:</b> it regains 3d10 HP.</li></ul>
-<h2>Using powers</h2><ul><li>Tap any card to read what it does. If it has limited uses, tap Use on the card to spend one.</li><li>Dots are uses left. <b>Per rest</b> comes back when you take a short rest and tap Rest. <b>Single use</b> is gone for good once spent.</li><li>Spells share the dots above them. If you run out of a level, the card offers the next one up.</li><li>Your phone remembers everything. Reset fills it all back up.</li></ul>
-<h2>Notes for the GM</h2><ul><li>Built on the 2014 Player's Handbook: standard human, standard array, average hit points. The level 4 ability increase goes to the main stat.</li><li>Suit weapons use normal weapon numbers with a new look. The lance works like a longsword and the musket like a longbow.</li><li>The big colored power on each suited sheet, the mount and Sleighzord are homebrew. So are the level 1 attacks and moves, which are weaker than a real level 1 class on purpose.</li><li>Classes: Red is a Devotion paladin, Green an Evocation wizard, White a Land (Arctic) druid, Ice Blue a Bear Totem barbarian, Blue a Battle Master fighter, Brown a Thief rogue, Gold a Light cleric and Silver a Lore bard.</li></ul>
-</section></main>
+<main id="roster"><header class="w"><h1>Christmas Guardians</h1></header>
+<div class="w tiles" id="list"></div></main>
 <main id="sheet" hidden></main>
-<dialog id="menu" aria-label="Pick a color"><div class="tiles" id="mt"></div><a class="tr" href="#team">Team rules</a></dialog>
+<dialog id="menu" aria-label="Pick a color"><div class="tiles" id="mt"></div></dialog>
 <dialog id="pop" aria-labelledby="pt"></dialog>
 <script>{
 const A=['STR','DEX','CON','INT','WIS','CHA'];
@@ -234,7 +216,7 @@ $('pick').onclick=()=>{$('mt').innerHTML=tiles();menu.showModal();menu.querySele
 function route(){const m=location.hash.match(/^#(.+)-([135])$/),c=m&&C.find(x=>x.id==m[1]);cur=c||null;if(dlg.open)dlg.close();if(menu.open)menu.close();
  $('nav').hidden=$('sheet').hidden=!c;$('roster').hidden=!!c;
  if(c){lv=+m[2];mem.lv=lv;save();sheet();$('pick').style.setProperty('--c',c.c);$('pick').querySelector('b').textContent=c.n}else $('list').innerHTML=tiles();
- if(location.hash=='#team')$('team').scrollIntoView();else scrollTo(0,0)}
+ scrollTo(0,0)}
 const step=n=>cur&&!dlg.open&&!menu.open&&go(C[(C.indexOf(cur)+n+C.length)%C.length],lv);
 addEventListener('keydown',e=>{if(e.key=='ArrowLeft')step(-1);if(e.key=='ArrowRight')step(1)});
 addEventListener('hashchange',route);route();
