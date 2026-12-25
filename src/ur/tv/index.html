@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Ur: the map</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,500..900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/ur/ur.css">
+<style>
+body{height:100dvh;overflow:hidden;background:#15171b;color:#fff;display:flex;flex-direction:column;cursor:default;font-weight:600}
+#hud{height:9.5vh;flex:none;display:grid;grid-template-columns:1fr minmax(0,2fr) 1fr;align-items:center;gap:3vw;padding:0 2.4vw}#lf{font-size:3.6vh}#rt{text-align:end;font-size:3.2vh;display:grid;gap:.6vh}
+#mid{display:grid;gap:.5vh 1.4vw;grid-template-columns:auto 1fr auto;align-items:center;font-size:2.5vh}.bar{height:2.6vh;background:#39404a;border-radius:.6vh;overflow:hidden;position:relative}.bar i{display:block;height:100%;transition:width .6s}.bar u{position:absolute;inset-block:0;width:3px;background:#fff}
+.lamp{display:inline-block;width:2.6vh;height:2.6vh;border-radius:50%;border:.35vh solid #fff;margin-inline-start:.8vh;vertical-align:-.3vh}.lamp.on{background:#ff3b30}
+#ord{grid-column:1/-1;display:flex;gap:1.6vw;justify-content:center;white-space:nowrap;overflow:hidden}#ord span{opacity:.6}#ord .now{opacity:1;text-decoration:underline;text-underline-offset:.6vh;text-decoration-thickness:.4vh}
+#mw{flex:1;min-height:0;overflow:hidden}#b{width:100%;height:100%}
+#title{position:fixed;inset:0;background:#1f45b5;display:grid;align-content:center;justify-items:center;gap:5vh;padding:5vw;text-align:center}#title h1{font-size:min(19vh,12vw);line-height:.95}#title p{font-size:4.6vh;margin:0}.party{display:flex;gap:1.4vw}.party i{width:7vh;height:7vh;border-radius:50%;border:.7vh solid #fff}
+#splash{position:fixed;inset:32% 0 auto;background:#1f45b5;padding:4vh 3vw;text-align:center;animation:sp .35s cubic-bezier(.2,.8,.2,1)}#splash h2{font-size:11vh}#splash p{margin:1.6vh 0 0;font-size:4.4vh}@keyframes sp{from{transform:scaleY(0)}}
+#roll{position:fixed;inset:auto 0 0;background:#15171b;padding:1.6vh 3vw;text-align:center}#roll p{margin:.4vh 0;font-size:3vh}
+.fly{position:fixed;font:800 7vh Anybody,sans-serif;color:#fff;-webkit-text-stroke:1.2vh #c22a20;paint-order:stroke;transform:translate(-50%,-50%);animation:fly 1.8s forwards;pointer-events:none}.fly.up{-webkit-text-stroke-color:#1f8f4d}@keyframes fly{to{transform:translate(-50%,-190%);opacity:0}}
+#cr{position:fixed;right:2vw;bottom:2vh;margin:0;font-size:1.9vh;font-weight:400;max-width:90vw;text-align:end}
+@media(prefers-reduced-motion:reduce){#splash,.fly{animation:none}}
+</style></head><body>
+<div id="hud"><b id="lf" class="dis"></b><div id="mid"></div><div id="rt" class="dis"></div></div><div id="mw"><svg id="b" class="b" role="img" aria-label="Battle map"></svg></div>
+<div id="title"><h1 id="tt"></h1><p id="tj">Your sheet: leolion.com/ur/play</p><div class="party"></div></div>
+<div id="splash" hidden role="status"><h2></h2><p></p></div><div id="roll" hidden aria-live="polite"></div><p id="cr"></p>
+<script type="module">
+import * as K from '/ur/js/core.js'; import { board, esc, hue } from '/ur/js/board.js'; import { openLive } from '/ur/js/data.js';
+const $ = i => document.getElementById(i), store = openLive(), draw = board($('b'), { tv: true }); let fx, sp, rl, pg, first = true, tm, rt;
+const pos = (x, y) => { const p = new DOMPoint(x * 100, y * 100).matrixTransform($('b').getScreenCTM()); return [p.x, p.y]; };
+const fly = (x, y, v) => { const e = document.createElement('div'), [a, b] = pos(x, y); e.className = 'fly' + (v < 0 ? ' up' : ''); e.textContent = typeof v === 'number' ? (v < 0 ? '+' + -v : '-' + v) : v; e.style.left = a + 'px'; e.style.top = Math.max(60, b) + 'px'; document.body.append(e); setTimeout(() => e.remove(), 1800); };
+const bar = (n, p, t, c, marks = []) => `<span>${esc(n)}</span><div class="bar"><i style="width:${Math.max(0, Math.min(100, p * 100))}%;background:${esc(c)}"></i>${marks.map(m => `<u style="left:${m * 100}%"></u>`).join('')}</div><span>${esc(t)}</span>`;
+let was = {};
+// an enemy that is hidden or under fog must not show up anywhere: not by name, not by its damage
+const dark = (s, t) => t.hid || (t.k === 'foe' && s.fog?.['m' + t.m]?.[Math.floor(t.y) * K.mapOf(s, t.m).w + Math.floor(t.x)] === '1');
+function show() {
+  const s = store.state; if (store.loaded === false) return; const e = K.D(s).enc, title = !e || s.scene === 'title'; $('title').hidden = !title; $('tt').textContent = e?.title || e?.n || 'Nothing on the table yet'; $('tj').hidden = !e;
+  document.querySelector('.party').innerHTML = K.heroes(s).map(h => `<i style="background:${esc(hue(K.def(s, h)))}"></i>`).join(''); const c = title ? [...new Set(Object.values(K.D(s).maps || {}).map(m => m.credit).filter(Boolean))] : []; $('cr').textContent = c.join('. ');
+  if (e && !title) {
+    const init = s.order === 'init' && s.init, cur = s.cur && K.tok(s, s.cur), m = s.scene, foes = K.toks(s, m).filter(t => t.k === 'foe' && !t.hid && !K.waiting(s, t)).length;
+    $('lf').textContent = init ? (cur && !dark(s, cur) ? K.name(s, cur) : `Round ${s.round}`) : s.phase === 'foes' ? "Enemies' turn" : "Heroes' turn";
+    const objs = K.toks(s).filter(t => t.k === 'obj' && t.max && K.def(s, t).bar), tr = (e.track || []).filter(T => (T.scene == null || T.scene === m) && !(T.idle && !s.run?.[T.id])), v = T => s.trk?.[T.id] ?? T.v ?? 0;
+    const solo = K.toks(s, m).filter(t => t.k === 'foe' && !dark(s, t) && K.def(s, t).bar);
+    $('mid').innerHTML = [...objs, ...solo].map(t => bar(K.name(s, t), t.hp / t.max, t.k === 'obj' ? t.hp : '', t.hp / t.max <= .3 ? '#ff5a4d' : t.k === 'obj' ? '#f2c230' : '#c22a20')).join('') + tr.filter(T => T.show === 'bar').map(T => bar(T.n, v(T) / T.max, v(T) + (T.unit || ''), T.color || '#6fd58f', (T.marks || []).filter(k => k.level && v(T) < k.at).map(k => k.at / T.max))).join('')
+      + (init && objs.length + solo.length < 2 ? `<div id="ord">${(i => [...s.init.slice(i), ...s.init.slice(0, i)])(Math.max(0, s.init.findIndex(q => q[0] === s.cur))).map(q => K.tok(s, q[0])).filter(t => t && !dark(s, t)).slice(0, 7).map((t, i) => `<span class="${t.id === s.cur ? 'now' : ''}">${esc(K.name(s, t))}</span>`).join('')}</div>` : '');
+    const pips = tr.filter(T => T.show === 'pips'); $('rt').innerHTML = pips.length ? pips.map(T => `<span>${esc(T.n)} ${Array.from({ length: T.max }, (_, i) => `<i class="lamp ${v(T) > i ? 'on' : ''}"></i>`).join('')}</span>`).join('') : s.wave ? `Wave ${s.wave}: ${foes} left` : `Round ${s.round}`;
+    draw(s, m);
+  }
+  if (!first && s.fx && s.fx.n !== fx) { const v = s.fx.v || {}, old = was; setTimeout(() => { for (const [id, d] of Object.entries(v)) { const t = store.state.tok?.[id] || old[id]; if (!t || t.m !== s.scene || dark(s, t)) continue; const [w] = K.dim(s, { id, ...t }); fly(t.x + w / 2, t.y + .1, d); if (d > 0) draw.hit(id); } }, 450); }
+  if (!first && s.splash && s.splash.n !== sp) { const q = $('splash'); q.hidden = true; q.offsetWidth; q.children[0].textContent = s.splash.t; q.children[1].textContent = s.splash.s || ''; q.hidden = false; clearTimeout(tm); tm = setTimeout(() => q.hidden = true, 3600); }
+  if (!first && s.roll && s.roll.n !== rl) { const l = [].concat(s.roll.t), q = $('roll'); q.replaceChildren(...[...l.slice(0, 4), ...(l.length > 4 ? [`and ${l.length - 4} more`] : [])].map(t => Object.assign(document.createElement('p'), { textContent: t }))); q.hidden = false; clearTimeout(rt); rt = setTimeout(() => q.hidden = true, 5000 + 2000 * Math.min(4, l.length)); }
+  if (!first && s.ping && s.ping.n !== pg && s.ping.m === s.scene) draw.ping(s.ping.x, s.ping.y);
+  fx = s.fx?.n; sp = s.splash?.n; rl = s.roll?.n; pg = s.ping?.n; first = false; was = s.tok || {};
+}
+store.onChange(show); show(); const wake = () => document.visibilityState === 'visible' && navigator.wakeLock?.request('screen').catch(() => {}); wake(); document.addEventListener('visibilitychange', wake); document.addEventListener('dblclick', () => document.documentElement.requestFullscreen?.());
+</script></body></html>

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { applyUpdates } from '../../src/building/convoy/js/core.js';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const MIME = { '.svg': 'image/svg+xml', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const games = {}, streams = {};
 const cast = (g, type, data) => { for (const res of streams[g] || []) res.write(`event: ${type}\ndata: ${JSON.stringify({ path: '/', data })}\n\n`); };
 

@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Ur: your character</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,500..900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/ur/ur.css">
+<style>
+body{max-width:640px;margin:auto}#pick{padding:28px 16px;display:grid;gap:10px}#pick button{min-height:68px;font:800 20px Anybody,sans-serif;text-align:start;background:var(--c);color:var(--on)}
+.hd{background:var(--c);color:var(--on);padding:12px 16px;display:flex;align-items:center;gap:10px}.hd h1{font-size:26px;flex:1}.hd button{background:none;color:inherit;border:1.5px solid;min-height:44px}
+main{padding:10px 12px 40px;display:grid;gap:8px}#turn{background:var(--go);color:#fff;border-radius:10px;padding:10px 12px;font-weight:700;text-align:center}
+.hp{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;text-align:center;background:var(--fill);border-radius:12px}.hp button{min-height:64px;font-size:26px}.hp b{font:800 34px/1 Anybody,sans-serif}.hp span{display:block}
+.vit{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.vit>*{background:var(--fill);border-radius:10px;padding:7px 2px;display:grid}.vit b{font:800 20px/1.2 Anybody,sans-serif}
+.ab{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.ab button{padding:5px 0;display:grid;line-height:1.2;font-size:14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:6px}.card{text-align:start;min-height:52px}.card.big{grid-column:1/-1;background:var(--c);color:var(--on)}.card.big small{color:inherit}.card.out{opacity:.5;text-decoration:line-through}
+.use{display:flex;align-items:center;gap:8px}.use span{flex:1}.dot{width:30px;min-height:44px;padding:0;background:none}.dot::before{content:"";display:block;width:20px;height:20px;border-radius:50%;margin:auto;border:2px solid var(--ink);background:var(--ink)}.dot.e::before{background:none}
+dialog{border:0;padding:16px 18px;width:min(440px,calc(100vw - 28px));border-radius:16px;background:var(--bg);color:var(--ink);font-size:17px}dialog::backdrop{background:#000a}dialog p{white-space:pre-line}dialog .go{width:100%;min-height:52px;margin-top:8px}dialog button{width:100%;margin-top:8px}
+</style></head><body><div id="off" hidden>Not connected. Check your wifi.</div><div id="app"></div><dialog id="pop"></dialog>
+<script type="module">
+import * as K from '/ur/js/core.js'; import { esc, $, btn, clicks } from '/ur/js/ui.js'; import { hue } from '/ur/js/board.js'; import { openLive } from '/ur/js/data.js';
+const store = openLive(), S = () => store.state; let me = null; try { me = localStorage.getItem('ur-me'); } catch {} if (location.hash) me = decodeURIComponent(location.hash.slice(1));
+const act = async f => { const s = S(), d = K.clone(s); K.begin(); f(d); K.flush(d); const r = await store.update(K.diff(s, d)); if (!r.ok) $('off').hidden = false; };
+const T = () => S().tok?.[me] && K.tok(S(), me);
+const usesLeft = (t, u) => u.max - (t.us?.[u.id] || 0);
+const pub = (line, b) => act(d => K.say(d, `${K.name(d, T())}: ${line}`, b ? { b } : {}));
+const A = {
+  me(id) { me = id; try { localStorage.setItem('ur-me', id); } catch {} render(); }, change() { me = null; try { localStorage.removeItem('ur-me'); } catch {} render(); },
+  hp(v) { act(d => { const t = d.tok[me]; if (+v < 0) K.harm(d, me, -v); else { t.hp = Math.min(t.max, t.hp + +v); if (t.tag?.Down) delete t.tag.Down; } }); },
+  use(v) { const [id, i] = v.split(','); act(d => { const t = d.tok[me], u = (t.us ||= {}); u[id] = +i < (K.def(d, { id: me, ...t }).us.find(q => q.id === id).max - (u[id] || 0)) ? (u[id] || 0) + 1 : Math.max(0, (u[id] || 0) - 1); }); },
+  save(i) { const q = K.d20(), b = K.def(S(), T()).sv[i]; pub(`${K.AB[i]} save, ${q.t} ${K.plus(b)} = ${q.r + b}.`); },
+  init() { const q = K.d20(), o = K.def(S(), T()), b = Math.floor((o.ab[1] - 10) / 2); act(d => { K.say(d, `${K.name(d, T())}: initiative ${q.r + b}.`); if (d.init) d.init = [...d.init.filter(x => x[0] !== me), [me, q.r + b]].sort((x, y) => y[1] - x[1]); }); },
+  card(i) { const a = K.def(S(), T()).act[i], o = K.def(S(), T()), u = o.us?.find(q => q.id === a.use), n = u ? usesLeft(T(), u) : 1; $('pop').innerHTML = `<h2>${esc(a.n)}</h2><p class="s">${esc(a.k || 'Action')}</p><p>${esc(a.t)}</p>${a.hit != null ? btn('Roll it for me', 'atk:' + i, 'go') + `<div class="r">${btn('With advantage', `atk:${i},1`)}${btn('Disadvantage', `atk:${i},-1`)}</div>` : ''}${u ? btn(n ? `Use one (${n} left)` : 'None left', 'spend:' + i, 'go', n ? '' : 'disabled') : ''}${btn('Close', 'close')}`; $('pop').showModal(); },
+  atk(v) { const [i, m = 0] = v.split(',').map(Number), a = K.def(S(), T()).act[i], q = K.d20(m), r = K.rollDmg(a, q.r === 20, m > 0); $('pop').close(); pub(`${a.n}, ${q.t} ${K.plus(a.hit)} = ${q.r + a.hit} to hit. ${q.r === 1 ? 'Natural 1.' : `${q.r === 20 ? 'Natural 20! ' : ''}${r.t} damage if it lands (${r.e}).`}`, q.r === 1 ? null : ['Give the damage', `give:${r.tot},${a.dmg?.[0]?.[1] || ''}`]); },
+  spend(i) { const a = K.def(S(), T()).act[i]; $('pop').close(); act(d => { const t = d.tok[me]; (t.us ||= {})[a.use] = (t.us[a.use] || 0) + 1; K.say(d, `${K.name(d, T())} uses ${a.n}.`); }); }, close() { $('pop').close(); }
+}; clicks(A);
+function render() {
+  const s = S(); if (store.loaded === false) return; $('off').hidden = store.status !== 'offline'; const t = T();
+  if (!t || t.k !== 'hero') { const l = K.heroes(s); document.body.style.cssText = ''; $('app').innerHTML = `<div id="pick"><h1>${l.length ? 'Who are you?' : 'Nothing on the table yet'}</h1>${l.map(h => { const o = K.def(s, h); return `<button data-a="me:${esc(h.id)}" style="--c:${esc(hue(o))};--on:${esc(o.on || '#fff')}">${esc(K.name(s, h))}</button>`; }).join('') || '<p>This page fills in when the GM starts a game.</p>'}</div>`; return; }
+  const o = K.def(s, t), tags = Object.keys(t.tag || {}); document.body.style.cssText = `--c:${hue(o)};--on:${o.on || '#fff'}`;
+  $('app').innerHTML = `<div class="hd"><h1>${esc(K.name(s, t))}</h1>${btn('Change', 'change')}</div><main>
+  ${s.cur === me ? '<div id="turn">Your turn</div>' : ''}<div class="hp">${btn('-', 'hp:-1', '', 'aria-label="Lose 1 hit point"')}<div><b aria-live="polite">${t.hp}</b><span class="s">HP of ${t.max}${t.tmp ? `, plus ${t.tmp} temporary` : ''}</span></div>${btn('+', 'hp:1', '', 'aria-label="Gain 1 hit point"')}</div>
+  <div class="r">${[-10, -5, 5, 10].map(n => btn(K.sg(n), 'hp:' + n)).join('')}</div>${tags.length ? `<p><b>${esc(tags.join(', '))}</b></p>` : ''}
+  <div class="vit"><div><b>${o.ac}</b><small>AC</small></div><div><b>${o.sp}</b><small>Speed</small></div><div><b>${s.level}</b><small>Level</small></div><button data-a="init"><b>${K.sg(Math.floor(((o.ab?.[1] ?? 10) - 10) / 2))}</b><small>Initiative</small></button></div>
+  <div class="ab">${K.AB.map((a, i) => `<button data-a="save:${i}" aria-label="Roll a ${a} save"><b>${a} ${K.sg(Math.floor(((o.ab?.[i] ?? 10) - 10) / 2))}</b><small>save ${K.sg(o.sv?.[i] ?? 0)}</small></button>`).join('')}</div>
+  <div class="cards">${(o.act || []).map((a, i) => ({ a, i })).sort((x, y) => (y.a.big || 0) - (x.a.big || 0)).map(({ a, i }) => { const u = o.us?.find(q => q.id === a.use); return `<button class="card ${a.big ? 'big' : ''} ${u && !usesLeft(t, u) ? 'out' : ''}" data-a="card:${i}">${esc(a.n)}<small>${a.hit != null ? `${K.sg(a.hit)}, ${esc((a.dmg || []).map(q => q[0]).join(' + '))}` : esc((a.k || 'Action').split(',')[0])}</small></button>`; }).join('')}</div>
+  ${(o.us || []).length ? `<h2>Uses</h2>${o.us.map(u => { const n = usesLeft(t, u); return `<div class="use"><span>${esc(u.n)}<small> ${u.rest === 'short' ? 'back after a short rest' : 'back after a long rest'}</small></span>${Array.from({ length: Math.min(8, u.max) }, (_, i) => btn('', `use:${u.id},${i}`, 'dot ' + (i < n ? '' : 'e'), `aria-label="${i < n ? 'Use one' : 'Get one back'}"`)).join('')}</div>`; }).join('')}` : ''}
+  ${o.sk ? `<p class="s">Good at: ${esc(o.sk)}</p>` : ''}${o.note ? `<p>${esc(o.note)}</p>` : ''}</main>`;
+}
+store.onChange(render); render();
+</script></body></html>
