@@ -117,8 +117,34 @@ function walk(s, t, goals) {
 const mid = t => [t.x + size(t) / 2, t.y + size(t) / 2], far = (a, b) => Math.hypot(mid(a)[0] - mid(b)[0], mid(a)[1] - mid(b)[1]);
 // 30 ft cone toward the closest hero: everyone it catches
 function blast(f, heroes) {
-  const by = heroes.filter(h => far(f, h) <= 7).sort((a, b) => far(f, a) - far(f, b)), ang = h => Math.atan2(mid(h)[1] - mid(f)[1], mid(h)[0] - mid(f)[0]);
-  return by.filter(h => Math.cos(ang(h) - ang(by[0])) > .85);
+  const by = heroes.filter(h => far(f, h) <= 7), ang = h => Math.atan2(mid(h)[1] - mid(f)[1], mid(h)[0] - mid(f)[0]);
+  return by.map(a => by.filter(h => Math.cos(ang(h) - ang(a)) > .85)).sort((a, b) => b.length - a.length)[0] || [];
+}
+// One enemy's choices, for the GM: hit a hero, burn a cone, throw a chain. Each returns the line to read out.
+export function strike(s, f, h, mode = 0) {
+  const F = FOES[f.t], l = f.l, a = die(20), b = die(20), r = mode > 0 ? Math.max(a, b) : mode < 0 ? Math.min(a, b) : a, tot = r + F.hit[l], ac = HEROES.find(q => q.id === h.id).ac[LV[s.level]];
+  if (r !== 20 && (r === 1 || tot < ac)) return { d: 0, t: `${name(f, s)} misses ${name(h)} (${tot})` };
+  const d = roll(F.dmg[l]) + (r === 20 ? roll([F.dmg[l][0], F.dmg[l][1], 0]) : 0); return { d, t: `${name(f, s)} hits ${name(h)} for ${d}${r === 20 ? ' (critical)' : ''}` };
+}
+export function breathe(s, f) {
+  const c = blast(f, toks(s).filter(t => t.k === 'hero' && t.m === f.m && !t.down)), [d, dc] = FOES.boss.breath[f.l];
+  return c.length ? `${name(f, s)} breathes fire at ${c.map(h => name(h)).join(', ')}: ${roll([+d.split('d')[0], 6, 0])} damage each. DC ${dc} Dexterity save for half.` : '';
+}
+export const chain = (s, f, h) => ({ t: `${name(f, s)} throws a chain at ${name(h)}. DC ${FOES.boss.breath[f.l][1]} Strength save or be dragged 10 ft closer.`, b: ['Failed', `pull:${h.id},${f.id}`] });
+export const tankHit = f => Math.ceil(avg(FOES[f.t].dmg[f.l]) / 2);
+export const attacks = (s, f) => f.t === 'boss' && !s.off?.core ? 2 : 1;
+// feet between two pieces, edge to edge; 5 is next to each other
+export const feet = (a, b) => 5 * Math.max(a.x - b.x - size(b) + 1, b.x - a.x - size(a) + 1, a.y - b.y - size(b) + 1, b.y - a.y - size(a) + 1);
+export const byTank = f => f.m === 'sleigh' && near(f.x, f.y, size(f), S);
+export function sprout(s, f) { const [x, y] = place(s, f.m, f.x, f.y), seq = (s.seq || 0) + 1, o = newFoe('prickler', f.l, 1, x, y, f.m, seq, nextNo(s, 'prickler')); return { up: { [`tok/${o.id}`]: o, seq, [`tok/${f.id}/did`]: true }, t: `${name(f, s)} sprouts Prickler ${o.no}` }; }
+// every square an enemy can walk to this turn, counted from where its turn began
+export function reach(s, t, [x0, y0]) {
+  const z = size(t), fly = FOES[t.t].fly, seen = { [x0 + y0 * W]: 0 }, q = [[x0, y0]], out = [];
+  while (q.length) {
+    const [x, y] = q.shift(), n = seen[x + y * W]; if (free(s, t.m, x, y, z, t.id)) out.push([x, y]); if (n >= FOES[t.t].sp / 5) continue;
+    for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) { const a = x + dx, b = y + dy; if (!(a + b * W in seen) && free(s, t.m, a, b, z, t.id, fly)) { seen[a + b * W] = n + 1; q.push([a, b]); } }
+  }
+  return [...new Set(out.flatMap(([x, y]) => Array.from({ length: z * z }, (_, i) => `${x + i % z},${y + Math.floor(i / z)}`)))].map(k => k.split(',').map(Number));
 }
 export function pull(s, id, by) { const h = { id, ...s.tok[id] }, f = { id: by, ...s.tok[by] }, d = far(h, f), k = Math.min(2, Math.max(0, d - 1.5)) / d; return place(s, h.m, Math.round(h.x + (mid(f)[0] - mid(h)[0]) * k), Math.round(h.y + (mid(f)[1] - mid(h)[1]) * k), 1, id); }
 // the machine when the heroes finish their turn: hot vents and guards' lights
@@ -140,11 +166,13 @@ export function turnClock(state) {
   return { up, log: log.length ? [`The clock turns and carries ${log.join(', ')}.`] : [] };
 }
 // The foes' whole turn on one map: move, then attack. Returns {updates, log, hits}
-export function foeTurn(state, m) {
+// Pass ids to play only those enemies.
+export function foeTurn(state, m, ids) {
   const s = structuredClone(state), up = {}, log = [], fx = {};
   let hp = s.clone?.hp ?? 0;
   const heroes = () => toks(s).filter(t => t.k === 'hero' && t.m === m && !t.down);
-  for (const f of toks(s).filter(t => t.k === 'foe' && t.m === m && !t.hid)) {
+  const mine = t => t.k === 'foe' && t.m === m && !t.hid && (!ids || ids.includes(t.id));
+  for (const f of toks(s).filter(mine)) {
     const F = FOES[f.t], l = f.l, z = F.size, by = () => heroes().filter(h => near(f.x, f.y, z, box(h)));
     if (m === 'machine' && (s.alarm || 0) < 3) continue;
     const goals = m === 'machine' ? heroes().map(box) : f.t === 'boss' ? [S, ...heroes().map(box)] : [S];
@@ -152,27 +180,22 @@ export function foeTurn(state, m) {
       const [x, y] = walk(s, f, goals);
       if (x !== f.x || y !== f.y) { f.x = s.tok[f.id].x = up[`tok/${f.id}/x`] = x; f.y = s.tok[f.id].y = up[`tok/${f.id}/y`] = y; }
     }
-    const breath = f.t === 'boss' && s.round % 2 === 0 && blast(f, heroes());
-    if (breath?.length) { const [d, dc] = F.breath[l], n = roll([+d.split('d')[0], 6, 0]); log.push(`${name(f, s)} breathes fire at ${breath.map(h => name(h)).join(', ')}: ${n} damage each. DC ${dc} Dexterity save for half.`); continue; }
+    const fire = f.t === 'boss' && s.round % 2 === 0 && breathe(s, f); if (fire) { log.push(fire); continue; }
     const atS = m === 'sleigh' && near(f.x, f.y, z, S), n = f.t === 'boss' && !s.off?.core ? 2 : 1;
     for (let i = 0; i < n; i++) {
       const foesBy = by(), h = f.t === 'imp' && atS ? null : foesBy[Math.floor(Math.random() * foesBy.length)];
       if (h) {
-        const r = die(20), tot = r + F.hit[l], ac = HEROES.find(q => q.id === h.id).ac[LV[s.level]];
-        if (r === 20 || (r > 1 && tot >= ac)) { const d = roll(F.dmg[l]) + (r === 20 ? roll([F.dmg[l][0], F.dmg[l][1], 0]) : 0); log.push(`${name(f, s)} hits ${name(h)} for ${d}${r === 20 ? ' (critical)' : ''}`); fx[h.id] = (fx[h.id] || 0) + d; }
-        else log.push(`${name(f, s)} misses ${name(h)} (${tot})`);
-      } else if (atS) { const d = Math.ceil(avg(F.dmg[l]) / 2); hp = Math.max(0, hp - d); log.push(`${name(f, s)} hits the clone's tank for ${d}`); fx.clone = (fx.clone || 0) + d; }
+        const r = strike(s, f, h); log.push(r.t); if (r.d) fx[h.id] = (fx[h.id] || 0) + r.d;
+      } else if (atS) { const d = tankHit(f); hp = Math.max(0, hp - d); log.push(`${name(f, s)} hits the clone's tank for ${d}`); fx.clone = (fx.clone || 0) + d; }
     }
   }
   // the boss's chains, on odd rounds
-  for (const f of toks(s).filter(t => t.t === 'boss' && t.m === m && !t.hid && s.round % 2)) {
-    const h = heroes().filter(h => far(f, h) <= 7 && !near(f.x, f.y, 2, box(h)))[0]; if (h) log.push({ t: `${name(f, s)} throws a chain at ${name(h)}. DC ${FOES.boss.breath[f.l][1]} Strength save or be dragged 10 ft closer.`, b: ['Failed', `pull:${h.id},${f.id}`] });
+  for (const f of toks(s).filter(t => mine(t) && t.t === 'boss' && s.round % 2)) {
+    const h = heroes().filter(h => far(f, h) <= 7 && !near(f.x, f.y, 2, box(h)))[0]; if (h) log.push(chain(s, f, h));
   }
   // each Cactus Fright sprouts one Prickler, on an even round
-  if (m === 'sleigh' && s.round % 2 === 0) for (const f of toks(s).filter(t => t.k === 'foe' && t.m === m && !t.hid && !t.did && FOES[t.t].sprout)) {
-    up[`tok/${f.id}/did`] = true;
-    const [x, y] = place(s, m, f.x, f.y), o = newFoe('prickler', f.l, 1, x, y, m, s.seq = (s.seq || 0) + 1, nextNo(s, 'prickler'));
-    s.tok[o.id] = up[`tok/${o.id}`] = o; up.seq = s.seq; log.push(`${name(f, s)} sprouts Prickler ${o.no}`);
+  if (m === 'sleigh' && s.round % 2 === 0) for (const f of toks(s).filter(t => mine(t) && !t.did && FOES[t.t].sprout)) {
+    const g = sprout(s, f); Object.assign(up, g.up); s.seq = g.up.seq; for (const k in g.up) if (g.up[k].k) s.tok[g.up[k].id] = g.up[k]; log.push(g.t);
   }
   if (fx.clone) up['clone/hp'] = hp;
   return { up, log, fx };

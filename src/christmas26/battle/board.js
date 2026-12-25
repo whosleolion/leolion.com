@@ -48,8 +48,8 @@ function piece(t, s, tv, pics) {
 }
 export function board(svg, tv) {
   svg.setAttribute('viewBox', `0 0 ${W * U} ${H * U}`);
-  svg.innerHTML = '<g></g><g class="map"></g><g class="tks"></g>';
-  const [bg, mapG, tkG] = svg.children, els = {}; let mapKey = '', pics = {}, shown;
+  svg.innerHTML = '<g></g><g class="map"></g><g class="hl"></g><g class="tks"></g>';
+  const [bg, mapG, hlG, tkG] = svg.children, els = {}; let mapKey = '', pics = {}, shown;
   const draw = (s, m, sel) => {
     if (shown !== pics[m]) { shown = pics[m]; bg.innerHTML = shown ? `<image href="${shown}" width="${W * U}" height="${H * U}" preserveAspectRatio="none"/>` : ''; mapKey = ''; }
     const k = JSON.stringify([m, s.off, m === 'sleigh' && Math.floor((s.repair?.p || 0) / 5), m === 'machine' && s.round % 2]);
@@ -58,13 +58,14 @@ export function board(svg, tv) {
     for (const t of list) {
       let g = els[t.id];
       if (!g) { g = els[t.id] = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.dataset.id = t.id; g.innerHTML = '<g class="in"></g>'; (t.k === 'gift' ? tkG.prepend(g) : tkG.append(g)); }
-      const z = size(t) / 2, h = piece(t, s, tv, pics);
-      g.style.transform = `translate(${(t.x + z) * U}px,${(t.y + z) * U}px)`; g.style.opacity = t.hid ? .4 : 1;
+      const z = size(t) / 2, done = !tv && s.phase === 'foes' && t.k === 'foe' && t.act === s.round, h = (s.phase === 'foes' && s.cur === t.id ? `<circle r="${size(t) > 1 ? 120 : 66}" fill="#ff3b3033" stroke="#ff3b30" stroke-width="9"/>` : '') + piece(t, s, tv, pics);
+      g.style.transform = `translate(${(t.x + z) * U}px,${(t.y + z) * U}px)`; g.style.opacity = t.hid ? .4 : done ? .5 : 1;
       if (g._h !== h) { if (g._hp > t.hp) hit(g); g.firstChild.innerHTML = g._h = h; } g._hp = t.hp;
       g.classList.toggle('sel', t.id === sel);
     }
     for (const id in els) if (!live.has(id)) { const g = els[id]; delete els[id]; if (tv) { g.classList.add('die'); setTimeout(() => g.remove(), 700); } else g.remove(); }
   };
+  draw.reach = l => { const h = (l || []).map(([x, y]) => `<rect x="${x * U + 6}" y="${y * U + 6}" width="88" height="88" rx="12"/>`).join(''); if (hlG._h !== h) hlG.innerHTML = hlG._h = h; };
   draw.art = p => { pics = p; mapKey = ''; };
   return draw;
 }
