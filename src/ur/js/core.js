@@ -58,7 +58,9 @@ export const feet = (s, a, b) => gap(a.x, a.y, ...dim(s, a), b.x, b.y, ...dim(s,
 // who this piece fights: heroes and their friends, or the enemies
 export const against = (s, t) => toks(s, t.m).filter(q => t.k === 'foe' ? (q.k === 'hero' && !q.tag?.Down) || (q.k === 'pal' && q.max) : q.k === 'foe' && !waiting(s, q));
 export const waiting = (s, t) => { const w = t.k === 'foe' && def(s, t).wait; return w && (s.trk?.[w[0]] || 0) < w[1]; };
-export const queue = s => toks(s).filter(t => t.k === 'foe' && !t.hid && t.act !== s.round && !waiting(s, t));
+// nobody left on its map to fight, so it has no turn to take
+const alone = (s, t) => !heroes(s, t.m).length && goal(s)?.m !== t.m;
+export const queue = s => toks(s).filter(t => t.k === 'foe' && !t.hid && t.act !== s.round && !waiting(s, t) && !alone(s, t));
 const mid = (s, t) => { const [w, h] = dim(s, t); return [t.x + w / 2, t.y + h / 2]; };
 
 /* ---------- standing and walking ---------- */
@@ -191,8 +193,14 @@ export const inArea = (s, f, a) => { const [k, ft] = a.area || ['', 5], c = agai
 
 /* ---------- pieces ---------- */
 export const nextNo = (s, id) => 1 + Math.max(0, ...toks(s).filter(t => t.k !== 'hero' && t.d === id).map(t => t.no || 0));
-export function addFoe(d, id, m, x, y, o = {}) { const F = fit(D(d).mon?.[id], d.level); if (!F) return; const z = F.size || 1; if (x == null) [x, y] = entrance(d, m); [x, y] = place(d, m, x, y, z); const hp = F.hp == null && o.k === 'pal' ? 0 : count(F.hp, nH(d)) || 1, tid = 'f' + uid(); (d.tok ||= {})[tid] = { k: 'foe', d: id, l: d.level, m, x, y, ...(hp ? { hp, max: hp } : {}), ...(F.solo ? {} : { no: nextNo(d, id) }), ...o }; if (F.tag) { const g = { ...F.tag }; for (const u of Object.keys(d.mod?.untag || {})) delete g[u]; if (Object.keys(g).length) d.tok[tid].tag = g; } join(d, tid); return tid; }
-function entrance(d, m) { const M = mapOf(d, m), l = []; for (let i = 0; i < M.w * M.h; i++) if (M.cells?.[i] === 'E') l.push([i % M.w, Math.floor(i / M.w)]); if (!l.length) for (let y = 0; y < M.h; y++) l.push([0, y], [M.w - 1, y]); return l[Math.floor(Math.random() * l.length)]; }
+export function addFoe(d, id, m, x, y, o = {}) { const F = fit(D(d).mon?.[id], d.level); if (!F) return; const z = F.size || 1; if (x == null) [x, y] = entrance(d, m, F, z); [x, y] = place(d, m, x, y, z); const hp = F.hp == null && o.k === 'pal' ? 0 : count(F.hp, nH(d)) || 1, tid = 'f' + uid(); (d.tok ||= {})[tid] = { k: 'foe', d: id, l: d.level, m, x, y, ...(hp ? { hp, max: hp } : {}), ...(F.solo ? {} : { no: nextNo(d, id) }), ...o }; if (F.tag) { const g = { ...F.tag }; for (const u of Object.keys(d.mod?.untag || {})) delete g[u]; if (Object.keys(g).length) d.tok[tid].tag = g; } join(d, tid); return tid; }
+// where a new enemy comes in: an entrance square it can really walk in from, not a pocket behind the rocks
+function entrance(d, m, F, w) {
+  const M = mapOf(d, m), l = []; for (let i = 0; i < M.w * M.h; i++) if (M.cells?.[i] === 'E') l.push([i % M.w, Math.floor(i / M.w)]); if (!l.length) for (let y = 0; y < M.h; y++) l.push([0, y], [M.w - 1, y]);
+  const g = goal(d), G = g?.m === m ? [g] : heroes(d, m), B = toks(d, m).filter(t => t.k === 'obj' && def(d, t).solid).map(t => [t.x, t.y, ...dim(d, t)]), shut = new Set(); let first;
+  while (l.length) { const p = place(d, m, ...l.splice(Math.floor(Math.random() * l.length), 1)[0], w); first ||= p; if (!G.length) return p; const at = q => q[0] + q[1] * M.w; if (shut.has(at(p))) continue; const on = new Set([at(p)]), pile = [p]; for (const q of pile) { if (G.some(t => gap(...q, w, w, t.x, t.y, ...dim(d, t)) <= 5)) return p; for (const [a, b] of DIR) { const n = [q[0] + a, q[1] + b]; if (!on.has(at(n)) && free(M, B, ...n, w, w, F.fly)) { on.add(at(n)); pile.push(n); } } } for (const k of on) shut.add(k); }
+  return first;
+}
 export function addHero(d, id, m, n = 0) { const H = fit(D(d).hero[id], d.level), M = mapOf(d, m), st = []; for (let i = 0; i < M.w * M.h; i++) if (M.cells?.[i] === 'H') st.push([i % M.w, Math.floor(i / M.w)]); const [a, b] = st[n % st.length] || [Math.floor(M.w / 2) - 2 + n % 4, Math.floor(M.h / 2) + Math.floor(n / 4)], [x, y] = place(d, m, a, b); (d.tok ||= {})['h-' + id] = { k: 'hero', d: id, m, x, y, hp: H.hp, max: H.hp }; join(d, 'h-' + id); }
 // companions a hero has at this level, like a steed
 export function pals(d) { for (const h of heroes(d)) { const p = def(d, h).pal; if (p && !toks(d).some(t => t.of === h.id && t.d === p)) addFoe(d, p, h.m, h.x - 1, h.y, { k: 'pal', of: h.id }); } }
@@ -244,13 +252,13 @@ export const keyOf = t => t.k === 'foe' ? 'g-' + t.d : t.of || t.id;
 export const kin = (s, k) => k?.startsWith('g-') ? toks(s).filter(t => t.k === 'foe' && 'g-' + t.d === k) : [tok(s, k)].filter(Boolean);
 export const turnOf = s => s.turn ?? (s.cur && tok(s, s.cur) ? keyOf(tok(s, s.cur)) : null);
 // who in this entry still gets to act
-export const live = (s, k) => kin(s, k).filter(t => t.k !== 'foe' || (!t.hid && !waiting(s, t) && t.act !== s.round));
+export const live = (s, k) => kin(s, k).filter(t => t.k !== 'foe' || (!t.hid && !waiting(s, t) && !alone(s, t) && t.act !== s.round));
 const inits = s => { const on = new Set(), l = []; for (const [id, n] of s.init || []) { const t = tok(s, id), k = t ? keyOf(t) : id; if ((t || id.startsWith('g-')) && !on.has(k)) { on.add(k); l.push([k, n]); } } return l; };
 const sorted = l => l.sort((a, b) => b[1] - a[1] || a[0].startsWith('g-') - b[0].startsWith('g-'));
 export const asking = s => s.ask ?? (s.round === 1 && !s.wave && s.phase === 'heroes' && !s.init);
 export const rows = s => inits(s).map(([k, n]) => ({ k, n, l: kin(s, k) })).filter(q => q.l.length);
 // this turn and the ones after it, for the TV and the Next button
-export function ahead(s) { const l = rows(s), i = l.findIndex(q => q.k === turnOf(s)), r = i < 0 ? l : [...l.slice(i), ...l.slice(0, i)]; return r.filter((q, j) => (i >= 0 && !j) || q.l.some(t => t.k !== 'foe' || (!t.hid && !waiting(s, t)))); }
+export function ahead(s) { const l = rows(s), i = l.findIndex(q => q.k === turnOf(s)), r = i < 0 ? l : [...l.slice(i), ...l.slice(0, i)]; return r.filter((q, j) => (i >= 0 && !j) || q.l.some(t => t.k !== 'foe' || (!t.hid && !waiting(s, t) && !alone(s, t)))); }
 const dexRoll = o => d20().r + Math.floor(((o?.ab?.[1] ?? 10) - 10) / 2);
 export function join(d, id) { const t = tok(d, id); if (!t || t.of || t.k === 'obj') return; const k = keyOf(t); if (asking(d)) { if (t.k === 'foe') (d.ini ||= {})[k] ??= dexRoll(def(d, t)); } else if (d.order === 'init' && d.init && !inits(d).some(q => q[0] === k)) d.init = sorted([...inits(d), [k, d.ini?.[k] ?? dexRoll(def(d, t))]]); }
 // open the page where rolls are typed in. Enemies roll now, one number per kind, the first wave too.
@@ -296,7 +304,7 @@ function newRound(d) {
     else if (T.add) { track(d, T.id, v + +T.add); if (d.trk[T.id] !== v) say(d, `${T.n}: ${d.trk[T.id]}${T.unit || ''}.`); }
   }
   turnZones(d);
-  const W = D(d).enc.waves || [], w = d.wave || 0, left = toks(d).filter(t => t.k === 'foe' && !t.hid && !waiting(d, t)).length;
+  const W = D(d).enc.waves || [], w = d.wave || 0, left = toks(d).filter(t => t.k === 'foe' && !t.hid && !waiting(d, t) && !alone(d, t)).length;
   if (w && w < W.length && left <= (D(d).enc.autoLeft ?? 0)) { if (waveAuto(d, w)) sendWave(d, w); else if (!d.done?.['hold' + w]) { (d.done ||= {})['hold' + w] = true; say(d, `Quiet for now. Wave ${w + 1} waits for you to send it.`, { gm: 1 }); } }
 }
 const stand = d => { d.from = Object.fromEntries(toks(d).filter(t => t.k !== 'obj').map(t => [t.id, [t.x, t.y]])); };
@@ -317,9 +325,11 @@ export function play(d, id) {
   const at = o.act.map((a, i) => ({ ...a, i })), hit = at.filter(a => a.hit != null && (!a.k || a.k === 'Action') && ready(d, f, a.i)), melee = hit.find(a => a.reach), far = hit.find(a => a.rng), wide = at.find(a => a.dc && a.dmg && (!a.k || a.k === 'Action') && ready(d, f, a.i)), G = g && g.m === f.m && g.hp > 0 ? [g] : [], ai = o.ai || (G.length ? 'goal' : 'heroes');
   const by = () => hs.filter(h => feet(d, tok(d, id), h) <= (melee?.reach || 5)), aims = ai === 'heroes' ? hs : ai === 'any' ? [...G, ...hs] : G.length ? G : hs, held = ai === 'goal' && o.ai !== 'goal' ? by().length : 0;
   if (aims.length && !held && !has(f, ['Grappled', 'Restrained'])) { const [x, y] = walk(d, f, aims, melee ? melee.reach : Math.min(60, far?.rng || 5)); go(d, id, x, y); }
+  if (f.tag?.Prone) { delete d.tok[id].tag.Prone; say(d, `${name(d, f)} gets up.`, quiet(d, f)); } // standing took half its walk
   const me = () => tok(d, id), sm = at.find(a => a.summon && ready(d, f, a.i) && d.round % 2 === 0); if (sm) summon(d, id, sm.i);
   const side = at.find(a => a.k === 'Bonus action' && a.dc && ready(d, f, a.i)); if (side) { const h = hs.filter(q => feet(d, me(), q) <= (side.rng || side.reach || 5) && feet(d, me(), q) > 5)[0]; if (h) burst(d, id, side.i, [h.id]); }
-  if (wide) { const l = inArea(d, me(), wide); if (l.length) { burst(d, id, wide.i, l); return done(d, id); } }
+  // an area is not wasted on one hero it could hit instead
+  if (wide) { const l = inArea(d, me(), wide); if (l.length > 1 || (l.length && !hs.some(h => feet(d, me(), h) <= (melee?.reach || 0)))) { burst(d, id, wide.i, l); return done(d, id); } }
   for (let k = usedNow(d, f); k < swings(d, f) && d.tok[id]; k++) { const m = me(), near = [...(o.ai === 'goal' && G.length && feet(d, m, G[0]) <= (melee?.reach || 0) ? [] : hs), ...G].filter(t => d.tok[t.id] && d.tok[t.id].hp > 0); const a = melee && near.some(t => feet(d, m, t) <= melee.reach) ? melee : far; if (!a) break; const t = near.filter(q => feet(d, m, q) <= (a === melee ? a.reach : a.rng)).sort((p, q) => feet(d, m, p) - feet(d, m, q))[0]; if (!t) break; attack(d, id, a.i, t.id); }
   done(d, id);
 }

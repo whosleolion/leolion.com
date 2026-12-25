@@ -5,13 +5,13 @@ const P = { tv: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21
 const I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`, pressed = v => `aria-pressed="${!!v}"`, sw = (t, a, on) => btn(`${t}<span class="sw"></span>`, a, '', `role="switch" aria-checked="${!!on}"`);
 const store = openLive(), svg = $('b'), draw = board(svg), wide = matchMedia('(min-width:1000px)'); let lib = null, mine;
 packs().then(p => { mine = openMine(); const go = () => { lib = merge(p, mine.state); render(); }; mine.onChange(go); go(); });
-let look = null, sel = null, undo = [], zoom = 1, pickA = null, mode = 0, set = new Set(), tool = '', shape = 'ruler', AR = { out: [] }, give = null, pop = '', full = false, all = false, dmg = false, atk = null, more1 = false, only = false, crew = null, lastT;
+let look = null, sel = null, undo = [], zoom = 1, pickA = null, mode = 0, set = new Set(), tool = '', shape = 'ruler', AR = { out: [] }, give = null, pop = '', full = false, all = false, dmg = false, atk = null, more1 = false, react = false, only = false, crew = null, lastT;
 const S = () => store.state, E = () => K.D(S()).enc, T = id => id && S().tok?.[id] ? K.tok(S(), id) : null, here = () => { const n = E().scenes.length; if (look == null || look >= n) look = S().scene === 'title' ? 0 : +S().scene || 0; return Math.min(look, n - 1); };
 const focus = () => T(sel) || T(S().cur), sceneN = i => i === 'title' ? 'the title' : esc(E().scenes[i]?.n || K.mapOf(S(), i)?.n || 'Map'), steps = () => E().steps || lib?.enc?.[S().enc]?.steps || [];
 // every button goes through here: change a copy, send the difference, remember how to go back
 const QUIET = /^(aim|fx|roll|dice|splash|ping|log)(\/|$)/;
 async function act(f) { const s = S(), d = K.clone(s); K.begin(); f(d); K.flush(d); const up = K.diff(s, d), back = Object.fromEntries(Object.entries(K.diff(d, s)).filter(([k]) => !QUIET.test(k))); if (!Object.keys(up).length) return render(); if (Object.keys(back).length) { undo.push(back); if (undo.length > 40) undo.shift(); } const r = await store.update(up); if (!r.ok) $('off').hidden = false; }
-const fresh1 = () => { pickA = null; mode = 0; set = new Set(); all = dmg = more1 = false; atk = null; };
+const fresh1 = () => { pickA = null; mode = 0; set = new Set(); all = dmg = more1 = react = false; atk = null; };
 const unaim = () => { atk = null; if (S().aim) store.update({ aim: null }); };
 function pick(id) { if (id !== sel) { if (atk) unaim(); fresh1(); } sel = id; const t = T(id); if (t) look = t.m; render(); see(); }
 // after a turn ends: let go of what was picked, and look where the next one stands
@@ -27,7 +27,7 @@ const A = {
   auto(id) { pop = ''; act(d => K.play(d, id)); setTimeout(follow); }, done(id) { act(d => K.done(d, id)); setTimeout(follow); },
   a(i) { pickA = +i; const t = focus(), a = K.def(S(), t).act[i]; sel = t.id; set = new Set(a.dc != null ? K.inArea(S(), t, a) : []); render(); }, mode(n) { mode = +n; pop ? close() : render(); }, all() { all = !all; render(); }, dmg() { dmg = !dmg; render(); $('dn')?.focus(); },
   // one attack, step by step
-  tgt(v) { const [f, i, t] = v.split(','); sel = f; atk = { f, i: +i, t }; mode = 0; act(d => { d.aim = { f, t }; }); render(); see(); }, untgt() { unaim(); render(); }, more1() { more1 = true; render(); },
+  tgt(v) { const [f, i, t] = v.split(','); sel = f; atk = { f, i: +i, t }; mode = 0; act(d => { d.aim = { f, t }; }); render(); see(); }, react() { react = true; render(); }, untgt() { unaim(); render(); }, more1() { more1 = true; render(); },
   walkto() { const f = T(atk.f), a = K.def(S(), f).act[atk.i], go = K.walk(S(), f, [T(atk.t)], a.rng || a.reach || 5); act(d => K.go(d, f.id, ...go)); see(); },
   swing(own) { const { f, i, t } = atk, c = K.swing(S(), f, i, t, mode, +own || 0); if (!c) return; atk.c = c; S().set?.foeRolls && !own ? A.showit() : render(); $('sel').querySelector('.go:not(#res .go)')?.focus({ preventScroll: true }); },
   showit() { const { f, i, t, c } = atk; c.shown = 1; act(d => K.showSwing(d, f, t, c, K.def(d, K.tok(d, f)).act[i].hit)); render(); },
@@ -157,6 +157,9 @@ function foeUI(t) {
   const get = q => { const w = K.walk(s, t, [q], reach); return K.feet(s, { ...K.root(s, t), x: w[0], y: w[1] }, q) <= reach; }, tb = ([q, f]) => btn(`${art(q)}<span>${esc(K.name(s, q))}<small>${f <= reach ? (f <= 5 ? 'in reach' : f + ' ft') : `${f} ft${lim && f <= reach + lim && get(q) ? ', can walk' : ''}`}</small></span>`, `tgt:${t.id},${i},${q.id}`);
   const spent = a?.hit != null && my && left <= 0 && !more1; let body = '';
   if (atk?.f === t.id && T(atk.t)) return headUI(t) + atkUI(t);
+  // out of turn, a tapped enemy was just hit: the amount comes first, and attacking is one tap away
+  const hurt1 = t.k === 'foe' && !my && t.max && !react;
+  if (hurt1) return headUI(t) + oweUI(t) + tags(t) + hpUI(t) + `<div class="fold push">${a ? btn('It attacks', 'react') : ''}${btn('More', 'pop:more')}</div>`;
   if (spent) body = `<p>${esc(K.name(s, t))} has attacked. ${lim ? 'It can still move.' : ''}</p>${btn(n > 1 ? 'Next one' : 'Done', 'done:' + t.id, 'go')}${btn('Attack again', 'more1', 'quiet')}`;
   else if (a?.hit != null) body = `<div class="r who2"><p><b>${esc(a.n)}</b>, ${K.sg(a.hit)} to hit, ${esc((a.dmg || []).filter(q => q[2] !== 'adv').map(q => q.join(' ')).join(' + '))}. ${tg.length ? `${my && o.multi > 1 ? `${left} attack${left === 1 ? '' : 's'} left. ` : ''}Who does it attack?` : 'No one is here to attack.'}</p>${tg.length > 4 ? btn(all ? 'Fewer' : `Everyone (${tg.length})`, 'all', 'quiet fix') : ''}</div><div class="tg">${tg.slice(0, all ? 99 : 4).map(tb).join('')}</div>`;
   else if (a?.dc != null) body = `<p>${esc(a.t)}</p>${a.area && K.SHAPE[a.area[0]] ? btn(tool === 'aim' ? 'Now drag on the map' : 'Aim it on the map', 'aim', '', pressed(tool === 'aim')) : ''}<div class="tg">${tg.filter(q => q[0].k !== 'obj').slice(0, all ? 99 : 6).map(([q, f]) => btn(`${art(q)}<span>${esc(K.name(s, q))}<small>${f} ft</small></span>`, 'tick:' + q.id, '', pressed(set.has(q.id)))).join('')}${tg.length > 6 ? btn(all ? 'Fewer' : 'Everyone', 'all', 'wide quiet') : ''}</div>${btn(`Use it on ${set.size}`, `burst:${t.id},${i}`, 'go', set.size && ok ? '' : 'disabled')}`;

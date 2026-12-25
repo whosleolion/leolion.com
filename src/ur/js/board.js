@@ -61,6 +61,9 @@ export function board(svg, { tv = false, edit = false, whole = false } = {}) {
   // a walked path with its distance; kind is ok, far or no
   draw.path = (p, w, h, label, kind = 'ok') => { const c = ([x, y]) => [(x + w / 2) * U, (y + h / 2) * U], [x, y] = p[p.length - 1], [X, Y] = c([x, y]), top = y < 2; return `<g class="u-path ${kind}">${p.length > 1 ? `<path d="M${p.map(q => c(q).join(' ')).join('L')}"/><circle cx="${c(p[0])[0]}" cy="${c(p[0])[1]}" r="16"/>` : ''}<rect x="${x * U + 4}" y="${y * U + 4}" width="${w * U - 8}" height="${h * U - 8}" rx="14"/><text x="${Math.max(label.length * 14, Math.min(svg.dataset.w * U - label.length * 14, X))}" y="${top ? Y + h * 50 + 62 : Y - h * 50 - 66}" text-anchor="middle" class="u-big">${esc(label)}</text></g>`; };
   draw.trail = (p, w, h, label) => { const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'trail'); g.innerHTML = draw.path(p, w, h, label); svg.insertBefore(g, tk); setTimeout(() => g.remove(), 3000); };
+  // big art hangs over the next square: a tap there means the piece standing on that square.
+  // someone standing over a hero who is down comes first too
+  draw.who = (id, x, y) => { const [s, m] = args, on = t => { const [w, h] = K.dim(s, t); return x >= t.x && y >= t.y && x < t.x + w && y < t.y + h; }, t = K.tok(s, id); return !t || t.on || K.riders(s, id).length || (on(t) && !t.tag?.Down) ? id : K.toks(s, m).find(q => q.k !== 'obj' && !q.on && !q.tag?.Down && els[q.id] && on(q))?.id || id; };
   draw.over = h => set(ov, h); draw.el = id => els[id]; draw.at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x / U, p.y / U]; };
   draw.hit = id => { const g = els[id]; if (!g) return; g.classList.remove('hit'); g.getBoundingClientRect(); g.classList.add('hit'); };
   draw.ping = (x, y) => { const g = document.createElementNS(NS, 'g'); g.innerHTML = `<circle cx="${x * U}" cy="${y * U}" r="70" class="u-ping"/>`; svg.append(g); setTimeout(() => g.remove(), 2600); };
@@ -70,9 +73,9 @@ export function board(svg, { tv = false, edit = false, whole = false } = {}) {
 export function hands(svg, draw, on) {
   let g = null; const spot = (d, x, y) => [Math.max(0, Math.min(svg.dataset.w - d.t.w, Math.round(x - d.dx))), Math.max(0, Math.min(svg.dataset.h - d.t.h, Math.round(y - d.dy)))];
   svg.addEventListener('pointerdown', e => {
-    if (e.button || (g && !e.isPrimary) || e.target.closest('.sd')) return; const q = !on.floorFirst?.() && e.target.closest('.tks>g'), [x, y] = draw.at(e), t = q && on.piece(q.dataset.id), b = { x, y, sx: e.clientX, sy: e.clientY };
-    if (q && !t) { g = { ...b, id: q.dataset.id }; return; } if (!q && !on.wants?.(e)) { g = { ...b, tap: 1 }; return; }
-    g = q ? { ...b, id: q.dataset.id, t, dx: x - t.x, dy: y - t.y, els: (on.group?.(q.dataset.id) || [q.dataset.id]).map(draw.el).filter(Boolean).map(el => [el, el.style.transform]) } : { ...b, floor: 1 }; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+    if (e.button || (g && !e.isPrimary) || e.target.closest('.sd')) return; const q = !on.floorFirst?.() && e.target.closest('.tks>g'), [x, y] = draw.at(e), id = q && draw.who(q.dataset.id, x, y), t = q && on.piece(id), b = { x, y, sx: e.clientX, sy: e.clientY };
+    if (q && !t) { g = { ...b, id }; return; } if (!q && !on.wants?.(e)) { g = { ...b, tap: 1 }; return; }
+    g = q ? { ...b, id, t, dx: x - t.x, dy: y - t.y, els: (on.group?.(id) || [id]).map(draw.el).filter(Boolean).map(el => [el, el.style.transform]) } : { ...b, floor: 1 }; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
   svg.addEventListener('pointermove', e => { if (!g) return; if (!g.on && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 7) return; g.on = true; const [x, y] = draw.at(e); if (g.floor) on.floor(g.x, g.y, x, y, false, e); else if (g.t) { for (const [el, b] of g.els) { el.classList.add('drag'); el.style.transform = `${b} translate(${(x - g.x) * U}px,${(y - g.y) * U}px)`; } on.drag?.(g.id, ...spot(g, x, y)); } });
   const end = e => { if (!g) return; const d = g; g = null; for (const [el, b] of d.els || []) { el.classList.remove('drag'); el.style.transform = b; } if (e.type === 'pointercancel') return on.cancel?.(); const [x, y] = draw.at(e); if (d.floor && (d.on || on.floorTap?.())) on.floor(d.x, d.y, x, y, true, e); else if (d.t && d.on) on.move(d.id, ...spot(d, x, y)); else if (!d.on) on.tap(d.id || null, x, y, e); };
   svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
