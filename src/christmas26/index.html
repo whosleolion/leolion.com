@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Christmas Guardians</title>
+<meta name="claude:search" content="Eight ready-to-play D&D 5e characters named by color: regular people who become Christmas-themed armored guardians. Each has a one-screen phone character sheet at levels 1, 3 and 5, with a hit point counter and power cards that open in a popup and track their uses, plus team rules for suiting up and a combined giant robot sleigh. Starts on a color select menu. Also known as pregens or pregenerated characters.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Pick a color. Character sheets at levels 1, 3 and 5.">
+<meta property="og:title" content="Christmas Guardians"><meta property="og:description" content="Pick a color. Character sheets at levels 1, 3 and 5.">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,500..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17191d);--ink:light-dark(#17191d,#f3f4f5);--soft:light-dark(#50565f,#b4bac3);--line:light-dark(#d9dce0,#363a42);--fill:light-dark(#f0f1f3,#24272d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,dl,dd,ul{margin:0;padding:0}
+h1,h2,.big{font-family:Anybody,"Arial Black",sans-serif;font-stretch:115%;font-weight:800;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+button,a{font:inherit;color:inherit;text-decoration:none;touch-action:manipulation}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button:active,a:active{opacity:.7}
+.w{max-width:1040px;margin:auto;padding-inline:16px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg)}
+nav .w{display:flex;gap:8px;align-items:center;height:48px}
+#pick{display:flex;align-items:center;gap:8px;height:44px;padding:0 10px;border-radius:10px;background:var(--fill);font-size:15px;white-space:nowrap}
+#pick i{width:22px;height:22px;border-radius:6px;background:var(--c);border:1.5px solid var(--line)}
+nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.seg{display:flex;flex:1;background:var(--fill);border-radius:10px;max-width:300px;margin:auto}
+.seg button{flex:1;height:44px;border-radius:10px;font-weight:600}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* roster */
+#roster header{padding-block:28px 18px}
+#roster h1{font-size:clamp(36px,11vw,64px)}
+#roster header p{margin-top:10px;font-size:16px;color:var(--soft);max-width:52ch}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--c);color:var(--on);border-radius:14px;min-height:clamp(76px,14vh,132px);padding:12px 14px;display:flex;align-items:flex-end;font:800 20px/1.05 Anybody,sans-serif;font-stretch:115%}
+#menu{padding:14px;margin-top:56px}#menu .tile{min-height:68px;font-size:17px}.tile[aria-current]{outline:3px solid var(--ink);outline-offset:2px}
+.tr{display:grid;place-items:center;height:44px;margin-top:10px;font-weight:600;font-size:16px}
+#team{padding-block:32px 48px;font-size:16px;line-height:1.5}
+#team h2{font-size:26px;margin:30px 0 8px}#team h2:first-child{margin-top:0}
+#team p,#team li{max-width:66ch}#team ul{padding-left:20px}#team li{margin-top:5px}
+/* sheet */
+.hd{background:var(--c);color:var(--on)}
+.hd .w{padding-block:8px 9px}
+.hd h1{font-size:clamp(22px,6.4vw,40px)}
+.hd p{margin-top:3px}
+.civ{background:var(--fill);color:var(--ink)}
+.knit{display:block;width:100%;height:14px;background:var(--c)}
+.body{display:grid;gap:6px;padding-block:8px;max-width:720px}
+.vit{display:grid;grid-template-columns:2.3fr 1fr 1fr 1fr;gap:6px;text-align:center}
+.vit>div{background:var(--fill);border-radius:8px;height:50px;display:grid;align-content:center}
+.vit .big{font-size:20px}.vit small{white-space:nowrap}.vit small,.ab small{font-size:13px;color:var(--soft);line-height:1.15}
+.vit .hp{display:flex;justify-content:space-between;align-items:center}
+.hp button{width:44px;height:50px;display:grid;place-items:center}
+.hp svg{width:20px;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.ab{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;margin-top:7px}
+.ab b{font-size:14px;line-height:1.2;white-space:nowrap}
+.ab div{display:grid}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.card{min-height:44px;padding:3px 11px;border-radius:10px;background:var(--fill);text-align:start;display:grid;align-content:center;gap:1px}
+.card b{font-size:15px;line-height:1.2}.card span{font-size:13px;color:var(--soft);line-height:1.25}
+.card.bigp{grid-column:1/-1;background:var(--c);color:var(--on);grid-template-columns:1fr auto;align-items:center;min-height:46px}
+.bigp b{font:800 17px/1.1 Anybody,sans-serif}.card.bigp span{color:var(--c);background:var(--on);border:1.5px solid var(--on);border-radius:99px;padding:2px 10px;font-weight:700}
+.card.bigp.out span{background:none;color:var(--on)}
+.card.wide{grid-column:1/-1}
+.card.out:not(.bigp){background:none;outline:1.5px dashed var(--soft);outline-offset:-1.5px}.card.out b,.dry b{text-decoration:line-through;text-decoration-thickness:1.5px}.dry b{color:var(--soft)}
+.card:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.dots{display:inline-flex;gap:3px;vertical-align:1px}.d{width:9px;height:9px;border-radius:50%;background:var(--ink);border:1.5px solid var(--ink)}.d.e{background:none;border-color:var(--soft)}
+.card .dots{margin-inline-end:3px}
+.ph{font:600 14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:0;display:flex;align-items:center;gap:8px;margin:2px 0 4px}.ph small{font-size:13px;font-weight:400;color:var(--soft);margin-inline-start:auto}
+.ft{display:flex;align-items:center;color:var(--soft);font-size:13px}.ft span{flex:1}.ft button{height:44px;padding-inline:9px;text-decoration:underline;text-underline-offset:3px;margin-block:-5px}.ft button:last-child{margin-inline-end:-9px}
+dialog{border:0;padding:0;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 16px 48px #0006;overscroll-behavior:contain}
+dialog::backdrop{background:#0009}
+dialog[open]{animation:in .18s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{opacity:0;transform:scale(.96)}}
+dialog header{background:var(--c);color:var(--on);padding:16px 18px 14px}dialog h2{font-size:22px}dialog header p{margin-top:4px;font-size:15px}
+.in{padding:16px 18px 10px;font-size:17px;line-height:1.45;display:grid;gap:10px}.in .nt{font-size:14px;color:var(--soft)}
+.lim{display:flex;align-items:center;gap:9px;font-size:15px;min-height:44px;margin-bottom:-8px}.lim .d{width:12px;height:12px}.un{margin-inline-start:auto;height:44px;padding-inline:8px;text-decoration:underline;text-underline-offset:3px}
+.go{height:52px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700}.cl{height:44px;font-weight:600}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+@media(min-width:760px){.tiles{grid-template-columns:repeat(4,1fr)}#menu .tiles{grid-template-columns:1fr 1fr}.hd .w{padding-block:20px;max-width:720px}.body{padding-block:18px;gap:12px}}
+</style></head><body>
+<nav id="nav" hidden><div class="w"><button id="pick" aria-haspopup="dialog" aria-label="Change color"><i></i><b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="seg" id="seg" role="group" aria-label="Level"></div></div></nav>
+<main id="roster"><header class="w"><h1>Christmas Guardians</h1><p>Pick your color.</p></header>
+<div class="w tiles" id="list"></div>
+<section id="team" class="w">
+<h2>Levels</h2><p>Level 1 is a regular person. Levels 3 and 5 are armored guardians. Switch at the top of any sheet.</p><h2>Suiting up</h2><p>At levels 3 and 5, suiting up takes a bonus action. The sheet shows you suited. Out of the suit, your AC is 10 plus Dexterity and you only have your level 1 attack and moves.</p>
+<h2>Sleighzord</h2><p>Once per adventure, when every guardian is suited and standing, anyone can call it. All the suits lock together into one giant sleigh robot until the fight ends or it hits 0 HP. If it breaks, everyone lands safely with the HP they had before.</p>
+<ul><li><b>Body:</b> AC 18, speed 60 ft. HP is 20 per guardian at level 3, or 30 per guardian at level 5.</li>
+<li><b>Turns:</b> it acts on the highest guardian initiative. Each player picks one job per round, and no job can be picked twice until all five are taken.</li>
+<li><b>Fist:</b> +7 to hit, 3d10 damage. At level 5, +9 and 4d10.</li>
+<li><b>Runners:</b> move it up to 60 ft. Anything Large or smaller in the way is knocked prone.</li>
+<li><b>Red nose laser:</b> 60 ft line, 4d6 damage, DC 14 Dexterity save for half. At level 5, 6d6 and DC 16.</li>
+<li><b>Wreath shield:</b> +3 AC until next round.</li>
+<li><b>Cocoa tank:</b> it regains 3d10 HP.</li></ul>
+<h2>Using powers</h2><ul><li>Tap any card to read what it does. If it has limited uses, tap Use on the card to spend one.</li><li>Dots are uses left. <b>Per rest</b> comes back when you take a short rest and tap Rest. <b>Single use</b> is gone for good once spent.</li><li>Spells share the dots above them. If you run out of a level, the card offers the next one up.</li><li>Your phone remembers everything. Reset fills it all back up.</li></ul>
+<h2>Notes for the GM</h2><ul><li>Built on the 2014 Player's Handbook: standard human, standard array, average hit points. The level 4 ability increase goes to the main stat.</li><li>Suit weapons use normal weapon numbers with a new look. The lance works like a longsword and the musket like a longbow.</li><li>The big colored power on each suited sheet, the mount and Sleighzord are homebrew. So are the level 1 attacks and moves, which are weaker than a real level 1 class on purpose.</li><li>Classes: Red is a Devotion paladin, Green an Evocation wizard, White a Land (Arctic) druid, Ice Blue a Bear Totem barbarian, Blue a Battle Master fighter, Brown a Thief rogue, Gold a Light cleric and Silver a Lore bard.</li></ul>
+</section></main>
+<main id="sheet" hidden></main>
+<dialog id="menu" aria-label="Pick a color"><div class="tiles" id="mt"></div><a class="tr" href="#team">Team rules</a></dialog>
+<dialog id="pop" aria-labelledby="pt"></dialog>
+<script>{
+const A=['STR','DEX','CON','INT','WIS','CHA'];
+// ab: scores at levels 1 to 3 (main gets +2 at level 5). at: attacks [name, ability, extra to hit, dice, extra damage or 'x' for none, note]
+// mv: powers [name, timing, text, pool it spends, only at level]. In text, {a|b} means a at level 3 and b at level 5.
+// us: use pools [name, count at 3, count at 5, 'short' or 'single', only at level]. one: the same things at level 1.
+const C=[
+{id:'red',n:'Red',c:'#c4161c',on:'#fff',ab:[16,11,14,9,13,15],main:0,hd:10,sv:[4,5],sk:{Athletics:0,Persuasion:5},cast:5,ac:[18,18],
+ one:{at:[['Hockey stick',0,0,'1d6',0,'']],mv:[['Block','Reaction','When a friend next to you gets hit, take the hit for them.'],['Comet, your dog','Always with you','Moves with you, up to 40 ft. Fetches anything the size of a shoe.\nComet has no HP to track. Anything that would hit Comet hits you instead.']],us:[]},
+ at:[['Antler lance',0,0,'1d8',2,'']],
+ pw:['Antler Charge','Action','Move up to double your speed in a straight line, right through enemies. Each enemy you pass makes a DC {dc} Strength save. On a fail it takes {2d6|4d6} damage and is knocked prone.'],
+ mv:[['Comet, your {reindeer|flying reindeer}','Always with you','Ride: mount or hop off for free. Your speed is 60 ft while riding, and one friend can ride too.{| Comet can fly, but must land by the end of your turn.}\nKick: a bonus action while riding. {str} to hit, {1d6+3|1d8+4} damage.\nComet has no HP to track. Anything that would hit Comet hits you instead. If you drop to 0 HP, Comet {drags|flies} you 60 ft away.'],
+  ['Red Nose','Action','Your nose glows for 1 minute. You get +2 to hit, and it lights up 20 ft around you.','Red Nose'],['Heal','Action','Touch someone. They regain 5 HP for each use you spend, and you can spend several at once.','Heal'],
+  ['Smite','When you hit','Add 2d8 radiant damage to a lance hit.{| Spend a 2nd level spell instead to add 3d8.}','any'],
+  ['Bless*','Action','Up to 3 friends within 30 ft add 1d4 to their attack rolls and saves for 1 minute.','1st'],['Shield of Faith*','Bonus action','One friend within 60 ft gets +2 AC for 10 minutes.','1st'],['Cure Wounds','Action','Touch someone. They regain 1d8+2 HP.','1st'],['Aid','Action','Up to 3 friends within 30 ft gain 5 HP, and their maximum goes up by 5 too.','2nd',5]],
+ us:[['Red Nose',1,1,'short'],['Heal',3,5,'single'],['1st',3,4,'single'],['2nd',0,2,'single',5]]},
+{id:'green',n:'Green',c:'#0b6b3a',on:'#fff',ab:[9,14,15,16,13,11],main:3,hd:6,sv:[3,4],sk:{Investigation:3,History:3,Insight:4},cast:3,ac:[15,15],
+ one:{at:[['Thrown wrench',1,0,'1d4',0,'Range 20 ft.']],mv:[['Quick Fix','Action','Fix one broken thing, or jam one working thing until someone spends an action on it.'],['Good Memory','Free','The GM tells you one useful true fact about where you are.','Good Memory']],us:[['Good Memory',1,1,'single']]},
+ at:[['Bottle rocket',3,0,'{1d10|2d10}','x','Fire damage. Range 120 ft.']],
+ pw:['Some Assembly Required','Action','Build any {simple gadget up to suitcase size. It works for 10 minutes. The first check|gadget up to the size of a car. It works for 1 hour. The first three checks} it helps with {has|have} advantage.'],
+ mv:[['Wind-Up Owl','Free, once a round','Your toy owl gives one friend advantage on one attack. It can also fly off and scout for you.'],['Tinker','During a short rest','Get back {one 2nd level spell or two 1sts|spells adding up to 3 levels}. Tap Undo on those spells to refill them.','Tinker'],
+  ['Magic Missile','Action','Launch 3 toy planes at targets within 120 ft. Each one deals 1d4+1 and never misses.','1st'],['Shield','Reaction','When you are hit, get +5 AC until your next turn, including against that hit.','1st'],['Thunderwave','Action','Everything in a 15 ft cube next to you makes a DC {dc} Constitution save. Fail: 2d8 damage and pushed 10 ft. Pass: half damage, no push.','1st'],
+  ['Web*','Action','Fill a 20 ft cube within 60 ft with sticky ribbon for up to 1 hour. Anyone in it makes a DC {dc} Dexterity save or is stuck. They can use an action to try to break free with a DC {dc} Strength check.','2nd'],['Scorching Ray','Action','Fire 3 rockets at targets within 120 ft. Each one is {sa} to hit and deals 2d6 fire damage.','2nd'],
+  ['Fireball','Action','Throw an ornament bomb up to 150 ft. Everyone within 20 ft of it takes 8d6 fire damage, or half with a DC {dc} Dexterity save. Pick up to 4 friends who take none.','3rd',5]],
+ us:[['Tinker',1,1,'single'],['1st',4,4,'single'],['2nd',2,3,'single'],['3rd',0,2,'single',5]]},
+{id:'white',n:'White',c:'#d6e4ec',on:'#17191d',ab:[9,14,15,11,16,13],main:4,hd:8,sv:[3,4],sk:{Nature:3,Perception:4,Medicine:4},cast:4,ac:[16,16],
+ one:{at:[['Snowball',1,0,'1d4',0,'Range 30 ft.']],mv:[['Face Shot','When a snowball hits','The target has disadvantage on its next attack.','Face Shot'],['Cold-Proof','Always on','You have advantage on saves against cold.']],us:[['Face Shot',1,1,'short']]},
+ at:[['Snowball',4,0,'{1d8|2d8}','x','Cold damage. Range 30 ft.']],
+ pw:['Magic Hat','When you drop to 0 HP','{You fall apart into snow.|You burst into snow, and enemies within 10 ft take 3d6 cold damage.} Your hat rolls up to 30 ft and you re-form there with {8|15} HP.'],
+ mv:[['Snow Wolf','Action','Turn into a wolf for up to 1 hour. It has 11 HP, AC 13 and speed 40.\nBite: +4 to hit, 2d4+2 damage, and the target makes a DC 11 Strength save or falls prone.\nYou cannot cast spells as a wolf. At 0 HP you turn back with the HP you had before.','Snow Wolf',3],['Snow Horse','Action','Turn into a horse for up to 2 hours. It has 19 HP, AC 11 and speed 60. A friend can ride you.\nHooves: +6 to hit, 2d6+4 damage.\nYou cannot cast spells as a horse. At 0 HP you turn back with the HP you had before.','Snow Horse',5],
+  ['Healing Word','Bonus action','A friend within 60 ft regains 1d4+{m} HP.','1st'],['Entangle*','Action','Icy vines cover a 20 ft square within 90 ft for 1 minute. Anyone there makes a DC {dc} Strength save or is stuck. They can use an action to try again.','1st'],
+  ['Hold Person*','Action','Freeze one person within 60 ft. They make a DC {dc} Wisdom save or are paralyzed for up to 1 minute. They try again at the end of each turn.','2nd'],['Spike Growth*','Action','Icicles cover the ground within 20 ft of a point up to 150 ft away, for 10 minutes. Anyone moving through takes 2d4 for every 5 ft.','2nd'],
+  ['Sleet Storm*','Action','A blizzard, 40 ft in every direction, up to 150 ft away, for 1 minute. Nobody can see through it. Anyone in it makes a DC {dc} Dexterity save each turn or falls prone.','3rd',5],['Slow*','Action','Up to 6 enemies within 120 ft make a DC {dc} Wisdom save. Fail: half speed, -2 AC, and only one attack a turn. Lasts 1 minute, and they try again each turn.','3rd',5]],
+ us:[['Snow Wolf',2,2,'short',3],['Snow Horse',2,2,'short',5],['1st',4,4,'single'],['2nd',2,3,'single'],['3rd',0,2,'single',5]]},
+{id:'ice-blue',n:'Ice Blue',c:'#9fd8ee',on:'#0d2530',ab:[16,14,15,9,13,11],main:0,hd:12,sv:[0,2],sk:{Athletics:0,Survival:4,Intimidation:5},ac:[14,14],sp:[30,40],
+ one:{at:[['Snow shovel',0,0,'1d8',0,'']],mv:[['Big Lift','Free','Get advantage on one Strength check.','Big Lift'],['Power Nap','10 minutes','Take a nap and regain 1d10 HP.','Power Nap']],us:[['Big Lift',1,1,'short'],['Power Nap',1,1,'single']]},
+ at:[['Ice claws',0,0,'1d12',0,'Add 2 more damage while raging.']],
+ pw:['Hibernate','Reaction, when something damages you','Take none of that damage and regain {8|20} HP. You curl up, so your speed is 0 until the end of your next turn.'],
+ mv:[['Rage','Bonus action','Lasts 1 minute. You take half damage from everything except psychic, deal +2 damage, and have advantage on Strength checks and saves.\nIt ends early if you go a whole turn without attacking or taking damage.','Rage'],['Reckless Swing','Free, on your turn','You have advantage on your claw attacks this turn. Enemies have advantage on attacks against you until your next turn.'],['Danger Sense','Always on','You have advantage on Dexterity saves against things you can see, like traps and spells.']],
+ us:[['Rage',3,3,'single']]},
+{id:'blue',n:'Blue',c:'#1f3fbf',on:'#fff',ab:[13,16,15,9,11,14],main:1,hd:10,sv:[0,2],sk:{Perception:4,Intimidation:5,Acrobatics:1},cast:1,ac:[15,16],
+ one:{at:[['Staple gun',1,0,'1d4',0,'Range 20 ft.']],mv:[['Freeze!','Action','One creature that can hear you makes a DC 12 Wisdom save. On a fail it cannot move on its next turn.'],['Move It!','Action','Every friend who hears you can move 10 ft right now.','Move It!']],us:[['Move It!',1,1,'short']]},
+ at:[['Musket',1,2,'1d8',0,'Range 150 ft.'],['Bayonet',1,0,'1d8',0,'']],
+ pw:['Fall In!','Action','Up to {3|4} friends who can hear you use their reactions right now to move up to their speed {or|and} make one attack.'],
+ mv:[['Second Wind','Bonus action','Regain 1d10+{3|5} HP.','Second Wind'],['Action Surge','Free, on your turn','Take one more action this turn.','Action Surge'],
+  ['Down!','When you hit','Add 1d8 damage. The target makes a DC {dc} Strength save or is knocked prone.','Order'],['Fire!','Bonus action','Give up one of your attacks. A friend who hears you uses their reaction to attack, and adds 1d8 damage.','Order'],['Chin Up!','Bonus action','A friend who hears you gets 1d8+2 temporary HP.','Order']],
+ us:[['Second Wind',1,1,'short'],['Action Surge',1,1,'short'],['Order',4,4,'short']]},
+{id:'brown',n:'Brown',c:'#7a4322',on:'#fff',ab:[9,16,14,11,13,15],main:1,hd:8,sv:[1,3],sk:{Stealth:'1x','Sleight of Hand':'1x',Acrobatics:1},ac:[15,16],
+ one:{at:[['Slingshot',1,0,'1d4',0,'Range 30 ft.']],mv:[['Too Fast','Bonus action','Dash: move up to your speed again.'],['Sticky Fingers','Free','Get advantage on one try at swiping something small.','Sticky Fingers']],us:[['Sticky Fingers',1,1,'short']]},
+ at:[['Candy cane hook',1,0,'1d8',0,''],['Gumdrops',1,0,'1d6',0,'Range 80 ft.']],
+ pw:['Crumble','Bonus action','Fall into crumbs until the end of your turn. You slip out of any grab, and you can move through enemies and one-inch gaps. Nobody can attack you as you pass. Then you re-form{.| and regain 2d8 HP.}'],
+ mv:[['Sneak Attack','Once a turn, when you hit','Add {2d6|3d6} damage if you have advantage, or if a friend is next to your target.'],['Cunning Action','Bonus action','Dash (move again), Disengage (nobody can attack you as you leave) or Hide.'],['Fast Hands','Bonus action','Pick a lock or a pocket, disarm a trap, or use an object.'],['Icing Grip','Always on','You climb at full speed.'],['Uncanny Dodge','Reaction','When an attacker you can see hits you, take half the damage.',,5]],
+ us:[]},
+{id:'gold',n:'Gold',c:'#f2c230',on:'#231a00',ab:[13,11,14,9,16,15],main:4,hd:8,sv:[4,5],sk:{Insight:4,Medicine:4,Persuasion:5},cast:4,ac:[16,16],
+ one:{at:[['Heavy bag',0,0,'1d6',0,'']],mv:[['Cookie','Action','Feed it to someone next to you. They regain 1d4+1 HP.','Cookie'],['Camera Flash','Reaction','When something within 15 ft attacks, it has disadvantage on that attack.','Camera Flash']],us:[['Cookie',3,3,'single'],['Camera Flash',1,1,'short']]},
+ at:[],
+ pw:['Follow the Star','Bonus action','Until the start of your next turn, every friend who can see you has advantage on attacks.{| You can also fly 30 ft a turn for 1 minute.}'],
+ mv:[['Sacred Flame','Action','One target within 60 ft makes a DC {dc} Dexterity save or takes {1d8|2d8} radiant damage. This is your basic attack.'],['Flare','Reaction','When something within 30 ft that you can see attacks you, it has disadvantage on that attack.','Flare'],['Dawn','Action','Every enemy within 30 ft takes 2d10+{3|5} radiant damage, or half with a DC {dc} Constitution save.','Dawn'],
+  ['Healing Word','Bonus action','A friend within 60 ft regains 1d4+{m} HP.','1st'],['Guiding Bolt','Action','{sa} to hit, range 120 ft, 4d6 radiant damage. The next attack against that target has advantage.','1st'],['Bless*','Action','Up to 3 friends within 30 ft add 1d4 to their attack rolls and saves for 1 minute.','1st'],
+  ['Spiritual Weapon','Bonus action','A flying star appears within 60 ft for 1 minute and attacks right away: {sa} to hit, 1d8+{m} damage. Each later turn, use a bonus action to move it 20 ft and attack again for free.','2nd'],
+  ['Spirit Guardians*','Action','An angel choir circles you, 15 ft in every direction, for 10 minutes. Enemies that start their turn there or enter take 3d8 radiant damage, or half with a DC {dc} Wisdom save. They also move at half speed.','3rd',5]],
+ us:[['Flare',3,4,'single'],['Dawn',1,1,'short'],['1st',4,4,'single'],['2nd',2,3,'single'],['3rd',0,2,'single',5]]},
+{id:'silver',n:'Silver',c:'#b9bfc8',on:'#17191d',ab:[9,14,15,11,13,16],main:5,hd:8,sv:[1,5],sk:{Performance:'5x',Persuasion:'5x',Insight:4},cast:5,ac:[14,14],
+ one:{at:[['Brass handbell',1,0,'1d4',0,'']],mv:[['Pep Talk','Bonus action','A friend who hears you adds 1d4 to their next roll.','Pep Talk'],['Insult','Action','One creature that hears you makes a DC 13 Wisdom save. On a fail it has disadvantage on its next attack.']],us:[['Pep Talk',2,2,'single']]},
+ at:[['Runner blade',1,0,'1d8',0,'']],
+ pw:['All Aboard!','Bonus action','A sleigh swoops in. You and up to {4|6} friends within 30 ft fly {60|90} ft together, and nobody can attack you on the way. Then everyone hops off{.| with 8 temporary HP.}\nIf Comet pulls it, go {120|180} ft.'],
+ mv:[['Vicious Mockery','Action','One target within 60 ft makes a DC {dc} Wisdom save. On a fail it takes {1d4|2d4} psychic damage and has disadvantage on its next attack.'],
+  ['Inspire','Bonus action','A friend within 60 ft can add {1d6|1d8} to one roll in the next 10 minutes.','Inspire'],['Cutting Words','Reaction','When an enemy within 60 ft rolls an attack, check or damage, subtract {1d6|1d8} from it.','Inspire'],
+  ['Healing Word','Bonus action','A friend within 60 ft regains 1d4+{m} HP.','1st'],['Dissonant Whispers','Action','One target within 60 ft makes a DC {dc} Wisdom save. Fail: 3d6 psychic damage and it runs away from you. Pass: half damage and it stays.','1st'],
+  ['Shatter','Action','A high note hits a point within 60 ft. Everyone within 10 ft of it takes 3d8 damage, or half with a DC {dc} Constitution save.','2nd'],
+  ['Hypnotic Pattern*','Action','Twinkling lights fill a 30 ft cube within 120 ft. Everyone who sees them makes a DC {dc} Wisdom save or stands there dazzled for 1 minute, doing nothing. It ends for anyone who takes damage or gets shaken awake.','3rd',5]],
+ us:[['Inspire',3,4,{3:'single',5:'short'}],['1st',4,4,'single'],['2nd',2,3,'single'],['3rd',0,2,'single',5]]}
+];
+const $=i=>document.getElementById(i),sg=n=>(n<0?'-':'+')+Math.abs(n),SP=['1st','2nd','3rd'];
+let mem={};try{mem=JSON.parse(localStorage.getItem('xmas-rangers')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('xmas-rangers',JSON.stringify(mem))}catch(e){}};
+let cur=null,lv=mem.lv||3,V=null;
+const label=p=>SP.includes(p)?p+' level spells':p=='Spell'?'Spells':p=='Order'?'Orders':p;
+// everything one sheet needs, with the numbers filled in
+function view(c,l){
+ const hi=l==5,d=l==1?c.one:c,s=c.ab.map((v,i)=>v+(hi&&i==c.main?2:0)),m=s.map(v=>Math.floor((v-10)/2)),p=hi?3:2,cm=c.cast==null?0:m[c.cast];
+ const f=t=>t.replace(/\{([^{}|]*)\|([^{}]*)\}/g,(_,a,b)=>hi?b:a).replace(/{dc}/g,8+p+cm).replace(/{sa}/g,sg(p+cm)).replace(/{str}/g,sg(p+m[0])).replace(/{m}/g,cm);
+ const two=hi&&['red','ice-blue','blue'].includes(c.id);
+ const items=[];
+ if(l>1)items.push({n:c.pw[0],t:c.pw[1],d:f(c.pw[2]),p:'!',big:1});
+ d.at.forEach(([n,a,h,dice,x,note])=>{const b=x==='x'?0:m[a]+x,hit=sg(p+m[a]+h),dm=f(dice)+(b?sg(b):'');
+  items.push({n,t:'Action',sub:`${hit}, ${dm}`+(two?' x2':''),d:`Roll ${hit} to hit. Damage is ${dm}.`+(note?' '+note:'')+(two?'\nYou attack twice when you use your action to attack.':'')})});
+ d.mv.filter(x=>!x[4]||x[4]==l).forEach(([n,t,x,pool])=>items.push({n:f(n),t,d:f(x),p:pool,pet:/^Comet/.test(n)}));
+ const us=d.us.filter(u=>!u[4]||u[4]==l).map(([n,a,b,r])=>({n,max:hi?b:a,r:typeof r=='string'?r:r[l]}));if(l>1)us.unshift({n:'!',max:1,r:'short'});
+ return{m,p,items,us,hp:c.hd+m[2]+(l-1)*(c.hd/2+1+m[2]),ac:l==1?10+m[1]:c.ac[hi?1:0],sp:l>1&&c.sp?c.sp[hi?1:0]:30}}
+const dots=(u,n)=>`<span class="dots">${Array.from({length:u.max},(_,j)=>`<i class="d ${j<n?'':'e'}"></i>`).join('')}</span>`,when=u=>u.r=='short'?'per rest':'single use';
+function sheet(){
+ const c=cur,l=lv,k=V=view(c,l),key=c.id+'-'+l;let st=mem[key];
+ if(!st||st.v!=3)st=mem[key]={hp:st?Math.min(st.hp,k.hp):k.hp,u:{},v:3};k.st=st;k.left=n=>st.u[n]??k.us.find(u=>u.n==n).max;
+ const own=x=>k.us.find(u=>u.n==x.p&&(u.n==x.n||u.n=='!'));
+ const card=x=>{const i=k.items.indexOf(x),u=own(x),n=u?k.left(u.n):1;
+  return`<button class="card ${x.big?'bigp':''} ${x.pet?'wide':''} ${n?'':'out'}" data-i="${i}" aria-haspopup="dialog"><b>${x.n}</b><span>${x.big?(n?'1 per rest':'Used'):u?dots(u,n)+' '+when(u):x.sub||x.t.split(',')[0]}</span></button>`};
+ const pools=k.us.filter(u=>k.items.some(x=>x.p==u.n&&x.n!=u.n&&u.n!='!'));
+ const loose=k.items.filter(x=>!pools.some(u=>u.n==x.p)).sort((a,b)=>(b.big||0)-(a.big||0)||(b.pet||0)-(a.pet||0));
+ const sk=Object.entries(c.sk).map(([n,a])=>n.replace(/ /g,'\u00a0')+'\u00a0'+sg(k.m[parseInt(a)]+k.p*(l>1&&String(a).endsWith('x')?2:1))).join(', ');
+ $('sheet').innerHTML=`<div class="hd ${l==1?'civ':''}" style="--c:${c.c};--on:${c.on}"><div class="w"><h1>${c.n}${l==1?'':' Guardian'}</h1></div>${l==1?`<svg class="knit" aria-hidden="true"><defs><pattern id="z" width="20" height="14" patternUnits="userSpaceOnUse"><path d="M-2 13L10 2L22 13" fill="none" stroke="${c.on}" stroke-width="2.5"/></pattern></defs><rect width="100%" height="14" fill="url(#z)"/></svg>`:''}</div>
+ <div class="w body" style="--c:${c.c};--on:${c.on}"><div class="vit"><div class="hp"><button data-h="-1" aria-label="Lose 1 hit point"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><span><span class="big" id="hp" aria-live="polite">${st.hp}</span><br><small>HP of ${k.hp}</small></span><button data-h="1" aria-label="Gain 1 hit point"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
+ <div><span class="big">${k.ac}</span><small>AC</small></div><div><span class="big">${k.sp}</span><small>Speed</small></div><div><span class="big">${sg(k.m[1])}</span><small>Initiative</small></div></div>
+ <div class="ab">${A.map((a,i)=>`<div><b>${a} ${sg(k.m[i])}</b><small>save ${sg(k.m[i]+(c.sv.includes(i)?k.p:0))}</small></div>`).join('')}</div>
+ <div class="grid">${loose.map(card).join('')}</div>
+ ${pools.map(u=>`<section><h2 class="ph"><span>${label(u.n)}</span>${dots(u,k.left(u.n))}<small>${when(u)}</small></h2><div class="grid ${k.left(u.n)?'':'dry'}">${k.items.filter(x=>x.p==u.n).map(card).join('')}</div></section>`).join('')}
+ <div class="ft"><span>Good at: ${sk}</span>${k.us.some(u=>u.r=='short')?'<button id="sr">Rest</button>':''}<button id="rs">Reset</button></div></div>`;
+ document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{st.hp=Math.max(0,Math.min(k.hp,st.hp+ +b.dataset.h));$('hp').textContent=st.hp;save()});
+ document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>pop(+b.dataset.i));
+ if($('sr'))$('sr').onclick=()=>{k.us.forEach(u=>{if(u.r=='short')delete st.u[u.n]});save();sheet()};
+ $('rs').onclick=()=>{delete mem[key];sheet();save()};
+ $('seg').innerHTML=[1,3,5].map(n=>`<button aria-pressed="${n==l}" data-l="${n}" aria-label="Level ${n}">${n==l?'Level ':''}${n}</button>`).join('');
+ document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>go(c,+b.dataset.l))}
+const dlg=$('pop');
+function pop(i){
+ const k=V,x=k.items[i],sp=SP.filter(n=>k.us.some(u=>u.n==n));
+ // a spell can always be cast from a higher level
+ const ps=(x.p=='any'?sp:SP.includes(x.p)?sp.slice(sp.indexOf(x.p)):x.p?[x.p]:[]).map(n=>k.us.find(u=>u.n==n));
+ const main=x.p=='any'?ps:[ps.find(u=>k.left(u.n))||ps[0]].filter(Boolean);
+ const nm=u=>u.n=='!'||u.n==x.n?'Use':SP.includes(u.n)?`Use a ${u.n} level spell`:`Use one ${u.n}`;
+ dlg.style.cssText=`--c:${cur.c};--on:${cur.on}`;
+ dlg.innerHTML=`<header><h2 id="pt">${x.n}</h2><p>${x.t}</p></header><div class="in">${x.d.split('\n').map(t=>`<p>${t}</p>`).join('')}${x.n.endsWith('*')?'<p class="nt">* Concentration: you can only keep one of these going at a time.</p>':''}
+ ${main.map(u=>{const n=k.left(u.n);return`<div class="lim">${dots(u,n)}<span>${n} of ${u.max} left, ${when(u)}</span>${n<u.max?`<button class="un" data-un="${u.n}">Undo</button>`:''}</div>${n?`<button class="go" data-go="${u.n}">${nm(u)}</button>`:''}`}).join('')}<button class="cl">Close</button></div>`;
+ const done=(n,by)=>{k.st.u[n]=k.left(n)+by;save();sheet()};
+ dlg.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{done(b.dataset.go,-1);dlg.close()});
+ dlg.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{done(b.dataset.un,1);pop(i)});
+ dlg.querySelector('.cl').onclick=()=>dlg.close();dlg.onclose=()=>document.querySelector(`[data-i="${i}"]`)?.focus({preventScroll:true});
+ if(!dlg.open)dlg.showModal()}
+dlg.onclick=e=>{if(e.target==dlg)dlg.close()};
+const go=(c,l)=>{location.hash=c.id+'-'+l};
+const tiles=()=>C.map(x=>`<a class="tile" href="#${x.id}-${lv}" style="--c:${x.c};--on:${x.on}" ${x==cur?'aria-current="true"':''}>${x.n}</a>`).join('');
+const menu=$('menu');
+menu.onclick=e=>{if(e.target==menu||e.target.closest('a'))menu.close()};
+$('pick').onclick=()=>{$('mt').innerHTML=tiles();menu.showModal();menu.querySelector('[aria-current]').focus()};
+function route(){const m=location.hash.match(/^#(.+)-([135])$/),c=m&&C.find(x=>x.id==m[1]);cur=c||null;if(dlg.open)dlg.close();if(menu.open)menu.close();
+ $('nav').hidden=$('sheet').hidden=!c;$('roster').hidden=!!c;
+ if(c){lv=+m[2];mem.lv=lv;save();sheet();$('pick').style.setProperty('--c',c.c);$('pick').querySelector('b').textContent=c.n}else $('list').innerHTML=tiles();
+ if(location.hash=='#team')$('team').scrollIntoView();else scrollTo(0,0)}
+const step=n=>cur&&!dlg.open&&!menu.open&&go(C[(C.indexOf(cur)+n+C.length)%C.length],lv);
+addEventListener('keydown',e=>{if(e.key=='ArrowLeft')step(-1);if(e.key=='ArrowRight')step(1)});
+addEventListener('hashchange',route);route();
+}
+</script></body></html>
