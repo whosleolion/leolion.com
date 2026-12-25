@@ -49,7 +49,7 @@ export function board(svg, { tv = false, edit = false, whole = false } = {}) {
       // a rider sits up on its mount's back; the second one sits behind
       let lift = ''; if (t.on) { const n = sat[t.on] = (sat[t.on] || 0) + 1, M = els[t.on]; if (M && !(M.compareDocumentPosition(g) & 4)) tk.append(g); lift = ` translate(${(n === 1 ? 20 : -14) * bw}px,${-bh * 46 - (n - 1) * 14}px) scale(${w === bw ? .7 : 1})`; } else if (list.some(q => q.on === t.id && K.own(s, q) === w)) lift = ' scale(1.2)';
       const html = (s.cur === t.id ? `<circle r="${w * 62 + 6}" fill="${t.k === 'hero' ? '#3b7bff33' : '#ff3b3033'}" stroke="${t.k === 'hero' ? '#3b7bff' : '#ff3b30'}" stroke-width="9"/>` : '') + piece(s, t, o, w, h, tv, again) + (t.id === sel ? `<rect x="${-w * 50 + 2}" y="${-h * 50 + 2}" width="${w * 100 - 4}" height="${h * 100 - 4}" rx="14" class="u-sel"/>` : '');
-      g.style.transform = `translate(${(t.x + bw / 2) * U}px,${(t.y + bh / 2) * U}px)${lift}`; g.style.opacity = t.hid ? .45 : !tv && !edit && t.k === 'foe' && s.phase === 'foes' && t.act === s.round ? .55 : 1; if (g._h !== html) g.firstChild.innerHTML = g._h = html;
+      g.style.transform = `translate(${(t.x + bw / 2) * U}px,${(t.y + bh / 2) * U}px)${lift}`; g.style.opacity = t.hid ? .45 : !tv && !edit && t.k === 'foe' && (s.phase === 'foes' || (s.order === 'init' && K.turnOf(s) === K.keyOf(t))) && t.act === s.round ? .55 : 1; if (g._h !== html) g.firstChild.innerHTML = g._h = html;
     }
     for (const id in els) if (!live.has(id)) { const g = els[id]; delete els[id]; if (tv) { g.classList.add('die'); setTimeout(() => g.remove(), 700); } else g.remove(); }
   }

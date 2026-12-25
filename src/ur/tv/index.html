@@ -3,10 +3,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,500..900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/ur/ur.css">
 <style>
 body{height:100dvh;overflow:hidden;background:#15171b;color:#fff;display:flex;flex-direction:column;cursor:default;font-weight:600}
-#hud{height:9.5vh;flex:none;display:grid;grid-template-columns:1fr minmax(0,2fr) 1fr;align-items:center;gap:3vw;padding:0 2.4vw}#lf{font-size:3.6vh}#rt{text-align:end;font-size:3.2vh;display:grid;gap:.6vh}
-#mid{display:grid;gap:.5vh 1.4vw;grid-template-columns:auto 1fr auto;align-items:center;font-size:2.5vh}.bar{height:2.6vh;background:#39404a;border-radius:.6vh;overflow:hidden;position:relative}.bar i{display:block;height:100%;transition:width .6s}.bar u{position:absolute;inset-block:0;width:3px;background:#fff}
+#hud{height:12.8vh;flex:none;display:grid;grid-template-columns:24vw minmax(0,1fr) auto;align-items:center;gap:2vw;padding:0 2vw}#rt{text-align:end;font-size:3.2vh;display:grid;gap:.6vh}#rt span{font-size:2.4vh;white-space:nowrap}
+#mid{display:grid;gap:.7vh .9vw;grid-template-columns:auto 1fr auto;align-items:center;font-size:2.2vh;white-space:nowrap}.bar{height:2.1vh;background:#39404a;border-radius:.6vh;overflow:hidden;position:relative}.bar i{display:block;height:100%;transition:width .6s}.bar u{position:absolute;inset-block:0;width:3px;background:#fff}
 .lamp{display:inline-block;width:2.6vh;height:2.6vh;border-radius:50%;border:.35vh solid #fff;margin-inline-start:.8vh;vertical-align:-.3vh}.lamp.on{background:#ff3b30}
-#ord{grid-column:1/-1;display:flex;gap:1.6vw;justify-content:center;white-space:nowrap;overflow:hidden}#ord span{opacity:.6}#ord .now{opacity:1;text-decoration:underline;text-underline-offset:.6vh;text-decoration-thickness:.4vh}
+#ord{display:flex;gap:.8vw;justify-content:center;align-items:center;overflow:hidden}#ord>div{display:grid;justify-items:center;font-size:2.1vh;line-height:1.2;flex:0 0 auto;min-width:5.2vw;white-space:nowrap}#ord img,#ord i{width:6.4vh!important;height:6.4vh!important}#ord .now{display:flex;gap:1vw;align-items:center;background:#fff;color:#17191d;border-radius:1.6vh;padding:.8vh 1.6vw .8vh 1vw;margin-inline-end:.8vw;font-size:4.2vh;line-height:1.1}#ord .now img,#ord .now i{width:8vh!important;height:8vh!important}
 #mw{flex:1;min-height:0;overflow:hidden}#b{width:100%;height:100%}
 #title{position:fixed;inset:0;background:#1f45b5;display:grid;align-content:center;justify-items:center;gap:5vh;padding:5vw;text-align:center}#title h1{font-size:min(19vh,12vw);line-height:.95}#title p{font-size:4.6vh;margin:0}.party{display:flex;gap:1.4vw}.party i{width:7vh;height:7vh;border-radius:50%;border:.7vh solid #fff}
 #splash{position:fixed;inset:32% 0 auto;background:#1f45b5;padding:4vh 3vw;text-align:center;animation:sp .35s cubic-bezier(.2,.8,.2,1)}#splash h2{font-size:11vh}#splash p{margin:1.6vh 0 0;font-size:4.4vh}@keyframes sp{from{transform:scaleY(0)}}
@@ -16,11 +16,11 @@ body{height:100dvh;overflow:hidden;background:#15171b;color:#fff;display:flex;fl
 #cr{position:fixed;right:2vw;bottom:2vh;margin:0;font-size:1.9vh;font-weight:400;max-width:90vw;text-align:end}
 @media(prefers-reduced-motion:reduce){#splash,.fly{animation:none}#sum.on,#dice{transition:none}}
 </style></head><body>
-<div id="hud"><b id="lf" class="dis"></b><div id="mid"></div><div id="rt" class="dis"></div></div><div id="mw"><svg id="b" class="b" role="img" aria-label="Battle map"></svg></div>
+<div id="hud"><div id="mid"></div><div id="ord" aria-label="Whose turn"></div><div id="rt" class="dis"></div></div><div id="mw"><svg id="b" class="b" role="img" aria-label="Battle map"></svg></div>
 <div id="title"><h1 id="tt"></h1><p id="tj">Your sheet: leolion.com/ur/play</p><div class="party"></div></div>
 <div id="splash" hidden role="status"><h2></h2><p></p></div><div id="roll" hidden aria-live="polite"></div><p id="cr"></p><div id="dice"><canvas aria-hidden="true"></canvas><div id="sum" role="status"></div></div>
 <script type="module">
-import * as K from '/ur/js/core.js'; import { board, esc, hue } from '/ur/js/board.js'; import { openLive } from '/ur/js/data.js';
+import * as K from '/ur/js/core.js'; import { board, esc, hue } from '/ur/js/board.js'; import { openLive } from '/ur/js/data.js'; import { face } from '/ur/js/ui.js';
 const $ = i => document.getElementById(i), store = openLive(), draw = board($('b'), { tv: true }); let fx, sp, rl, pg, tl, first = true, tm, rt;
 const pos = (x, y) => { const p = new DOMPoint(x * 100, y * 100).matrixTransform($('b').getScreenCTM()); return [p.x, p.y]; };
 const fly = (x, y, v) => { const e = document.createElement('div'), [a, b] = pos(x, y); e.className = 'fly' + (v < 0 ? ' up' : ''); e.textContent = typeof v === 'number' ? (v < 0 ? '+' + -v : '-' + v) : v; e.style.left = a + 'px'; e.style.top = Math.max(60, b) + 'px'; document.body.append(e); setTimeout(() => e.remove(), 1800); };
@@ -40,12 +40,13 @@ function show() {
   document.querySelector('.party').innerHTML = K.heroes(s).map(h => `<i style="background:${esc(hue(K.def(s, h)))}"></i>`).join(''); const c = title ? [...new Set(Object.values(K.D(s).maps || {}).map(m => m.credit).filter(Boolean))] : []; $('cr').textContent = c.join('. ');
   if (e && !title) {
     const init = s.order === 'init' && s.init, cur = s.cur && K.tok(s, s.cur), m = s.scene, foes = K.toks(s, m).filter(t => t.k === 'foe' && !t.hid && !K.waiting(s, t)).length;
-    $('lf').textContent = init ? (cur && !dark(s, cur) ? K.name(s, cur) : `Round ${s.round}`) : s.phase === 'foes' ? "Enemies' turn" : "Heroes' turn";
+    // whose turn, large, and the next five. Someone hidden or in the fog is left out.
+    const who = init && !K.asking(s) ? K.ahead(s).map(q => ({ k: q.k, l: q.l.filter(t => !dark(s, t) && !K.waiting(s, t)) })).filter(q => q.l.length) : [], up = K.turnOf(s), nm = l => esc(l.length > 1 ? K.many(K.def(s, l[0]).n, l.length) : K.name(s, l[0])), big = t => `<div class="now dis">${t}</div>`;
+    $('ord').innerHTML = K.asking(s) ? big('Roll for initiative') : !init ? big(s.phase === 'foes' ? "Enemies' turn" : "Heroes' turn") : (who[0]?.k === up ? big(face(K.def(s, who[0].l[0])) + `<span>${nm(who[0].l)}</span>`) : '') + who.slice(who[0]?.k === up ? 1 : 0, 6).map(q => `<div>${face(K.def(s, q.l[0]))}<span>${nm(q.l)}</span></div>`).join('');
     const objs = K.toks(s).filter(t => t.k === 'obj' && t.max && K.def(s, t).bar), tr = (e.track || []).filter(T => (T.scene == null || T.scene === m) && !(T.idle && !s.run?.[T.id])), v = T => s.trk?.[T.id] ?? T.v ?? 0;
     const solo = K.toks(s, m).filter(t => t.k === 'foe' && !dark(s, t) && K.def(s, t).bar);
-    $('mid').innerHTML = [...objs, ...solo].map(t => bar(K.name(s, t), t.hp / t.max, t.k === 'obj' ? t.hp : '', t.hp / t.max <= .3 ? '#ff5a4d' : t.k === 'obj' ? '#f2c230' : '#c22a20')).join('') + tr.filter(T => T.show === 'bar').map(T => bar(T.n, v(T) / T.max, v(T) + (T.unit || ''), T.color || '#6fd58f', (T.marks || []).filter(k => k.level && v(T) < k.at).map(k => k.at / T.max))).join('')
-      + (init && objs.length + solo.length < 2 ? `<div id="ord">${(i => [...s.init.slice(i), ...s.init.slice(0, i)])(Math.max(0, s.init.findIndex(q => q[0] === s.cur))).map(q => K.tok(s, q[0])).filter(t => t && !dark(s, t)).slice(0, 7).map((t, i) => `<span class="${t.id === s.cur ? 'now' : ''}">${esc(K.name(s, t))}</span>`).join('')}</div>` : '');
-    const pips = tr.filter(T => T.show === 'pips'); $('rt').innerHTML = pips.length ? pips.map(T => `<span>${esc(T.n)} ${Array.from({ length: T.max }, (_, i) => `<i class="lamp ${v(T) > i ? 'on' : ''}"></i>`).join('')}</span>`).join('') : s.wave ? `Wave ${s.wave}: ${foes} left` : `Round ${s.round}`;
+    $('mid').innerHTML = [...objs, ...solo].map(t => bar(K.name(s, t), t.hp / t.max, t.k === 'obj' ? t.hp : '', t.hp / t.max <= .3 ? '#ff5a4d' : t.k === 'obj' ? '#f2c230' : '#c22a20')).join('') + tr.filter(T => T.show === 'bar').map(T => bar(T.n, v(T) / T.max, v(T) + (T.unit || ''), T.color || '#6fd58f', (T.marks || []).filter(k => k.level && v(T) < k.at).map(k => k.at / T.max))).join('');
+    const pips = tr.filter(T => T.show === 'pips'); $('rt').innerHTML = `<div>Round ${s.round}</div>` + (pips.length ? pips.map(T => `<span>${esc(T.n)} ${Array.from({ length: T.max }, (_, i) => `<i class="lamp ${v(T) > i ? 'on' : ''}"></i>`).join('')}</span>`).join('') : s.wave ? `<span>Wave ${s.wave}: ${foes} left</span>` : '');
     draw(s, m);
   }
   if (!first && s.fx && s.fx.n !== fx) { const v = s.fx.v || {}, old = was; setTimeout(() => { for (const [id, d] of Object.entries(v)) { const t = store.state.tok?.[id] || old[id]; if (!t || t.m !== s.scene || dark(s, t)) continue; const [w] = K.dim(s, { id, ...t }); fly(t.x + w / 2, t.y + .1, d); if (d > 0) draw.hit(id); } }, 450); }

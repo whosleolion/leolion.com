@@ -129,7 +129,7 @@ export function harm(d, id, n, type = '', raw) {
   if (v > 0 && t.tag?.Concentrating && t.hp > 0) say(d, `${nm} is concentrating: DC ${Math.max(10, Math.floor(v / 2))} Constitution save to keep it.`);
   if (v > 0 && t.k === 'hero' && t.tag?.Down) { (t.ds ||= {}).f = Math.min(3, (t.ds.f || 0) + 1); say(d, `${nm} is hit while down: one failed death save.`); }
   if (t.hp <= 0) {
-    if (t.k === 'foe' || t.k === 'pal') { delete d.tok[id]; if (d.cur === id && d.order !== 'init') d.cur = null; say(d, `${nm} is defeated.`); if (o.dies) show(d, o.dies); }
+    if (t.k === 'foe' || t.k === 'pal') { delete d.tok[id]; if (d.cur === id) d.cur = d.order === 'init' && live(d, d.turn)[0]?.id || null; say(d, `${nm} is defeated.`); if (o.dies) show(d, o.dies); }
     else { t.hp = 0; if (t.k === 'hero' && !t.tag?.Down) { (t.tag ||= {}).Down = true; say(d, `${nm} is down!`); } if (t.k === 'obj' && o.say) show(d, o.say, o.sub); }
   } else if (v < 0 && t.tag?.Down) delete t.tag.Down;
   return v;
@@ -177,20 +177,22 @@ export const inArea = (s, f, a) => { const [k, ft] = a.area || ['', 5], c = agai
 
 /* ---------- pieces ---------- */
 export const nextNo = (s, id) => 1 + Math.max(0, ...toks(s).filter(t => t.k !== 'hero' && t.d === id).map(t => t.no || 0));
-export function addFoe(d, id, m, x, y, o = {}) { const F = fit(D(d).mon?.[id], d.level); if (!F) return; const z = F.size || 1; if (x == null) [x, y] = entrance(d, m); [x, y] = place(d, m, x, y, z); const hp = F.hp == null && o.k === 'pal' ? 0 : count(F.hp, nH(d)) || 1, tid = 'f' + uid(); (d.tok ||= {})[tid] = { k: 'foe', d: id, l: d.level, m, x, y, ...(hp ? { hp, max: hp } : {}), ...(F.solo ? {} : { no: nextNo(d, id) }), ...o }; if (F.tag) { const g = { ...F.tag }; for (const u of Object.keys(d.mod?.untag || {})) delete g[u]; if (Object.keys(g).length) d.tok[tid].tag = g; } if (d.order === 'init' && d.init && !o.of) d.init = [...d.init, [tid, d20().r + Math.floor(((F.ab?.[1] ?? 10) - 10) / 2)]].sort((a, b) => b[1] - a[1]); return tid; }
+export function addFoe(d, id, m, x, y, o = {}) { const F = fit(D(d).mon?.[id], d.level); if (!F) return; const z = F.size || 1; if (x == null) [x, y] = entrance(d, m); [x, y] = place(d, m, x, y, z); const hp = F.hp == null && o.k === 'pal' ? 0 : count(F.hp, nH(d)) || 1, tid = 'f' + uid(); (d.tok ||= {})[tid] = { k: 'foe', d: id, l: d.level, m, x, y, ...(hp ? { hp, max: hp } : {}), ...(F.solo ? {} : { no: nextNo(d, id) }), ...o }; if (F.tag) { const g = { ...F.tag }; for (const u of Object.keys(d.mod?.untag || {})) delete g[u]; if (Object.keys(g).length) d.tok[tid].tag = g; } join(d, tid); return tid; }
 function entrance(d, m) { const M = mapOf(d, m), l = []; for (let i = 0; i < M.w * M.h; i++) if (M.cells?.[i] === 'E') l.push([i % M.w, Math.floor(i / M.w)]); if (!l.length) for (let y = 0; y < M.h; y++) l.push([0, y], [M.w - 1, y]); return l[Math.floor(Math.random() * l.length)]; }
-export function addHero(d, id, m, n = 0) { const H = fit(D(d).hero[id], d.level), M = mapOf(d, m), st = []; for (let i = 0; i < M.w * M.h; i++) if (M.cells?.[i] === 'H') st.push([i % M.w, Math.floor(i / M.w)]); const [a, b] = st[n % st.length] || [Math.floor(M.w / 2) - 2 + n % 4, Math.floor(M.h / 2) + Math.floor(n / 4)], [x, y] = place(d, m, a, b); (d.tok ||= {})['h-' + id] = { k: 'hero', d: id, m, x, y, hp: H.hp, max: H.hp }; if (d.order === 'init' && d.init) d.init = [...d.init, ['h-' + id, 0]]; }
+export function addHero(d, id, m, n = 0) { const H = fit(D(d).hero[id], d.level), M = mapOf(d, m), st = []; for (let i = 0; i < M.w * M.h; i++) if (M.cells?.[i] === 'H') st.push([i % M.w, Math.floor(i / M.w)]); const [a, b] = st[n % st.length] || [Math.floor(M.w / 2) - 2 + n % 4, Math.floor(M.h / 2) + Math.floor(n / 4)], [x, y] = place(d, m, a, b); (d.tok ||= {})['h-' + id] = { k: 'hero', d: id, m, x, y, hp: H.hp, max: H.hp }; join(d, 'h-' + id); }
 // companions a hero has at this level, like a steed
 export function pals(d) { for (const h of heroes(d)) { const p = def(d, h).pal; if (p && !toks(d).some(t => t.of === h.id && t.d === p)) addFoe(d, p, h.m, h.x - 1, h.y, { k: 'pal', of: h.id }); } }
 export function addObj(d, o, m) { const q = fit(o, d.level), hp = q.hp ? count(q.hp, nH(d)) : 0; (d.tok ||= {})['o-' + o.id] = { k: 'obj', d: o.id, m, x: o.x, y: o.y, ...(hp ? { hp, max: hp } : {}) }; }
-export function drop(d, id) { delete d.tok[id]; if (d.init) d.init = d.init.filter(q => q[0] !== id); }
+export function drop(d, id) { delete d.tok[id]; if (d.cur === id) d.cur = d.order === 'init' && live(d, d.turn)[0]?.id || null; if (d.init) d.init = d.init.filter(q => q[0] !== id); }
 
 /* ---------- trackers, switches, waves ---------- */
 export const trackDef = (s, id) => (D(s).enc.track || []).find(t => t.id === id);
 export function track(d, id, v) {
   const T = trackDef(d, id); if (!T) return; const was = d.trk?.[id] ?? T.v ?? 0, now = Math.max(0, Math.min(T.max, v)); (d.trk ||= {})[id] = now;
-  (T.marks || []).forEach((k, i) => { const key = `${id}-${i}`; if (d.done?.[key] || !((was < k.at && now >= k.at) || (was > k.at && now <= k.at))) return; (d.done ||= {})[key] = true; if (k.say) show(d, k.say, k.sub); if (k.gm) say(d, k.gm, { gm: 1 }); if (k.level && k.level > d.level) setLevel(d, k.level); });
+  (T.marks || []).forEach((k, i) => { const key = `${id}-${i}`; if (d.done?.[key] || !((was < k.at && now >= k.at) || (was > k.at && now <= k.at))) return; if (d.by?.['m-' + key] === false) { (d.done ||= {})['r' + key] = true; return; } fire(d, id, i); });
 }
+// a goal reached its mark: do what it says. The GM can also do it early.
+export function fire(d, id, i) { const k = trackDef(d, id)?.marks?.[i]; if (!k) return; (d.done ||= {})[`${id}-${i}`] = true; if (k.say) show(d, k.say, k.sub); if (k.gm) say(d, k.gm, { gm: 1 }); if (k.level && k.level > d.level) setLevel(d, k.level); }
 export function setLevel(d, l) { const old = Object.fromEntries(toks(d).filter(t => t.k !== 'foe').map(t => [t.id, t.max])); d.level = l; for (const t of toks(d)) { if (t.k === 'foe' || !t.max) continue; const o = def(d, t), max = t.k === 'hero' ? o.hp : count(o.hp, nH(d)); d.tok[t.id].max = max; if (t.hp > 0) d.tok[t.id].hp = Math.max(1, Math.min(max, t.hp + max - old[t.id])); } pals(d); }
 export function flip(d, id) {
   const t = d.tok[id], o = def(d, { id, ...t }), on = !t.off, F = o.fx || {}; if (on) t.off = true; else delete t.off; const M = (d.mod ||= {});
@@ -200,6 +202,54 @@ export function flip(d, id) {
 export function openLoot(d, id) { const o = def(d, tok(d, id)), l = (o.loot || 'Empty.').split('\n').filter(Boolean), g = fillDice(l[Math.floor(Math.random() * l.length)]), [a, ...b] = g.split(':'); say(d, `${name(d, tok(d, id))}: ${g}`); show(d, a.replace(/\.$/, ''), b.join(':').trim()); delete d.tok[id]; }
 export const waveList = (s, w) => Object.entries(w.foes || {}).map(([id, e]) => [id, Math.ceil(count(e, nH(s)) * (s.mod?.half && !D(s).mon[id]?.solo ? .5 : 1))]).filter(q => q[1]);
 export function sendWave(d, i) { const w = D(d).enc.waves[i]; for (const [id, n] of waveList(d, w)) for (let k = 0; k < n; k++) addFoe(d, id, w.scene || 0); d.wave = Math.max(d.wave || 0, i + 1); show(d, `Wave ${i + 1}`, w.n); say(d, `Wave ${i + 1} arrives: ${w.n}.`, { gm: 1 }); }
+
+// a wave comes by itself, or waits for the GM. The GM can switch each one (by), over what the encounter says.
+export const waveAuto = (s, i) => i > 0 && (s.by?.['w' + i] ?? (!!s.auto && !D(s).enc.waves[i].hold));
+// everything that is going to happen, in one list: waves, goals, plot steps, switches. `steps` are the encounter's own plot steps.
+export function beats(s, steps = D(s).enc.steps || []) {
+  const e = D(s).enc, W = e.waves || [], w = s.wave || 0, left = e.autoLeft ?? 0, out = [];
+  W.forEach((v, i) => out.push({ at: i + 1, id: 'w' + i, n: `Wave ${i + 1}: ${v.n}`, t: waveList(s, v).map(([id, n]) => `${n} ${many(D(s).mon[id]?.n || id, n)}`).join(', '), done: w > i, act: 'wave:' + i, btn: 'Send now', ...(i ? { auto: waveAuto(s, i), when: left ? `By itself when ${left} or fewer are left` : `By itself when wave ${i} is cleared` } : { note: asking(s) && !v.hold ? 'Arrives when you start' : '' }), ready: w === i && !!s.done?.['hold' + w] }));
+  steps.forEach((q, i) => out.push({ at: (+q.after || 0) + .2, id: 's' + i, n: q.n, t: q.t || '', done: !!s.done?.['s' + i], act: 'step:' + i, btn: q.to != null && q.to !== '' ? 'Move heroes' : 'Done', ready: w >= (+q.after || 0) && w > 0 }));
+  for (const T of e.track || []) if (seen(s, T)) (T.marks || []).forEach((k, i) => { const key = `${T.id}-${i}`, over = !!s.done?.['r' + key]; if (!k.say && !k.level) { if (k.gm && s.done?.[key] && !s.done?.['x' + key]) out.push({ at: 0, id: 'x-' + key, n: 'Reminder', t: k.gm, done: false, act: 'got:' + key, btn: 'Got it', ready: true }); return; } out.push({ at: k.at / T.max * W.length + .4, id: 'm-' + key, n: k.level ? `Everyone becomes level ${k.level}` : k.say, t: k.level ? '' : k.sub || k.gm || '', done: !!s.done?.[key] || (!!k.level && s.level >= k.level), act: `fire:${T.id},${i}`, btn: 'Do it now', auto: s.by?.['m-' + key] !== false, when: `By itself when ${T.n} is at ${k.at}${T.unit || ''}`, ready: over }); });
+  for (const t of toks(s)) { const o = t.k === 'obj' && def(s, t); if (o && o.kind === 'switch' && (t.off || heroes(s, t.m).length)) out.push({ at: 90, id: t.id, n: `${name(s, t)} off`, t: o.sub || '', done: !!t.off, act: 'flip:' + t.id, btn: 'Switch off' }); }
+  return out.sort((a, b) => a.at - b.at);
+}
+// a goal shows once it matters: when someone is on its map, or it is running
+export const seen = (s, T) => T.idle ? !!s.run?.[T.id] : T.scene == null || (s.trk?.[T.id] || 0) > 0 || heroes(s, T.scene).length > 0;
+
+/* ---------- whose turn: init is [key, number], one key per hero and one per kind of enemy (g-<monster>) ---------- */
+export const many = (n, c) => c === 1 ? n : /wolf$/i.test(n) ? n.slice(0, -1) + 'ves' : /man$/.test(n) ? n.slice(0, -2) + 'en' : /[^aeiou]y$/i.test(n) ? n.slice(0, -1) + 'ies' : /(s|x|z|ch|sh)$/i.test(n) ? n + 'es' : n + 's';
+export const keyOf = t => t.k === 'foe' ? 'g-' + t.d : t.of || t.id;
+export const kin = (s, k) => k?.startsWith('g-') ? toks(s).filter(t => t.k === 'foe' && 'g-' + t.d === k) : [tok(s, k)].filter(Boolean);
+export const turnOf = s => s.turn ?? (s.cur && tok(s, s.cur) ? keyOf(tok(s, s.cur)) : null);
+// who in this entry still gets to act
+export const live = (s, k) => kin(s, k).filter(t => t.k !== 'foe' || (!t.hid && !waiting(s, t) && t.act !== s.round));
+const inits = s => { const on = new Set(), l = []; for (const [id, n] of s.init || []) { const t = tok(s, id), k = t ? keyOf(t) : id; if ((t || id.startsWith('g-')) && !on.has(k)) { on.add(k); l.push([k, n]); } } return l; };
+const sorted = l => l.sort((a, b) => b[1] - a[1] || a[0].startsWith('g-') - b[0].startsWith('g-'));
+export const asking = s => s.ask ?? (s.round === 1 && !s.wave && s.phase === 'heroes' && !s.init);
+export const rows = s => inits(s).map(([k, n]) => ({ k, n, l: kin(s, k) })).filter(q => q.l.length);
+// this turn and the ones after it, for the TV and the Next button
+export function ahead(s) { const l = rows(s), i = l.findIndex(q => q.k === turnOf(s)), r = i < 0 ? l : [...l.slice(i), ...l.slice(0, i)]; return r.filter((q, j) => (i >= 0 && !j) || q.l.some(t => t.k !== 'foe' || (!t.hid && !waiting(s, t)))); }
+const dexRoll = o => d20().r + Math.floor(((o?.ab?.[1] ?? 10) - 10) / 2);
+export function join(d, id) { const t = tok(d, id); if (!t || t.of || t.k === 'obj') return; const k = keyOf(t); if (asking(d)) { if (t.k === 'foe') (d.ini ||= {})[k] ??= dexRoll(def(d, t)); } else if (d.order === 'init' && d.init && !inits(d).some(q => q[0] === k)) d.init = sorted([...inits(d), [k, d.ini?.[k] ?? dexRoll(def(d, t))]]); }
+// open the page where rolls are typed in. Enemies roll now, one number per kind, the first wave too.
+export function ask(d) { d.ask = true; d.ini = {}; d.iniP = {}; const mon = D(d).mon; for (const t of toks(d)) if (t.k === 'foe') d.ini[keyOf(t)] ??= dexRoll(def(d, t)); if (!d.wave && D(d).enc.waves?.[0]) for (const id of Object.keys(D(d).enc.waves[0].foes || {})) d.ini['g-' + id] ??= dexRoll(mon[id]); }
+export const players = s => toks(s).filter(t => (t.k === 'hero' || t.k === 'pal') && !t.of);
+export function start(d, { sides, m = 0 } = {}) {
+  const ini = d.ini || {}, W = D(d).enc.waves || []; d.ask = false; if (d.scene === 'title') d.scene = m; for (const t of toks(d)) if (t.act === d.round) delete d.tok[t.id].act;
+  if (sides) Object.assign(d, { order: 'sides', phase: 'heroes', init: null, cur: null, turn: null });
+  else { const l = {}; for (const t of [...players(d), ...toks(d).filter(t => t.k === 'foe')]) l[keyOf(t)] ??= ini[keyOf(t)] ?? dexRoll(def(d, t)); Object.assign(d, { order: 'init', phase: 'init', init: sorted(Object.entries(l)) }); }
+  if (!d.wave && W.length && !W[0].hold) sendWave(d, 0);
+  d.ini = null; d.iniP = null; if (sides) return stand(d);
+  const first = rows(d).find(q => live(d, q.k).length); if (first) turn(d, first.k);
+}
+export function rollInit(d) { ask(d); start(d, { m: d.scene }); }
+export function setInit(d, k, n) { d.init = sorted(inits(d).map(q => q[0] === k ? [k, n] : q)); }
+const cue = (d, id) => { d.cur = id || null; const t = id && tok(d, id); if (t && d.set?.follow && d.scene !== 'title') d.scene = t.m; };
+export function turn(d, k, again) { if (again) for (const t of kin(d, k)) delete d.tok[t.id].act; d.turn = k; const l = live(d, k); cue(d, (l.find(t => t.m === d.scene) || l[0])?.id); stand(d); recharge(d, l.filter(t => t.k === 'foe').map(t => t.id)); }
+export const myTurn = (s, t) => s.order === 'init' ? turnOf(s) === keyOf(t) && (t.k !== 'foe' || t.act !== s.round) : t.k === 'foe' && s.phase === 'foes' && t.act !== s.round;
+// the enemies that still have to play in this turn
+export const toPlay = s => s.order === 'init' ? live(s, turnOf(s)).filter(t => t.k === 'foe') : s.phase === 'foes' ? queue(s) : [];
 
 /* ---------- the clock of the game ---------- */
 const zones = (s, m) => (D(s).enc.scenes[m]?.zones || []).filter(z => !(z.off && s.tok?.['o-' + z.off]?.off));
@@ -226,20 +276,20 @@ function newRound(d) {
   }
   turnZones(d);
   const W = D(d).enc.waves || [], w = d.wave || 0, left = toks(d).filter(t => t.k === 'foe' && !t.hid && !waiting(d, t)).length;
-  if (d.auto && w && w < W.length && left <= (D(d).enc.autoLeft ?? 0)) { if (W[w].hold) { if (!d.done?.['hold' + w]) { (d.done ||= {})['hold' + w] = true; say(d, `Quiet for now. Wave ${w + 1} waits for you to send it.`, { gm: 1 }); } } else sendWave(d, w); }
+  if (w && w < W.length && left <= (D(d).enc.autoLeft ?? 0)) { if (waveAuto(d, w)) sendWave(d, w); else if (!d.done?.['hold' + w]) { (d.done ||= {})['hold' + w] = true; say(d, `Quiet for now. Wave ${w + 1} waits for you to send it.`, { gm: 1 }); } }
 }
 const stand = d => { d.from = Object.fromEntries(toks(d).filter(t => t.k !== 'obj').map(t => [t.id, [t.x, t.y]])); };
 export function next(d) {
   if (d.order === 'init') {
-    if (!d.init?.length) return; let i = d.init.findIndex(q => q[0] === d.cur), n = 0; if (d.tok[d.cur]) d.tok[d.cur].act = d.round;
-    do { i++; n++; if (i >= d.init.length) { i = 0; ground(d); newRound(d); } } while (!d.tok[d.init[i][0]] && n <= d.init.length);
-    d.cur = d.init[i][0]; stand(d); const t = tok(d, d.cur); if (!t) return; if (t.k === 'foe') recharge(d, [t.id]); if (d.set?.follow !== false && d.scene !== 'title') d.scene = t.m; return;
+    d.init = inits(d); if (!d.init.length) return; const was = turnOf(d); let i = d.init.findIndex(q => q[0] === was), n = 0; for (const t of kin(d, was)) d.tok[t.id].act = d.round;
+    do { i++; n++; if (i >= d.init.length) { i = 0; ground(d); newRound(d); } } while (!live(d, d.init[i][0]).length && n <= d.init.length);
+    return turn(d, d.init[i][0]);
   }
-  if (d.phase !== 'foes') { ground(d); d.phase = 'foes'; stand(d); recharge(d, toks(d).filter(t => t.k === 'foe').map(t => t.id)); d.cur = queue(d).find(t => t.m === d.scene)?.id || queue(d)[0]?.id || null; }
+  if (d.phase !== 'foes') { ground(d); d.phase = 'foes'; stand(d); recharge(d, toks(d).filter(t => t.k === 'foe').map(t => t.id)); cue(d, queue(d).find(t => t.m === d.scene)?.id || queue(d)[0]?.id); }
   else { newRound(d); d.phase = 'heroes'; d.cur = null; stand(d); }
 }
-export function rollInit(d) { d.order = 'init'; d.init = toks(d).filter(t => t.k !== 'obj' && !t.of).map(t => [t.id, d20().r + Math.floor(((def(d, t).ab?.[1] ?? 10) - 10) / 2)]).sort((a, b) => b[1] - a[1]); d.cur = d.init[0]?.[0] || null; d.phase = 'init'; stand(d); say(d, 'Initiative: ' + d.init.map(([id, v]) => `${name(d, tok(d, id))} ${v}`).join(', ')); }
-export function done(d, id) { if (d.tok[id]) d.tok[id].act = d.round; if (d.order === 'init') return next(d); const q = queue(d); d.cur = q.find(t => t.m === d.scene)?.id || q[0]?.id || null; }
+// one piece is finished. The next of its kind goes, then the next in the order.
+export function done(d, id) { const t = tok(d, id); if (t) d.tok[id].act = d.round; if (d.order === 'init') { const k = turnOf(d); if (t && keyOf(t) !== k) return; const l = k?.startsWith('g-') ? live(d, k) : []; return l.length ? cue(d, (l.find(q => q.m === t?.m) || l[0]).id) : next(d); } const q = queue(d); cue(d, (q.find(x => t && x.d === t.d && x.m === t.m) || q.find(x => x.m === (t?.m ?? d.scene)) || q[0])?.id); }
 // let one enemy play itself: walk to the nearest thing it cares about, then its best move
 export function play(d, id) {
   const f = tok(d, id); if (!f) return; const o = def(d, f), g = goal(d), hs = against(d, f); if (has(f, ['Stunned', 'Paralyzed'])) { say(d, `${name(d, f)} cannot act and loses its turn.`); return done(d, id); }
@@ -264,10 +314,12 @@ export function newGame(enc, lib) {
   const e = build(enc, lib), d = { v: 1, enc: enc.id, def: JSON.stringify(e), scene: 'title', round: 1, phase: 'heroes', level: enc.level || 1, order: enc.order || 'sides', tok: {}, trk: {}, auto: !!enc.auto, set: { hideRolls: !!enc.hideRolls } };
   (enc.heroes || []).filter(h => e.hero[h]).forEach((h, i) => addHero(d, h, 0, i));
   (enc.scenes || []).forEach((c, m) => { for (const o of c.objs || []) addObj(d, o, m); for (const f of c.foes || []) addFoe(d, f.m, m, f.x, f.y, { ...(f.hid ? { hid: true } : {}), ...(f.pal ? { k: 'pal' } : {}), ...(f.nm ? { nm: f.nm } : {}) }); if (c.fog) { const M = mapOf(d, m); (d.fog ||= {})['m' + m] = '1'.repeat(M.w * M.h); } });
-  for (const T of enc.track || []) d.trk[T.id] = T.v || 0; pals(d); stand(d); return d;
+  for (const T of enc.track || []) d.trk[T.id] = T.v || 0; pals(d); stand(d); if (enc.order === 'init') ask(d); else { d.ask = false; delete d.ini; } return d;
 }
 // bring something new to a game that is already running
-export function bring(d, lib, { mon, hero, map }) { const g = JSON.parse(d.def), n = build({ heroes: hero ? [hero] : [], scenes: [{ map, foes: mon ? [{ m: mon }] : [] }] }, lib); for (const k of ['mon', 'maps', 'hero']) g[k] = { ...n[k], ...g[k] }; if (map) g.enc.scenes = [...g.enc.scenes, { map }]; d.def = JSON.stringify(g); if (map) d.scene = g.enc.scenes.length - 1; if (hero) { addHero(d, hero, d.scene === 'title' ? 0 : d.scene, heroes(d).length); pals(d); } }
+// m is the map the GM is looking at. A new map does not go up on the TV; its number comes back.
+export function bring(d, lib, { mon, hero, map }, m = d.scene === 'title' ? 0 : d.scene) { const g = JSON.parse(d.def), n = build({ heroes: hero ? [hero] : [], scenes: [{ map, foes: mon ? [{ m: mon }] : [] }] }, lib); for (const k of ['mon', 'maps', 'hero']) g[k] = { ...n[k], ...g[k] }; if (map) g.enc.scenes = [...g.enc.scenes, { map }]; d.def = JSON.stringify(g); if (hero) { addHero(d, hero, m, heroes(d).length); pals(d); } return g.enc.scenes.length - 1; }
+export function party(d, ids, m) { for (const id of ids) { const t = tok(d, id); if (!t) continue; if (t.m !== m) send(d, id, m); for (const p of toks(d)) if (p.of === id && p.m !== m) send(d, p.id, m); } }
 export function deathSave(d, id) { const t = d.tok[id], q = d20(), nm = name(d, { id, ...t }); if (!t?.tag?.Down) return; const s = t.ds ||= {}; if (q.r === 20) { t.hp = 1; delete t.tag.Down; return say(d, `${nm}, death save: 20! Back up with 1 HP.`); } if (q.r >= 10) s.s = Math.min(3, (s.s || 0) + 1); else s.f = Math.min(3, (s.f || 0) + (q.r === 1 ? 2 : 1)); say(d, `${nm}, death save: ${q.r}. ${s.s || 0} saved, ${s.f || 0} failed.${s.s >= 3 ? ' Stable!' : s.f >= 3 ? ' That is three fails.' : ''}`); }
 export function restart(d, kind) { for (const t of heroes(d)) { const o = def(d, t), q = d.tok[t.id]; for (const u of o.us || []) if (kind === 'long' || u.rest === 'short') delete q.us?.[u.id]; if (kind === 'long') { q.hp = q.max; delete q.tag; } } say(d, kind === 'long' ? 'Long rest: everyone is healed and has everything back.' : 'Short rest: short-rest powers are back.'); }
 export { cap };
