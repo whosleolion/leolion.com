@@ -53,7 +53,10 @@ Skills: Investigation +5, History +5, Insight +3
 2nd level spells: [2]
 
 # Some Assembly Required (Action) [1]
-Build any simple gadget up to suitcase size. It works for 10 minutes. The first check it helps with has advantage.
+Build one gadget next to you. It lasts 10 minutes. Pick what it does:
+**Helper:** you or a friend get advantage on one check, like switching off a machine.
+**Wall:** a barrier 10 ft wide. Enemies on foot must go around it or break it (AC 13, 15 HP).
+**Bridge:** a ladder, ramp or plank up to 15 ft long. Anyone can cross it, no roll.
 
 ## Bottle rocket (Action)
 Roll +5 to hit. Damage is 1d10. Fire damage. Range 120 ft.

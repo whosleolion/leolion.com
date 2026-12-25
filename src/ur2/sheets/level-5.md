@@ -59,7 +59,10 @@ Skills: Investigation +7, History +7, Insight +4
 3rd level spells: [2]
 
 # Some Assembly Required (Action) [1]
-Build any gadget up to the size of a car. It works for 1 hour. The first three checks it helps with have advantage.
+Build one gadget next to you. It lasts 1 hour. Pick what it does:
+**Helper:** you or your friends get advantage on three checks, like switching off a machine.
+**Wall:** a barrier 20 ft wide. Enemies on foot must go around it or break it (AC 15, 40 HP).
+**Bridge:** a ladder, ramp or plank up to 30 ft long. Anyone can cross it, no roll.
 
 ## Bottle rocket (Action)
 Roll +7 to hit. Damage is 2d10. Fire damage. Range 120 ft.
