@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Christmas Guardians battle map</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,500..900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/christmas26/battle/board.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#17191d;color:#fff;overflow:hidden;font:600 2.6vh/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column}[hidden]{display:none!important}
+h1,h2,b{font-family:Anybody,"Arial Black",sans-serif;font-stretch:115%;font-weight:800;margin:0;line-height:1}
+#hud{height:9.5vh;flex:none;display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;gap:3vw;padding:0 2.4vw}
+#hud b{font-size:3.6vh}#rt{text-align:end}
+.bar{height:2.7vh;border-radius:9px;background:#3a3f48;overflow:hidden}.bar i{display:block;height:100%;background:#f2c230;transition:width .6s}.bar.low i{background:#ff3b30}
+#mid{display:grid;grid-template-columns:auto 1fr 3.2em;align-items:center;gap:.9vh 1vw;font-size:2.4vh}#mid span:nth-child(3n){text-align:end}.bar{position:relative}.bar.rep i{background:#6fd58f}.bar.rep u{position:absolute;left:50%;top:0;bottom:0;width:.4vh;background:#fff}
+.lamp{display:inline-block;width:3.6vh;height:3.6vh;border-radius:50%;border:.4vh solid #fff;margin-inline-end:.8vw;vertical-align:middle}.lamp.on{background:#ff3b30}
+svg{flex:1;min-height:0;width:100%;display:block}
+.fly{position:fixed;font:800 7vh Anybody,sans-serif;color:#fff;-webkit-text-stroke:1.2vh #c4161c;paint-order:stroke;transform:translate(-50%,-50%);animation:fly 1.8s forwards;pointer-events:none}@keyframes fly{to{transform:translate(-50%,-190%);opacity:0}}
+#splash{position:fixed;inset:32% 0 auto;background:#c4161c;padding:4vh 3vw;text-align:center;animation:sp .35s cubic-bezier(.2,.8,.2,1)}#splash h2{font-size:11vh}#splash p{margin:1.6vh 0 0;font-size:4.4vh}@keyframes sp{from{transform:translateX(-100%)}}
+#title{position:fixed;inset:0;background:#c4161c;display:grid;place-content:center;gap:5vh;padding:0 6vw}#title h1{font-size:min(17vh,10.5vw)}#title p{margin:0;font-size:4.6vh}
+.party{display:flex;gap:1.4vw}.party i{width:9vh;height:9vh;border-radius:50%;border:.8vh solid #fff}
+body.alert #hud{background:#c4161c}
+</style></head><body>
+<div id="hud"><b id="lf"></b><div id="mid"></div><b id="rt"></b></div><svg id="b" role="img" aria-label="Battle map"></svg>
+<div id="splash" hidden aria-live="polite"><h2></h2><p></p></div>
+<div id="title"><h1>Christmas<br>Guardians</h1><p>Pick your color at leolion.com/christmas26</p><div class="party"></div></div>
+<script type="module">
+import { openStore } from '/building/convoy/js/store.js';
+import { HEROES, toks, size, W, H } from '/christmas26/battle/rules.js';
+import { board, hit } from '/christmas26/battle/board.js';
+const $ = i => document.getElementById(i), store = openStore('xmas26'), draw = board($('b'), true); let fx, sp, first = true, timer;
+const pos = (x, y) => { const p = new DOMPoint(x * 100, y * 100).matrixTransform($('b').getScreenCTM()); return [p.x, p.y]; };
+const fly = (x, y, t) => { const e = document.createElement('div'), [a, b] = pos(x, y); e.className = 'fly'; e.textContent = t; e.style.left = a + 'px'; e.style.top = b + 'px'; document.body.append(e); setTimeout(() => e.remove(), 1800); };
+function show() {
+  const s = store.state; if (!s.scene) return; const mach = s.scene === 'machine', foes = toks(s).filter(t => t.k === 'foe' && t.m === 'sleigh' && !t.hid).length;
+  $('title').hidden = s.scene !== 'title'; document.querySelector('.party').innerHTML = HEROES.filter(h => s.tok?.[h.id]).map(h => `<i style="background:${h.c}"></i>`).join('');
+  $('lf').textContent = s.phase === 'foes' ? "Enemies' turn" : "Heroes' turn"; $('rt').innerHTML = mach ? `Alarm ${[1, 2, 3].map(i => `<i class="lamp ${s.alarm >= i ? 'on' : ''}"></i>`).join('')}` : s.wave ? `Wave ${s.wave}: ${foes} left` : `Round ${s.round}`;
+  const p = s.clone ? s.clone.hp / s.clone.max : 1, q = s.repair?.p || 0;
+  $('mid').innerHTML = `<span>Santa Clone</span><div class="bar ${p <= .3 ? 'low' : ''}"><i style="width:${p * 100}%"></i></div><span>${s.clone?.hp ?? ''}</span><span>Sleigh repair</span><div class="bar rep"><i style="width:${q}%"></i>${q < 50 ? '<u></u>' : ''}</div><span>${q}%</span>`;
+  document.body.classList.toggle('alert', mach && s.alarm >= 3);
+  draw(s, mach ? 'machine' : 'sleigh');
+  if (!first && s.fx && s.fx.n !== fx) setTimeout(() => { for (const [id, d] of Object.entries(store.state.fx?.hits || {})) { const t = s.tok?.[id]; if (id === 'clone') { if (s.scene === 'sleigh') { fly(11.8, 5, '-' + d); hit(document.querySelector('.sl')); } } else if (t && t.m === s.scene) { fly(t.x + size(t) / 2, t.y, '-' + d); const g = document.querySelector(`[data-id="${id}"]`); if (g) hit(g); } } }, 600);
+  if (!first && s.splash && s.splash.n !== sp) { $('splash').hidden = true; $('splash').offsetWidth; $('splash').children[0].textContent = s.splash.t; $('splash').children[1].textContent = s.splash.s || ''; $('splash').hidden = false; clearTimeout(timer); timer = setTimeout(() => $('splash').hidden = true, 3600); }
+  fx = s.fx?.n; sp = s.splash?.n; first = false;
+}
+store.onChange(show); show();
+navigator.wakeLock?.request('screen').catch(() => {});
+document.addEventListener('dblclick', () => document.documentElement.requestFullscreen?.());
+</script></body></html>

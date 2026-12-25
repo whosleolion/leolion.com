@@ -1,0 +1,38 @@
+// Headless check of the battle: a GM phone and a TV sharing a stand-in database.
+// NODE_PATH=$(npm root -g) node tools/christmas26/playtest.mjs [screenshot folder]
+import { createRequire } from 'node:module'; import assert from 'node:assert';
+import { start } from '../convoy/mock-rtdb.mjs';
+const { chromium, devices } = createRequire(import.meta.url)('playwright'), out = process.argv[2], port = 9126;
+const srv = await start(port), b = await chromium.launch(), url = p => `http://localhost:${port}/christmas26/${p}/?db=http://localhost:${port}`, errs = [];
+const tv = await b.newPage({ viewport: { width: 1920, height: 1080 } }), gm = await (await b.newContext({ ...devices['iPhone 14'], deviceScaleFactor: 1 })).newPage();
+for (const p of [tv, gm]) p.on('pageerror', e => errs.push(e.message));
+const shot = (p, n) => out && p.screenshot({ path: `${out}/${n}.png` }), wait = ms => tv.waitForTimeout(ms);
+const st = async () => (await fetch(`http://localhost:${port}/convoy/xmas26.json`)).json(), tap = s => gm.locator(s).first().click(), a = k => tap(`[data-a="${k}"]`);
+await tv.goto(url('battle')); await gm.goto(url('gm')); await gm.waitForSelector('#start:visible'); await shot(gm, 'g-setup');
+for (const c of ['white', 'ice-blue', 'brown', 'silver']) await tap(`[data-w="${c}"]`);
+await tap('#start'); await wait(500); await shot(tv, 't-title');
+assert.equal(Object.values((await st()).tok).filter(t => t.k === 'hero').length, 4);
+await a('auto'); await a('wave:0'); await wait(900); await shot(tv, 't-splash'); await wait(3300); assert.equal(await tv.locator('.tks>g').count(), 4 + 3 + 1 + 5); await shot(tv, 't-wave1');
+// drag Red two squares right and check the TV
+const g = await gm.locator('[data-id="red"]').boundingBox(), cell = (await gm.locator('#b').boundingBox()).width / 24, was = (await st()).tok.red.x;
+const cx = g.x + g.width / 2, cy = g.y + g.height / 2; await gm.mouse.move(cx, cy); await gm.mouse.down(); await gm.mouse.move(cx - cell, cy, { steps: 4 }); await gm.mouse.move(cx - 2 * cell, cy, { steps: 4 }); await gm.mouse.up(); await wait(700);
+assert.equal((await st()).tok.red.x, was - 2); assert.match(await tv.locator('[data-id="red"]').getAttribute('style'), new RegExp(`translate\\(${(was - 2 + .5) * 100}px`));
+await gm.evaluate(() => document.querySelector('#mw').scrollTo(0, 0)); await gm.locator('#b').click({ position: { x: cell * 3.5, y: cell * 6.5 } }); await wait(400); let r = (await st()).tok.red; assert.deepEqual([r.x, r.y], [3, 6]);
+await tap('#un'); await wait(200); assert.equal((await st()).tok.red.x, was - 2);
+for (let i = 0; i < 4; i++) { await a('phase'); await a('run'); await wait(150); await a('phase'); } await wait(900); await shot(tv, 't-fight'); await shot(gm, 'g-fight');
+assert.equal((await st()).round, 5); assert.ok((await st()).clone.hp < 125); const rp = (await st()).repair.p; assert.ok(rp >= 12 && rp <= 40);
+await a('tab:Foes'); const foe = Object.entries((await st()).tok).find(([, t]) => t.t === 'prickler'); await a('sel:' + foe[0]); await gm.locator('#sel').scrollIntoViewIfNeeded(); await shot(gm, 'g-foe');
+await gm.fill('#dn', '99'); await tap('#df .go'); await wait(200); assert.ok(!(await st()).tok[foe[0]]); await tap('#un'); await wait(200); assert.ok((await st()).tok[foe[0]]);
+await a('scene:machine'); await gm.locator('[data-a="scene:sleigh"]').click(); await gm.locator('[data-id="blue"]').click(); await a('go:blue'); await a('scene:machine'); await a('tab:Goals'); await wait(700); await a('off:gears'); await a('alarm:1'); await a('alarm:1'); await wait(3900); await shot(tv, 't-machine'); await gm.evaluate(() => scrollTo(0, 0)); await shot(gm, 'g-machine');
+await a('alarm:1'); await a('phase'); await a('run'); await wait(200); let s = await st(); assert.ok(s.tok.f1.x !== 13 || s.tok.f1.y !== 5); assert.equal(s.off.gears, true);
+await a('tab:Setup'); await gm.fill('#bn2', 'Test Boss'); await a('name');
+await a('tab:Goals'); await a('off:boiler'); await a('tab:Waves'); await a('wave:4'); await wait(4300); await shot(tv, 't-boss'); s = await st(); assert.equal(Object.values(s.tok).find(t => t.t === 'boss').max, 120);
+await a('tab:Stats'); await gm.evaluate(() => document.querySelector('#tabs').scrollIntoView()); await shot(gm, 'g-stats'); await a('tab:Waves'); await gm.evaluate(() => document.querySelector('#tabs').scrollIntoView()); await shot(gm, 'g-waves');
+// repair passes 50%: level 5
+await a('tab:Goals'); for (let i = 0; i < 5; i++) { await a('rep:10'); await wait(60); } s = await st(); assert.equal(s.level, 5); assert.equal(s.clone.max, 200); assert.equal(Object.values(s.tok).find(t => t.t === 'boss').max, 120); await wait(500); await shot(tv, 't-level'); await gm.evaluate(() => document.querySelector('#tabs').scrollIntoView()); await shot(gm, 'g-goals'); for (let i = 0; i < 4; i++) { await a('rep:10'); await wait(60); } assert.equal((await st()).repair.p, 100);
+// auto waves: clear the map after wave 1 and the next one comes with Next round; sprouting on even rounds
+const base = `http://localhost:${port}/convoy/xmas26.json`, cur = await st(); for (const k in cur.tok) if (cur.tok[k].k === 'foe' && cur.tok[k].m === 'sleigh') delete cur.tok[k];
+await fetch(base, { method: 'PUT', body: JSON.stringify({ ...cur, off: {}, wave: 1, phase: 'foes', round: 3, scene: 'sleigh', auto: true }) }); await wait(300); await a('phase'); await wait(200); s = await st(); assert.equal(s.wave, 2); assert.equal(Object.values(s.tok).filter(t => t.t === 'imp').length, 4);
+await a('tab:Waves'); await a('spawn:fright'); await wait(100); const pr = async () => Object.values((await st()).tok).filter(t => t.t === 'prickler').length, n0 = await pr(); await a('phase'); await a('run'); await wait(200); assert.equal(await pr(), n0 + 1); await a('surprise'); await wait(200); assert.ok(Object.keys((await st()).tok).length > 14);
+await gm.reload(); await gm.waitForSelector('#play:visible'); assert.equal(await gm.evaluate(() => document.documentElement.scrollWidth), 390); await a('tab:Help'); await shot(gm, 'g-help');
+assert.deepEqual(errs, []); console.log('ok'); await b.close(); srv.closeAllConnections?.(); srv.close();

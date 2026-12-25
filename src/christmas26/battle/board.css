@@ -1,0 +1,7 @@
+.tks>g{transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+.tk,.lb,.nm{font-family:Anybody,"Arial Black",sans-serif;font-weight:800}.tk{font-size:38px}.tk.bg{font-size:62px}.lb{font-size:34px}
+.nm{font-size:44px;fill:#fff;stroke:#17191d;stroke-width:10px;paint-order:stroke;stroke-linejoin:round}
+.hit .in{animation:hit .5s}@keyframes hit{0%,60%{filter:brightness(2.2)}20%{transform:translateX(-14px)}40%{transform:translateX(14px)}60%{transform:translateX(-8px)}}
+.die .in{animation:die .65s forwards}@keyframes die{30%{transform:scale(1.35)}100%{transform:scale(0) rotate(90deg);opacity:0}}
+.sl.hit{animation:hit .5s}
+@media(prefers-reduced-motion:reduce){.tks>g{transition:none}.hit .in,.sl.hit{animation:none}}
