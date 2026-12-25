@@ -1,0 +1,22 @@
+{
+  "draft": true,
+  "id": "pink", "n": "Pink", "color": "#c93d84", "on": "#ffffff", "tagl": "P",
+  "hd": 8, "scores": [10, 16, 12, 11, 15, 13], "main": 1, "saves": [0, 1],
+  "ac": [13, 15, 17], "sp": [30, 40, 40], "sk": {"Acrobatics": 1, "Stealth": 1, "Insight": 4},
+  "us": [
+    {"id": "big", "n": "Snow Globe", "max": [0, 1, 1], "rest": "short"},
+    {"id": "focus", "n": "Focus", "max": [0, 3, 5], "rest": "short"},
+    {"id": "deep-breath", "n": "Deep Breath", "max": [1, 0, 0], "rest": "short"}
+  ],
+  "act": [
+    {"n": "Snow Globe", "k": "Action", "lv": [3, 5], "use": "big", "big": 1, "t": "Spin through a crowd. Every enemy within 10 ft makes a Dexterity save, DC {dc}, or takes {|2d8|4d8} damage and falls prone. A save halves the damage and they stay up."},
+    {"n": ["Karate kick", "Ribbon kick", "Ribbon kick"], "k": "Action", "dice": ["1d4", "1d6", "1d8"], "t": "{||Attack twice.}"},
+    {"n": "One-Two", "k": "Bonus action", "t": "One more kick, right after your Action."},
+    {"n": "Deep Breath", "k": "Free", "lv": [1], "use": "deep-breath", "t": "Reroll one save you just failed."},
+    {"n": "Flurry", "k": "Bonus action", "lv": [3, 5], "use": "focus", "t": "Two more kicks instead of one."},
+    {"n": "Dance Away", "k": "Bonus action", "lv": [3, 5], "use": "focus", "t": "Dash and Disengage, and jump twice as far this turn."},
+    {"n": "Guard Up", "k": "Bonus action", "lv": [3, 5], "use": "focus", "t": "Attacks against you have disadvantage until your next turn."},
+    {"n": "Catch It", "k": "Reaction, when an attack hits you", "lv": [3, 5], "t": "Take [[1d10+{|6|9}]] less damage."},
+    {"n": "Stunning Strike", "k": "Once a turn, when you hit", "lv": [5], "use": "focus", "t": "The enemy makes a Constitution save, DC 13, or is stunned until your next turn."}
+  ]
+}

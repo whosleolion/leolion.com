@@ -3,7 +3,7 @@ import { openStore } from '/building/convoy/js/store.js';
 import { FIREBASE_DB_URL } from '/building/convoy/config.js';
 const local = ['localhost', '127.0.0.1'].includes(location.hostname), DB = (local && new URLSearchParams(location.search).get('db')) || FIREBASE_DB_URL;
 export const KINDS = ['enc', 'mon', 'map', 'hero'], openLive = () => openStore('ur-live'), openMine = () => openStore('ur-lib');
-export const PACKS = ['srd', 'christmas'];
+export const PACKS = ['srd', 'christmas', 'alts'];
 export const packs = () => Promise.all(PACKS.map(p => fetch(`/ur/packs/${p}.json`).then(r => r.json())));
 // one library: built-in things, with yours on top. Yours are saved as text so odd names can't upset the database.
 export function merge(list, mine) {

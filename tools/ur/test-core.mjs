@@ -1,6 +1,6 @@
 // Rules check, no browser: node tools/ur/test-core.mjs
 import assert from 'node:assert'; import fs from 'node:fs'; import * as K from '../../src/ur/js/core.js'; import { applyUpdates } from '../../src/building/convoy/js/core.js';
-const P = n => JSON.parse(fs.readFileSync(new URL(`../../src/ur/packs/${n}.json`, import.meta.url))), lib = { mon: {}, map: {}, hero: {}, enc: {} }; for (const p of [P('srd'), P('christmas')]) for (const k in lib) for (const o of p[k]) lib[k][o.id] = o;
+const P = n => JSON.parse(fs.readFileSync(new URL(`../../src/ur/packs/${n}.json`, import.meta.url))), lib = { mon: {}, map: {}, hero: {}, enc: {} }; for (const p of [P('srd'), P('christmas'), P('alts')]) for (const k in lib) for (const o of p[k]) lib[k][o.id] = o;
 assert.equal(K.count('h/2', 5), 3); assert.equal(K.count('25*max(5,h)', 3), 125); assert.equal(K.count('h+1', 4), 5); assert.equal(K.count('(h-1)*2', 4), 6);
 for (let i = 0; i < 200; i++) { const r = K.roll('2d6+3').tot; assert.ok(r >= 5 && r <= 15); }
 let s = {}; const act = f => { const d = K.clone(s); K.begin(); f(d); K.flush(d); const r = applyUpdates(s, K.diff(s, d)); assert.ok(r.ok); s = JSON.parse(JSON.stringify(r.state)); const ps = Object.keys(K.diff({}, {})); return ps; };
