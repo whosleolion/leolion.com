@@ -155,7 +155,7 @@ const C=[
 const $=i=>document.getElementById(i),sg=n=>(n<0?'-':'+')+Math.abs(n),SP=['1st','2nd','3rd'];
 let mem={};try{mem=JSON.parse(localStorage.getItem('xmas-rangers')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('xmas-rangers',JSON.stringify(mem))}catch(e){}};
-let cur=null,lv=mem.lv||3,V=null;
+let cur=null,lv=1,V=null;
 const label=p=>SP.includes(p)?p+' level spells':p=='Spell'?'Spells':p=='Order'?'Orders':p;
 // everything one sheet needs, with the numbers filled in
 function view(c,l){
@@ -215,7 +215,7 @@ menu.onclick=e=>{if(e.target==menu||e.target.closest('a'))menu.close()};
 $('pick').onclick=()=>{$('mt').innerHTML=tiles();menu.showModal();menu.querySelector('[aria-current]').focus()};
 function route(){const m=location.hash.match(/^#(.+)-([135])$/),c=m&&C.find(x=>x.id==m[1]);cur=c||null;if(dlg.open)dlg.close();if(menu.open)menu.close();
  $('nav').hidden=$('sheet').hidden=!c;$('roster').hidden=!!c;
- if(c){lv=+m[2];mem.lv=lv;save();sheet();$('pick').style.setProperty('--c',c.c);$('pick').querySelector('b').textContent=c.n}else $('list').innerHTML=tiles();
+ if(c){lv=+m[2];sheet();$('pick').style.setProperty('--c',c.c);$('pick').querySelector('b').textContent=c.n}else{lv=1;$('list').innerHTML=tiles();}
  scrollTo(0,0)}
 const step=n=>cur&&!dlg.open&&!menu.open&&go(C[(C.indexOf(cur)+n+C.length)%C.length],lv);
 addEventListener('keydown',e=>{if(e.key=='ArrowLeft')step(-1);if(e.key=='ArrowRight')step(1)});
