@@ -38,7 +38,7 @@ function card(l, h, p, i) { const n = p.pool ? left(l, h, p.pool) : null, own = 
 function sheetBody(l, h) {
   const s = h.s, max = maxHp(s), stats = list(fact(s, 'Stats')), sv = Object.fromEntries(list(fact(s, 'Saves')).map(([k, v]) => [k.toLowerCase(), v])), ix = s.pw.map((p, i) => [p, i]), pools = Object.entries(s.pools).filter(([, p]) => p.shared), mine = f => ix.filter(([p]) => f(p)).map(([p, i]) => card(l, h, p, i)).join('');
   const box = ['AC', 'Speed'].filter(k => fact(s, k) != null).map(k => `<div><b class="dis">${esc(fact(s, k))}</b><small>${k}</small></div>`).join('');
-  return `<div class="w body">${max != null || box ? `<div class="vit">${max != null ? `<div class="hp"><b class="dis" id="now">${hpNow(l, h)}</b><small>of ${max} HP</small></div>` : ''}${box}</div>` : ''}${max != null ? `<div class="dmg"><input id="hp" inputmode="${matchMedia('(hover:none)').matches ? 'numeric' : 'text'}" autocomplete="off" maxlength="5" placeholder="0" aria-label="How much">${btn('Damage', 'hp:-1', 'hurt')}${btn('Heal', 'hp:1')}</div>` : ''}
+  return `<div class="w body">${max != null || box ? `<div class="vit">${max != null ? `<button type="button" class="hp" data-a="hpbox" aria-label="HP, ${hpNow(l, h)} of ${max}. Tap to change"><b class="dis" id="now">${hpNow(l, h)}</b><small>of ${max} HP</small></button>` : ''}${box}</div>` : ''}
     ${stats.length ? `<div class="stats">${stats.map(([k, v]) => `<div><small>${esc(k)}</small><b>${AB.includes(k.toLowerCase()) ? sg(Math.floor((v - 10) / 2)) : esc(v)}</b>${sv[k.toLowerCase()] ? `<small>save ${esc(sv[k.toLowerCase()])}</small>` : ''}</div>`).join('')}</div>` : ''}
     ${s.facts.filter(([k]) => !HIDE.includes(k.toLowerCase()) || (k.toLowerCase() === 'saves' && !stats.length)).map(([k, v]) => `<p class="f"><b>${esc(k)}</b> ${rich(v)}</p>`).join('')}${s.tx.map(t => `<p class="f">${rich(t)}</p>`).join('')}
     ${mine(p => p.big)}<div class="grid">${mine(p => !p.big && !s.pools[p.pool]?.shared)}</div>
@@ -75,7 +75,7 @@ let code; let live; function listView() {
 let was = ''; function render() {
   if (store.loaded === false) return; $('off').hidden = store.status !== 'offline'; const [l, id] = at(), a = document.activeElement; if (l) load(l);
   if (draft && (draft.l !== l || draft.id !== id)) draft = null; if (draft) { if (!$('tx')) { app.innerHTML = editView(l, id); $('tx').oninput = e => { draft.t = e.target.value; preview(); }; preview(); } return; }
-  if (a?.dataset?.n || (a?.id === 'hp' && a.value)) return; const h = !l ? GM ? listView() : lobbyView('') : id ? sheetView(l, id) : lobbyView(l); if (h !== was || !app.firstChild) { app.innerHTML = was = h; } if (open) powerUI(); const sh = id && one(l, id); document.title = sh ? sh.s.n : l ? lobbies().find(q => q.id === l)?.n || 'Ur 2' : 'Ur 2: lobbies';
+  if (a?.dataset?.n) return; const h = !l ? GM ? listView() : lobbyView('') : id ? sheetView(l, id) : lobbyView(l); if (h !== was || !app.firstChild) { app.innerHTML = was = h; } if (open) powerUI(); const sh = id && one(l, id); document.title = sh ? sh.s.n : l ? lobbies().find(q => q.id === l)?.n || 'Ur 2' : 'Ur 2: lobbies';
 }
 const load = l => { if (!FILES[l] || l in file) return; file[l] = undefined; fetch(`/ur2/sheets/${l}.md`).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => { file[l] = split(t); }).catch(() => { file[l] = []; toast('Some sheets did not load. Refresh the page.'); }).finally(render); };
 function powerUI() {
@@ -84,12 +84,14 @@ function powerUI() {
 }
 const close = () => { open = null; if (pop.open) pop.close(); }; pop.addEventListener('close', () => { open = null; }); pop.addEventListener('click', e => { if (e.target === pop) close(); });
 const ask = (t, yes, a) => { open = null; pop.innerHTML = `<div class="in"><h2>${esc(t)}</h2>${btn(yes, a, 'go')}${btn('Cancel', 'close')}</div>`; pop.showModal(); };
-const hit = d => { const [l, id] = at(), h = one(l, id), e = $('hp'), m = /^([-+]?)(\d+)$/.exec(e.value.replace(/\s/g, '').replace(/[\u2212\u2013]/g, '-')), max = maxHp(h.s), now = hpNow(l, h); if (!m) { e.focus(); e.select(); return; } const by = d || (m[1] === '+' ? 1 : -1); e.value = ''; e.blur(); put({ [`use/${l}/${id}/hp`]: Math.max(0, Math.min(max, now + by * m[2])) }); render(); };
+// tap HP: a box for the number, gone again once it is used
+const hpBox = () => { const [l, id] = at(), h = one(l, id); open = null; pop.innerHTML = `<div class="in"><h2 id="was">${hpNow(l, h)} of ${maxHp(h.s)} HP</h2><input id="hp" inputmode="${matchMedia('(hover:none)').matches ? 'numeric' : 'text'}" autocomplete="off" maxlength="5" placeholder="0" aria-label="How much"><div class="dmg">${btn('Damage', 'hp:-1', 'hurt')}${btn('Heal', 'hp:1')}</div>${btn('Close', 'close')}</div>`; pop.showModal(); $('hp').focus(); };
+const hit = d => { const [l, id] = at(), h = one(l, id), e = $('hp'), m = /^([-+]?)(\d+)$/.exec(e.value.replace(/\s/g, '').replace(/[\u2212\u2013]/g, '-')), max = maxHp(h.s), now = hpNow(l, h); if (!m) { e.focus(); e.select(); return; } const by = d || (m[1] === '+' ? 1 : -1); close(); put({ [`use/${l}/${id}/hp`]: Math.max(0, Math.min(max, now + by * m[2])) }); render(); };
 const spend = (k, d) => { const [l, id] = at(), h = one(l, id), n = h.s.pools[k].max - left(l, h, k); put({ [`use/${l}/${id}/u-${k}`]: Math.max(0, Math.min(h.s.pools[k].max, n + d)) || null }); render(); };
 const start = (l, id, t) => { draft = { l, id, t }; was = ''; app.innerHTML = ''; if (at()[1] === id) render(); else go(l, id); scrollTo(0, 0); };
 const setText = t => { draft.t = $('tx').value = t; preview(); };
 const A = {
-  to(p) { go(p); }, table() { location.href = '/ur2/play/' + Q; }, gmtable() { location.href = '/ur2/' + Q; }, close, power(i) { open = { i: +i }; powerUI(); }, pool(k) { open = { k }; powerUI(); }, use(k) { spend(k, 1); if (open?.i != null) close(); }, unuse(k) { spend(k, -1); }, hp(d) { hit(+d); },
+  to(p) { go(p); }, table() { location.href = '/ur2/play/' + Q; }, gmtable() { location.href = '/ur2/' + Q; }, close, hpbox: hpBox, power(i) { open = { i: +i }; powerUI(); }, pool(k) { open = { k }; powerUI(); }, use(k) { spend(k, 1); if (open?.i != null) close(); }, unuse(k) { spend(k, -1); }, hp(d) { hit(+d); },
   refill() { ask('Refill all HP and uses?', 'Refill', 'refill2'); }, refill2() { const [l, id] = at(); close(); put({ [`use/${l}/${id}`]: null }); render(); },
   edit() { const [l, id] = at(); start(l, id, one(l, id).t); }, cancel() { const [l, id] = at(), fresh = !one(l, id); draft = null; was = ''; if (fresh) go(l); else render(); },
   async save() { const { l, id, t } = draft, h = one(l, id), u = {}; if (!t.trim()) return toast('The sheet is empty.'); if (t !== h?.t) { u[`sh/${l}/${id}/t`] = t; if (h) u[`sh/${l}/${id}/p`] = h.t; else Object.assign(u, { [`sh/${l}/${id}/o`]: Math.max(-1, ...sheets(l).map(q => q.o || 0)) + 1, [`sh/${l}/${id}/x`]: null }); if (!await put(u)) return; toast('Saved'); } draft = null; was = ''; render(); scrollTo(0, 0); },

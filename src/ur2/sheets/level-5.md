@@ -134,7 +134,7 @@ Up to 6 enemies within 120 ft make a DC 15 Wisdom save. Fail: half speed, -2 AC,
 
 ===
 
-# Ice Blue
+# Blue
 Color: #9fd8ee
 Picture: /christmas26/battle/art/ice-blue.png
 HP: 50
@@ -163,9 +163,9 @@ You have advantage on Dexterity saves against things you can see, like traps and
 
 ===
 
-# Blue
-Color: #1f3fbf
-Picture: /christmas26/battle/art/blue.png
+# Violet
+Color: #6b2fb3
+Picture: /ur2/art/violet.png
 HP: 44
 AC: 16
 Speed: 30 ft

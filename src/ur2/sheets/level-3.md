@@ -118,7 +118,7 @@ Icicles cover the ground within 20 ft of a point up to 150 ft away, for 10 minut
 
 ===
 
-# Ice Blue
+# Blue
 Color: #9fd8ee
 Picture: /christmas26/battle/art/ice-blue.png
 HP: 32
@@ -146,9 +146,9 @@ You have advantage on Dexterity saves against things you can see, like traps and
 
 ===
 
-# Blue
-Color: #1f3fbf
-Picture: /christmas26/battle/art/blue.png
+# Violet
+Color: #6b2fb3
+Picture: /ur2/art/violet.png
 HP: 28
 AC: 15
 Speed: 30 ft
