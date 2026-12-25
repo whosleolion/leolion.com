@@ -11,14 +11,14 @@ Skills: Athletics +7, Persuasion +5
 2nd level spells: [2]
 
 # Antler Charge (Action) [1]
-Move up to double your speed in a straight line, right through enemies. Each enemy you pass makes a DC 13 Strength save. On a fail it takes 4d6 damage and is knocked prone.
+You must be riding Comet. Move up to 120 ft in a straight line, right through enemies. Each enemy you pass makes a DC 13 Strength save. On a fail it takes 4d6 damage and is knocked prone (attacks from right next to it have advantage until it stands up).
 
 ## Antler lance (Action)
 Roll +7 to hit. Damage is 1d8+6.
 You attack twice when you use your action to attack.
 
 ## Comet, your flying reindeer (Always with you)
-Ride: mount or hop off for free. Your speed is 60 ft while riding, and one friend can ride too. Comet can fly, but must land by the end of your turn.
+Ride: mount or hop off for free. Your speed is 60 ft while riding. Comet can fly, but must land by the end of your turn.
 Kick: a bonus action while riding. +7 to hit, 1d8+4 damage.
 While you ride, anything that would hit Comet hits you instead. When he is off on his own he has 19 HP and AC 18. If you drop to 0 HP, Comet flies you 60 ft away.
 
@@ -26,22 +26,22 @@ While you ride, anything that would hit Comet hits you instead. When he is off o
 Your nose glows for 1 minute. You get +2 to hit, and it lights up 20 ft around you.
 
 ## Heal (Action) [5]
-Touch someone. They regain 5 HP for each use you spend, and you can spend several at once.
+Touch someone. They regain 5 HP. You can spend more than one use at once, for 5 HP each.
 
 ## Smite (When you hit) [1st level spells]
 Add 2d8 radiant damage to a lance hit. Spend a 2nd level spell instead to add 3d8.
 
 ## Bless* (Action) [1st level spells]
-Up to 3 friends within 30 ft add 1d4 to their attack rolls and saves for 1 minute.
+Pick up to 3 people within 30 ft, and you can be one. They add 1d4 to their attack rolls and saves for 1 minute.
 
 ## Shield of Faith* (Bonus action) [1st level spells]
-One friend within 60 ft gets +2 AC for 10 minutes.
+You or a friend within 60 ft gets +2 AC for 10 minutes.
 
 ## Cure Wounds (Action) [1st level spells]
 Touch someone. They regain 1d8+2 HP.
 
 ## Aid (Action) [2nd level spells]
-Up to 3 friends within 30 ft gain 5 HP, and their maximum goes up by 5 too.
+Pick up to 3 people within 30 ft, and you can be one. They gain 5 HP, and their maximum goes up by 5 too.
 
 ===
 
@@ -75,19 +75,19 @@ Your toy owl gives one friend advantage on one attack. It can also fly off and s
 Get back spells adding up to 3 levels. Tap Undo on those spells to refill them.
 
 ## Magic Missile (Action) [1st level spells]
-Launch 3 toy planes at targets within 120 ft. Each one deals 1d4+1 and never misses.
+Launch 3 toy planes at targets within 120 ft. Each one deals 1d4+1 force damage and never misses. Aim them all at one target or split them up.
 
 ## Shield (Reaction) [1st level spells]
 When you are hit, get +5 AC until your next turn, including against that hit.
 
 ## Thunderwave (Action) [1st level spells]
-Everything in a 15 ft cube next to you makes a DC 15 Constitution save. Fail: 2d8 damage and pushed 10 ft. Pass: half damage, no push.
+A 15 ft cube starting right next to you. Everyone in it, friends too, makes a DC 15 Constitution save. Fail: 2d8 damage and pushed 10 ft. Pass: half damage, no push.
 
 ## Web* (Action) [2nd level spells]
-Fill a 20 ft cube within 60 ft with sticky ribbon for up to 1 hour. Anyone in it makes a DC 15 Dexterity save or is stuck. They can use an action to try to break free with a DC 15 Strength check.
+Fill a 20 ft cube within 60 ft with sticky ribbon for up to 1 hour. Anyone in it makes a DC 15 Dexterity save or is stuck: it cannot move, and attacks against it have advantage. It can use its action to try a DC 15 Strength check to break free.
 
 ## Scorching Ray (Action) [2nd level spells]
-Fire 3 rockets at targets within 120 ft. Each one is +7 to hit and deals 2d6 fire damage.
+Fire 3 rockets at targets within 120 ft, all at one or split up. Each one is +7 to hit and deals 2d6 fire damage.
 
 ## Fireball (Action) [3rd level spells]
 Throw an ornament bomb up to 150 ft. Everyone within 20 ft of it takes 8d6 fire damage, or half with a DC 15 Dexterity save. Pick up to 4 friends who take none.
@@ -122,19 +122,19 @@ You cannot cast spells as a horse. At 0 HP you turn back with the HP you had bef
 A friend within 60 ft regains 1d4+4 HP.
 
 ## Entangle* (Action) [1st level spells]
-Icy vines cover a 20 ft square within 90 ft for 1 minute. Anyone there makes a DC 15 Strength save or is stuck. They can use an action to try again.
+Icy vines cover a 20 ft square within 90 ft for 1 minute. Anyone there makes a DC 15 Strength save or is stuck: it cannot move, and attacks against it have advantage. It can use its action to try again. Friends can get stuck too.
 
 ## Hold Person* (Action) [2nd level spells]
-Freeze one person within 60 ft. They make a DC 15 Wisdom save or are paralyzed for up to 1 minute. They try again at the end of each turn.
+Freeze one enemy your size or smaller within 60 ft. It makes a DC 15 Wisdom save or cannot move or act for up to 1 minute. Attacks against it have advantage, and hits from right next to it are critical hits. It tries again at the end of each of its turns.
 
 ## Spike Growth* (Action) [2nd level spells]
-Icicles cover the ground within 20 ft of a point up to 150 ft away, for 10 minutes. Anyone moving through takes 2d4 for every 5 ft.
+Icicles cover the ground within 20 ft of a point up to 150 ft away, for 10 minutes. Anyone moving through, friends too, takes 2d4 piercing damage for every 5 ft.
 
 ## Sleet Storm* (Action) [3rd level spells]
-A blizzard, 40 ft in every direction, up to 150 ft away, for 1 minute. Nobody can see through it. Anyone in it makes a DC 15 Dexterity save each turn or falls prone.
+Pick a point up to 150 ft away. A blizzard fills 40 ft in every direction from it for 1 minute. Nobody can see through it. Anyone in it, friends too, makes a DC 15 Dexterity save each turn or falls prone. The ice also halves their speed.
 
 ## Slow* (Action) [3rd level spells]
-Up to 6 enemies within 120 ft make a DC 15 Wisdom save. Fail: half speed, -2 AC, and only one attack a turn. Lasts 1 minute, and they try again each turn.
+Up to 6 enemies within 120 ft make a DC 15 Wisdom save. Fail: half speed, -2 AC, and only one attack a turn. Lasts 1 minute. Each one tries again at the end of its turn.
 
 ===
 
@@ -149,7 +149,7 @@ Saves: Str +7, Dex +2, Con +5, Int -1, Wis +1, Cha +0
 Skills: Athletics +7, Survival +4, Intimidation +3
 
 # Hibernate (Reaction, when something damages you) [1]
-Take none of that damage and regain 20 HP. You curl up, so your speed is 0 until the end of your next turn.
+Take none of that damage and regain 20 HP. You curl up: you cannot move until the end of your next turn, but you can still attack.
 
 ## Ice claws (Action)
 Roll +7 to hit. Damage is 1d12+4. Add 2 more damage while raging.
@@ -196,13 +196,13 @@ Regain 1d10+5 HP.
 Take one more action this turn.
 
 ## Down! (When you hit) [Order]
-Add 1d8 damage. The target makes a DC 15 Strength save or is knocked prone.
+Add 1d8 damage. The target makes a DC 15 Strength save or is knocked prone (attacks from right next to it have advantage until it stands up).
 
-## Fire! (Bonus action) [Order]
-Give up one of your attacks. A friend who hears you uses their reaction to attack, and adds 1d8 damage.
+## Fire! (Bonus action and one attack) [Order]
+Attack once this turn instead of twice. A friend who hears you uses their reaction to attack right now, and adds 1d8 damage.
 
 ## Chin Up! (Bonus action) [Order]
-A friend who hears you gets 1d8+2 temporary HP.
+A friend who hears you gets 1d8+2 temporary HP: extra HP that is lost first.
 
 ===
 
@@ -217,7 +217,7 @@ Saves: Str -1, Dex +7, Con +2, Int +3, Wis +1, Cha +2
 Skills: Stealth +10, Sleight of Hand +10, Acrobatics +7
 
 # Crumble (Bonus action) [1]
-Fall into crumbs until the end of your turn. You slip out of any grab, and you can move through enemies and one-inch gaps. Nobody can attack you as you pass. Then you re-form and regain 2d8 HP.
+Fall into crumbs until the end of your turn. You slip out of anything holding you, and as you move you can pass through enemies and one-inch gaps. Nobody can attack you as you pass. Then you re-form and regain 2d8 HP.
 
 ## Candy cane hook (Action)
 Roll +7 to hit. Damage is 1d8+4.
@@ -229,10 +229,13 @@ Roll +7 to hit. Damage is 1d6+4. Range 80 ft.
 Add 3d6 damage if you have advantage, or if a friend is next to your target.
 
 ## Cunning Action (Bonus action)
-Dash (move again), Disengage (nobody can attack you as you leave) or Hide.
+Pick one:
+**Dash:** move your speed again.
+**Disengage:** nobody can attack you as you walk away this turn.
+**Hide:** get out of sight and roll Stealth. If they lose you, your next attack has advantage.
 
 ## Fast Hands (Bonus action)
-Pick a lock or a pocket, disarm a trap, or use an object.
+Do one thing with your hands: pick a lock or a pocket, disarm a trap, pull a lever, or use an item.
 
 ## Icing Grip (Always on)
 You climb at full speed.
@@ -274,10 +277,10 @@ A friend within 60 ft regains 1d4+4 HP.
 +7 to hit, range 120 ft, 4d6 radiant damage. The next attack against that target has advantage.
 
 ## Bless* (Action) [1st level spells]
-Up to 3 friends within 30 ft add 1d4 to their attack rolls and saves for 1 minute.
+Pick up to 3 people within 30 ft, and you can be one. They add 1d4 to their attack rolls and saves for 1 minute.
 
 ## Spiritual Weapon (Bonus action) [2nd level spells]
-A flying star appears within 60 ft for 1 minute and attacks right away: +7 to hit, 1d8+4 damage. Each later turn, use a bonus action to move it 20 ft and attack again for free.
+A flying star appears within 60 ft for 1 minute and attacks right away: +7 to hit, 1d8+4 damage. On each later turn, use your bonus action to move it 20 ft and attack again. That does not cost another spell.
 
 ## Spirit Guardians* (Action) [3rd level spells]
 An angel choir circles you, 15 ft in every direction, for 10 minutes. Enemies that start their turn there or enter take 3d8 radiant damage, or half with a DC 15 Wisdom save. They also move at half speed.
@@ -300,7 +303,7 @@ Inspire: [4]
 
 # All Aboard! (Bonus action) [1]
 A sleigh swoops in. You and up to 6 friends within 30 ft fly 90 ft together, and nobody can attack you on the way. Then everyone hops off with 8 temporary HP.
-If Comet pulls it, go 180 ft.
+If Comet is within 30 ft, he pulls it and you all fly 180 ft instead.
 
 ## Runner blade (Action)
 Roll +5 to hit. Damage is 1d8+2.
@@ -309,7 +312,7 @@ Roll +5 to hit. Damage is 1d8+2.
 One target within 60 ft makes a DC 15 Wisdom save. On a fail it takes 2d4 psychic damage and has disadvantage on its next attack.
 
 ## Inspire (Bonus action) [Inspire]
-A friend within 60 ft can add 1d8 to one roll in the next 10 minutes.
+A friend within 60 ft can add 1d8 to one attack, check or save in the next 10 minutes. They can decide after they see the d20.
 
 ## Cutting Words (Reaction) [Inspire]
 When an enemy within 60 ft rolls an attack, check or damage, subtract 1d8 from it.
@@ -318,10 +321,10 @@ When an enemy within 60 ft rolls an attack, check or damage, subtract 1d8 from i
 A friend within 60 ft regains 1d4+4 HP.
 
 ## Dissonant Whispers (Action) [1st level spells]
-One target within 60 ft makes a DC 15 Wisdom save. Fail: 3d6 psychic damage and it runs away from you. Pass: half damage and it stays.
+One target within 60 ft makes a DC 15 Wisdom save. Fail: 3d6 psychic damage and it uses its reaction to run as far from you as it can. Pass: half damage and it stays.
 
 ## Shatter (Action) [2nd level spells]
-A high note hits a point within 60 ft. Everyone within 10 ft of it takes 3d8 damage, or half with a DC 15 Constitution save.
+A high note hits a point within 60 ft. Everyone within 10 ft of it, friends too, takes 3d8 thunder damage, or half with a DC 15 Constitution save.
 
 ## Hypnotic Pattern* (Action) [3rd level spells]
-Twinkling lights fill a 30 ft cube within 120 ft. Everyone who sees them makes a DC 15 Wisdom save or stands there dazzled for 1 minute, doing nothing. It ends for anyone who takes damage or gets shaken awake.
+Twinkling lights fill a 30 ft cube within 120 ft. Everyone inside who can see them, friends too, makes a DC 15 Wisdom save or stands there dazzled for 1 minute, doing nothing. It ends for anyone who takes damage or gets shaken awake.
