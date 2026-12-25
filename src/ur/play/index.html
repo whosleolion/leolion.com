@@ -21,6 +21,7 @@ const T = () => S().tok?.[me] && K.tok(S(), me);
 const usesLeft = (t, u) => u.max - (t.us?.[u.id] || 0);
 const pub = (line, b) => act(d => K.say(d, `${K.name(d, T())}: ${line}`, b ? { b } : {}));
 const A = {
+  owe(y) { act(d => K.take(d, me, y === '1')); },
   me(id) { me = id; try { localStorage.setItem('ur-me', id); } catch {} render(); }, change() { me = null; try { localStorage.removeItem('ur-me'); } catch {} render(); },
   hp(v) { act(d => { const t = d.tok[me]; if (+v < 0) K.harm(d, me, -v); else { t.hp = Math.min(t.max, t.hp + +v); if (t.tag?.Down) delete t.tag.Down; } }); },
   use(v) { const [id, i] = v.split(','); act(d => { const t = d.tok[me], u = (t.us ||= {}); u[id] = +i < (K.def(d, { id: me, ...t }).us.find(q => q.id === id).max - (u[id] || 0)) ? (u[id] || 0) + 1 : Math.max(0, (u[id] || 0) - 1); }); },
@@ -49,7 +50,7 @@ function render() {
   const o = K.def(s, t), tags = Object.keys(t.tag || {}).filter(k => k !== 'Down'), ride = rideBtn(t); document.body.style.cssText = `--c:${hue(o)};--on:${o.on || '#fff'}`;
   $('app').innerHTML = `<div class="hd"><h1>${esc(K.name(s, t))}</h1>${btn('Change', 'change')}</div><main>
   ${s.cur === me ? '<div id="turn">Your turn</div>' : ''}<div class="hp">${btn('-', 'hp:-1', '', 'aria-label="Lose 1 hit point"')}<div><b aria-live="polite">${t.hp}</b><span class="s">HP of ${t.max}${t.tmp ? `, plus ${t.tmp} temporary` : ''}</span></div>${btn('+', 'hp:1', '', 'aria-label="Gain 1 hit point"')}</div>
-  <div class="r">${[-10, -5, 5, 10].map(n => btn(K.sg(n), 'hp:' + n)).join('')}</div>${t.tag?.Down ? `<div class="dn"><b>You are down</b><p>Death saves: ${t.ds?.s || 0} of 3 saved, ${t.ds?.f || 0} of 3 failed</p>${btn('Roll a death save', 'ds', 'go')}</div>` : ''}
+  ${t.owe ? `<div class="dn" role="status"><b>You are hit for ${t.owe}</b><div class="r" style="margin-top:8px">${btn(`Take ${t.owe}`, 'owe:1', 'go')}${btn('I did it myself', 'owe:0')}</div></div>` : ''}<div class="r">${[-10, -5, 5, 10].map(n => btn(K.sg(n), 'hp:' + n)).join('')}</div>${t.tag?.Down ? `<div class="dn"><b>You are down</b><p>Death saves: ${t.ds?.s || 0} of 3 saved, ${t.ds?.f || 0} of 3 failed</p>${btn('Roll a death save', 'ds', 'go')}</div>` : ''}
   <div class="r ride">${s.scene !== 'title' ? btn('Map', 'map', t.tag?.Down ? '' : 'go') : ''}${ride ? rideBtn(t, '') : ''}</div>${tags.length ? `<p><b>${esc(tags.join(', '))}</b></p>` : ''}
   <div class="vit"><div><b>${o.ac}</b><small>AC</small></div><div><b>${K.speed(s, t)}</b><small>Speed</small></div><div><b>${s.level}</b><small>Level</small></div><button data-a="init"><b>${K.sg(Math.floor(((o.ab?.[1] ?? 10) - 10) / 2))}</b><small>Initiative</small></button></div>
   <div class="ab">${K.AB.map((a, i) => `<button data-a="save:${i}" aria-label="Roll a ${a} save"><b>${a} ${K.sg(Math.floor(((o.ab?.[i] ?? 10) - 10) / 2))}</b><small>save ${K.sg(o.sv?.[i] ?? 0)}</small></button>`).join('')}</div>

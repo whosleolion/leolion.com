@@ -12,18 +12,26 @@ body{height:100dvh;overflow:hidden;background:#15171b;color:#fff;display:flex;fl
 #splash{position:fixed;inset:32% 0 auto;background:#1f45b5;padding:4vh 3vw;text-align:center;animation:sp .35s cubic-bezier(.2,.8,.2,1)}#splash h2{font-size:11vh}#splash p{margin:1.6vh 0 0;font-size:4.4vh}@keyframes sp{from{transform:scaleY(0)}}
 #roll{position:fixed;inset:auto 0 0;background:#15171b;padding:1.6vh 3vw;text-align:center}#roll p{margin:.4vh 0;font-size:3vh}
 .fly{position:fixed;font:800 7vh Anybody,sans-serif;color:#fff;-webkit-text-stroke:1.2vh #c22a20;paint-order:stroke;transform:translate(-50%,-50%);animation:fly 1.8s forwards;pointer-events:none}.fly.up{-webkit-text-stroke-color:#1f8f4d}@keyframes fly{to{transform:translate(-50%,-190%);opacity:0}}
+#dice{position:fixed;inset:0;background:rgba(21,23,27,.74);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}#dice.on{opacity:1;visibility:visible}#dice canvas{position:absolute;inset:0;width:100%;height:100%}#sum{position:absolute;inset:auto 0 0;padding:0 4vw 4vh;text-align:center;opacity:0;transform:translateY(3vh)}#sum.on{opacity:1;transform:none;transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}#sum b{display:block;font-size:24vh;line-height:.95}#sum p{margin:0;font-size:3.6vh}
 #cr{position:fixed;right:2vw;bottom:2vh;margin:0;font-size:1.9vh;font-weight:400;max-width:90vw;text-align:end}
-@media(prefers-reduced-motion:reduce){#splash,.fly{animation:none}}
+@media(prefers-reduced-motion:reduce){#splash,.fly{animation:none}#sum.on,#dice{transition:none}}
 </style></head><body>
 <div id="hud"><b id="lf" class="dis"></b><div id="mid"></div><div id="rt" class="dis"></div></div><div id="mw"><svg id="b" class="b" role="img" aria-label="Battle map"></svg></div>
 <div id="title"><h1 id="tt"></h1><p id="tj">Your sheet: leolion.com/ur/play</p><div class="party"></div></div>
-<div id="splash" hidden role="status"><h2></h2><p></p></div><div id="roll" hidden aria-live="polite"></div><p id="cr"></p>
+<div id="splash" hidden role="status"><h2></h2><p></p></div><div id="roll" hidden aria-live="polite"></div><p id="cr"></p><div id="dice"><canvas aria-hidden="true"></canvas><div id="sum" role="status"></div></div>
 <script type="module">
 import * as K from '/ur/js/core.js'; import { board, esc, hue } from '/ur/js/board.js'; import { openLive } from '/ur/js/data.js';
 const $ = i => document.getElementById(i), store = openLive(), draw = board($('b'), { tv: true }); let fx, sp, rl, pg, tl, first = true, tm, rt;
 const pos = (x, y) => { const p = new DOMPoint(x * 100, y * 100).matrixTransform($('b').getScreenCTM()); return [p.x, p.y]; };
 const fly = (x, y, v) => { const e = document.createElement('div'), [a, b] = pos(x, y); e.className = 'fly' + (v < 0 ? ' up' : ''); e.textContent = typeof v === 'number' ? (v < 0 ? '+' + -v : '-' + v) : v; e.style.left = a + 'px'; e.style.top = Math.max(60, b) + 'px'; document.body.append(e); setTimeout(() => e.remove(), 1800); };
 const bar = (n, p, t, c, marks = []) => `<span>${esc(n)}</span><div class="bar"><i style="width:${Math.max(0, Math.min(100, p * 100))}%;background:${esc(c)}"></i>${marks.map(m => `<u style="left:${m * 100}%"></u>`).join('')}</div><span>${esc(t)}</span>`;
+// dice for the whole room: they tumble, then the total comes up. The total never waits on the 3D.
+let box, dn, d1, d2; const load = () => box ??= import('/ur/js/dice3d.js').then(m => document.fonts.load('800 60px Anybody').catch(() => {}).then(() => m.dicebox(document.querySelector('#dice canvas')))).catch(() => null); setTimeout(load, 1500);
+async function throwIt(D) {
+  const el = $('dice'), sum = $('sum'), g = D.g || [], all = g.flatMap(q => q[1]); clearTimeout(d1); clearTimeout(d2); sum.classList.remove('on'); sum.replaceChildren(); const b = await Promise.race([load(), new Promise(r => setTimeout(r, 2500, null))]); if (store.state.dice?.n !== D.n) return; el.classList.add('on');
+  let r = { ms: 0, skip: 0 }; try { r = b?.roll(g, matchMedia('(prefers-reduced-motion:reduce)').matches) || r; } catch {}
+  d1 = setTimeout(() => { const p = t => Object.assign(document.createElement('p'), { textContent: t }), one = all.length === 1 && g[0][0] === 20 && (all[0] === 20 ? 'Natural 20!' : all[0] === 1 ? 'Natural 1' : ''); const big = Object.assign(document.createElement('b'), { className: 'dis', textContent: D.tot }); sum.replaceChildren(p(one || `${D.by} rolls ${D.t.replace(/^1d(\d+)$/, 'a d$1')}`), big, p((all.length + (D.mod ? 1 : 0) > 1 && all.length <= 24 ? all.join(' + ') + (D.mod ? ` ${D.mod < 0 ? '-' : '+'} ${Math.abs(D.mod)}` : '') : '') + (r.skip && b ? `${all.length} dice in all, ${all.length - r.skip} on the table` : ''))); sum.classList.add('on'); d2 = setTimeout(() => { el.classList.remove('on'); setTimeout(() => { if (!el.classList.contains('on')) b?.clear(); }, 300); }, 6000); }, r.ms + 100);
+}
 let was = {};
 // an enemy that is hidden or under fog must not show up anywhere: not by name, not by its damage
 const dark = (s, t) => t.hid || (t.k === 'foe' && s.fog?.['m' + t.m]?.[Math.floor(t.y) * K.mapOf(s, t.m).w + Math.floor(t.x)] === '1');
@@ -45,7 +53,8 @@ function show() {
   if (!first && s.roll && s.roll.n !== rl) { const l = [].concat(s.roll.t), q = $('roll'); q.replaceChildren(...[...l.slice(0, 4), ...(l.length > 4 ? [`and ${l.length - 4} more`] : [])].map(t => Object.assign(document.createElement('p'), { textContent: t }))); q.hidden = false; clearTimeout(rt); rt = setTimeout(() => q.hidden = true, 5000 + 2000 * Math.min(4, l.length)); }
   if (!first && s.ping && s.ping.n !== pg && s.ping.m === s.scene) draw.ping(s.ping.x, s.ping.y);
   if (!first && s.trail && s.trail.n !== tl && s.trail.m === s.scene) { const t = K.tok(s, s.trail.id); if (t && !dark(s, t)) draw.trail(s.trail.p, s.trail.z, s.trail.z, s.trail.ft + ' ft'); }
-  tl = s.trail?.n; fx = s.fx?.n; sp = s.splash?.n; rl = s.roll?.n; pg = s.ping?.n; first = false; was = s.tok || {};
+  if (!first && s.dice && s.dice.n !== dn) throwIt(s.dice);
+  dn = s.dice?.n; tl = s.trail?.n; fx = s.fx?.n; sp = s.splash?.n; rl = s.roll?.n; pg = s.ping?.n; first = false; was = s.tok || {};
 }
 store.onChange(show); show(); const wake = () => document.visibilityState === 'visible' && navigator.wakeLock?.request('screen').catch(() => {}); wake(); document.addEventListener('visibilitychange', wake); document.addEventListener('dblclick', () => document.documentElement.requestFullscreen?.());
 </script></body></html>

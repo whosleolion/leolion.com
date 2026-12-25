@@ -20,9 +20,11 @@ export function diff(a, b, at = '', out = {}) {
 /* ---------- dice ---------- */
 export const die = n => 1 + Math.floor(Math.random() * n);
 export function roll(e) {
-  let tot = 0; const dice = []; for (const [, s, a, n, f] of String(e).replace(/\s/g, '').matchAll(/([+-]?)(?:(\d*)d(\d+)|(\d+))/gi)) { let v = 0; if (n) for (let i = 0; i < Math.min(200, +a || 1); i++) { const r = die(+n); dice.push(r); v += r; } else v = +f; tot += s === '-' ? -v : v; }
-  return { tot: Math.max(0, tot), dice, t: String(e) };
+  let tot = 0, mod = 0; const dice = [], g = []; for (const [, s, a, n, f] of String(e).replace(/\s/g, '').matchAll(/([+-]?)(?:(\d*)d(\d+)|(\d+))/gi)) { let v = 0; if (n) { const l = Array.from({ length: Math.min(1000, +a || 1) }, () => die(Math.max(1, +n))); g.push([+n, l]); dice.push(...l); v = l.reduce((p, q) => p + q, 0); } else { v = +f; mod += s === '-' ? -v : v; } tot += s === '-' ? -v : v; }
+  return { tot: Math.max(0, tot), dice, t: String(e), g, mod };
 }
+// a roll for the whole room: the TV throws it in 3D. The log line stays off the TV's own banner so it isn't shown twice.
+export function throwDice(d, e, by = 'The GM') { const r = roll(e); if (!r.dice.length) return null; d.dice = { n: uid(), by, t: r.t, g: r.g, mod: r.mod, tot: r.tot }; say(d, `${by} rolls ${r.t}: ${r.tot}`, { gm: 1 }); return r; }
 const onlyDice = e => (String(e).match(/\d*d\d+/gi) || []).join('+');
 export function d20(m = 0) { const a = die(20), b = die(20), r = m > 0 ? Math.max(a, b) : m < 0 ? Math.min(a, b) : a; return { r, t: m ? `d20 ${a} and ${b}, ${m > 0 ? 'advantage' : 'disadvantage'} keeps ${r}` : `d20 ${r}` }; }
 export const fillDice = t => t.replace(/\[\[([^\]]+)\]\]/g, (_, e) => roll(e).tot);
@@ -114,10 +116,14 @@ export function mark(d, id, v) { fx0(d); d.fx.v = { ...d.fx.v, [id]: v }; }
 const fx0 = d => { if (!d._f) { d.fx = { n: uid(), v: {} }; Object.defineProperty(d, '_f', { value: 1, enumerable: false }); } };
 
 /* ---------- damage ---------- */
-export function harm(d, id, n, type = '') {
-  const t = d.tok?.[id]; if (!t) return 0; const T = { id, ...t }, o = def(d, T), k = type.toLowerCase(), nm = name(d, T); let v = Math.floor(n), why = '';
-  if (v > 0) { if (k && o.imm?.some(q => q.includes(k))) { v = 0; why = `immune to ${k}`; } else { if (k && o.vul?.some(q => q.includes(k))) { v *= 2; why = `${k} hurts it double`; } if (k && o.res?.some(q => q.includes(k))) { v = Math.floor(v / 2); why = `resists ${k}`; } if (t.tag?.Shielded) { v = Math.max(1, Math.floor(v / 2)); why = 'shielded, half damage'; } } }
-  if (why) say(d, `${nm}: ${why}, so ${v}.`, { gm: 1 });
+// what an attack, an area or the ground does. With set.hand on, a hero's damage waits in `owe` until the player takes it.
+function land(d, id, n, type = '') { const t = d.tok?.[id]; if (!t) return 0; if (!d.set?.hand || t.k !== 'hero' || n <= 0) return harm(d, id, n, type); const v = soak(d, { id, ...t }, n, type); if (v) { t.owe = (t.owe || 0) + v; mark(d, id, v); } return v; }
+export function take(d, id, yes = true) { const t = d.tok?.[id], n = t?.owe; if (!n) return; delete t.owe; if (yes) harm(d, id, n, '', true); }
+function soak(d, T, n, type) { const o = def(d, T), k = type.toLowerCase(), nm = name(d, T); let v = Math.floor(n), why = '';
+  if (v > 0) { if (k && o.imm?.some(q => q.includes(k))) { v = 0; why = `immune to ${k}`; } else { if (k && o.vul?.some(q => q.includes(k))) { v *= 2; why = `${k} hurts it double`; } if (k && o.res?.some(q => q.includes(k))) { v = Math.floor(v / 2); why = `resists ${k}`; } if (T.tag?.Shielded) { v = Math.max(1, Math.floor(v / 2)); why = 'shielded, half damage'; } } }
+  if (why) say(d, `${nm}: ${why}, so ${v}.`, { gm: 1 }); return v; }
+export function harm(d, id, n, type = '', raw) {
+  const t = d.tok?.[id]; if (!t) return 0; const T = { id, ...t }, o = def(d, T), nm = name(d, T), v = raw ? Math.floor(n) : soak(d, T, n, type);
   if (v > 0 && t.tmp) { const u = Math.min(t.tmp, v); t.tmp -= u; if (!t.tmp) delete t.tmp; t.hp -= v - u; } else t.hp = Math.min(t.max, t.hp - v);
   if (v) mark(d, id, v);
   if (v > 0 && t.tag?.Concentrating && t.hp > 0) say(d, `${nm} is concentrating: DC ${Math.max(10, Math.floor(v / 2))} Constitution save to keep it.`);
@@ -139,12 +145,12 @@ export function rollDmg(a, crit, adv) { const parts = (a.dmg || []).filter(q => 
 export function attack(d, fid, i, tid, mode = 0, free1) {
   const f = tok(d, fid), t = tok(d, tid), a = def(d, f).act[i]; if (!f || !t || !a) return; const m = mode || edge(d, f, t, a), q = d20(m), tot = q.r + (a.hit || 0), A = ac(d, t), hit = q.r === 20 || (q.r !== 1 && tot >= A), crit = q.r === 20;
   const head = `${name(d, f)}, ${a.n} at ${name(d, t)}: ${q.t} ${plus(a.hit || 0)} = ${tot} vs AC ${A}.`;
-  if (hit) { const r = rollDmg(a, crit, m > 0); let took = 0; const hp0 = t.hp, line = `${head} ${crit ? 'Natural 20! Critical hit' : 'Hit'} for ${r.t} (${r.e}).`; const id = say(d, line); for (const p of r.parts) if (d.tok[tid]) took += harm(d, tid, p.v, p.ty); d.log[id].b = ['Make it a miss', `miss:${tid},${hp0},${d.tok[tid] ? took : 'x'}`]; if (a.cond && d.tok[tid]) say(d, `${name(d, t)} may be ${a.cond.toLowerCase()}.`, { gm: 1, b: [`Mark ${a.cond}`, `tag:${tid},${a.cond === 'Grappled' ? 'Grappled' : a.cond}`] }); }
+  if (hit) { const r = rollDmg(a, crit, m > 0); let took = 0; const hp0 = t.hp, line = `${head} ${crit ? 'Natural 20! Critical hit' : 'Hit'} for ${r.t} (${r.e}).`; const id = say(d, line); for (const p of r.parts) if (d.tok[tid]) took += land(d, tid, p.v, p.ty); d.log[id].b = ['Make it a miss', `miss:${tid},${hp0},${d.tok[tid] ? took : 'x'}`]; if (a.cond && d.tok[tid]) say(d, `${name(d, t)} may be ${a.cond.toLowerCase()}.`, { gm: 1, b: [`Mark ${a.cond}`, `tag:${tid},${a.cond === 'Grappled' ? 'Grappled' : a.cond}`] }); }
   else { mark(d, tid, 'Miss'); say(d, `${head} ${q.r === 1 ? 'Natural 1, a miss.' : 'Miss.'}`, { b: ['Make it a hit', `hit:${fid},${i},${tid}`] }); }
   if (!free1) return used(d, f, 1);
 }
-export function force(d, fid, i, tid) { const f = tok(d, fid), t = tok(d, tid); if (!f || !t) return; const r = rollDmg(def(d, f).act[i]); say(d, `Changed to a hit: ${name(d, t)} takes ${r.t}.`); for (const p of r.parts) if (d.tok[tid]) harm(d, tid, p.v, p.ty); }
-export function undoHit(d, tid, took) { const t = d.tok[tid]; if (!t) return; t.hp = Math.min(t.max, t.hp + took); if (t.hp > 0 && t.tag?.Down) delete t.tag.Down; mark(d, tid, 'Miss'); say(d, `Changed to a miss. ${name(d, { id: tid, ...t })} gets those ${took} back.`); }
+export function force(d, fid, i, tid) { const f = tok(d, fid), t = tok(d, tid); if (!f || !t) return; const r = rollDmg(def(d, f).act[i]); say(d, `Changed to a hit: ${name(d, t)} takes ${r.t}.`); for (const p of r.parts) if (d.tok[tid]) land(d, tid, p.v, p.ty); }
+export function undoHit(d, tid, took) { const t = d.tok[tid]; if (!t) return; const w = Math.min(t.owe || 0, +took || 0); if (w && !(t.owe -= w)) delete t.owe; t.hp = Math.min(t.max, t.hp + took - w); if (t.hp > 0 && t.tag?.Down) delete t.tag.Down; mark(d, tid, 'Miss'); say(d, `Changed to a miss. ${name(d, { id: tid, ...t })} gets those ${took} back.`); }
 // saves: the action hits everyone chosen. Enemies roll theirs here; heroes tell the GM, who taps the result.
 export const saveOf = (s, t, i) => (def(s, t).sv || [])[i] ?? 0;
 export function burst(d, fid, i, ids) {
@@ -160,9 +166,9 @@ function wash(d, who, fid, i, a, ids) {
     else if (lim) { const s = d20(), b = saveOf(d, t, a.ab), ok = s.r + b >= a.dc; say(d, `${name(d, t)}: ${s.t} ${plus(b)} = ${s.r + b}, ${ok ? 'saved' : 'failed'}.`); hurtAll(d, a, q, r, ok ? (a.half ? .5 : 0) : 1); if (!ok && fid) after(d, fid, a, q); }
     else hurtAll(d, a, q, r, 1); }
 }
-const hurtAll = (d, a, q, r, x) => { for (const p of r.parts) if (d.tok[q] && p.v * x) harm(d, q, p.v * x, p.ty); };
+const hurtAll = (d, a, q, r, x) => { for (const p of r.parts) if (d.tok[q] && p.v * x) land(d, q, p.v * x, p.ty); };
 const after = (d, fid, a, q) => { if (a.cond && d.tok[q]) (d.tok[q].tag ||= {})[a.cond] = true; if (a.pull && d.tok[q] && d.tok[fid]) pull(d, q, fid, a.pull); };
-export function settle(d, fid, i, q, n, failed) { const f = tok(d, fid), a = f ? def(d, f).act[i] : {}; if (!d.tok[q]) return; if (+n) harm(d, q, +n, f ? (a?.dmg?.length === 1 ? a.dmg[0][1] : '') : i || ''); if (failed && a) after(d, fid, a, q); }
+export function settle(d, fid, i, q, n, failed) { const f = tok(d, fid), a = f ? def(d, f).act[i] : {}; if (!d.tok[q]) return; if (+n) land(d, q, +n, f ? (a?.dmg?.length === 1 ? a.dmg[0][1] : '') : i || ''); if (failed && a) after(d, fid, a, q); }
 export function pull(d, id, fid, ft) { const h = root(d, tok(d, id)), hid = h.id, f = tok(d, fid), M = mapOf(d, h.m), B = blocks(d, h.m, hid), [w, z] = dim(d, h), [cx, cy] = mid(d, f), out = ft < 0; let { x, y } = h; for (let k = 0; k < Math.abs(ft) / 5; k++) { const i = Math.sign(cx - x - w / 2) * (out ? -1 : 1), j = Math.sign(cy - y - z / 2) * (out ? -1 : 1), go = [[i, j], [i, 0], [0, j]].find(([a, b]) => (a || b) && free(M, B, x + a, y + b, w, z)); if (!go) break; x += go[0]; y += go[1]; } d.tok[hid].x = x; d.tok[hid].y = y; }
 export function spend(d, id, i) { const t = d.tok[id], a = def(d, { id, ...t }).act[i]; if (!t) return; if (a.rch || a.every) (t.cd ||= {})['a' + i] = a.every ? d.round + a.every : 1; if (a.uses) { const u = (t.uses ||= {}); u['a' + i] = (u['a' + i] || 0) + 1; } if (a.uses1) (t.cd ||= {})['a' + i] = d.round + 1; }
 export const ready = (s, t, i) => { const a = def(s, t).act[i]; if (a.uses && (t.uses?.['a' + i] || 0) >= a.uses) return false; const c = t.cd?.['a' + i]; return !c || (a.every || a.uses1 ? s.round >= c : false); };
@@ -202,7 +208,7 @@ export const hot = (s, m) => zones(s, m).map(z => ({ ...z, live: onNow(z, s.roun
 // standing in something nasty, or being watched, when the heroes' turn ends
 function ground(d) {
   D(d).enc.scenes.forEach((_, m) => { const hs = heroes(d, m).filter(h => !h.tag?.Down);
-    for (const z of zones(d, m)) if (z.dmg && onNow(z, d.round)) for (const h of hs) if (hits(h.x, h.y, 1, 1, [z.x, z.y, z.w, z.h])) { const r = roll(z.dmg); say(d, `${z.n} hits ${name(d, h)} for ${r.tot}.`); harm(d, h.id, r.tot, z.type); }
+    for (const z of zones(d, m)) if (z.dmg && onNow(z, d.round)) for (const h of hs) if (hits(h.x, h.y, 1, 1, [z.x, z.y, z.w, z.h])) { const r = roll(z.dmg); say(d, `${z.n} hits ${name(d, h)} for ${r.tot}.`); land(d, h.id, r.tot, z.type); }
     for (const f of toks(d, m)) { const A = f.k === 'foe' && !f.hid && def(d, f).aura; if (!A || (A.track && A.until && (d.trk?.[A.track] || 0) >= A.until)) continue; for (const h of hs) if (feet(d, f, h) <= A.ft && !d.seen?.[h.id]) { (d.seen ||= {})[h.id] = true; say(d, `${name(d, h)} is in ${A.n}. ${A.t}`, { b: A.track ? ['Failed', `trk:${A.track},1`] : undefined }); } } });
   delete d.seen;
 }
