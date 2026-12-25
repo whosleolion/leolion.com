@@ -42,43 +42,74 @@ export const toks = (s, m) => Object.entries(s.tok || {}).map(([id, t]) => ({ id
 export const tok = (s, id) => s.tok?.[id] && { id, ...s.tok[id] };
 export const heroes = (s, m) => toks(s, m).filter(t => t.k === 'hero');
 const nH = s => Math.max(1, heroes(s).length);
-export function def(s, t) { const e = D(s); return (t.k === 'foe' ? fit(e.mon?.[t.d], t.l ?? s.level) : t.k === 'hero' ? fit(e.hero?.[t.d], s.level) : fit(e.enc?.scenes?.flatMap(c => c.objs || []).find(o => o.id === t.d) || t.def, s.level)) || { n: '?', act: [] }; }
-export const name = (s, t) => t.nm || (t.k === 'foe' && t.no ? `${def(s, t).n} ${t.no}` : def(s, t).n);
-export const dim = (s, t) => { if (t.k === 'obj') { const o = def(s, t); return [o.w || 1, o.h || 1]; } const z = t.k === 'foe' ? def(s, t).size || 1 : 1; return [z, z]; };
+export function def(s, t) { const e = D(s); return (t.k === 'foe' || t.k === 'pal' ? fit(e.mon?.[t.d], t.k === 'pal' ? s.level : t.l ?? s.level) : t.k === 'hero' ? fit(e.hero?.[t.d], s.level) : fit(e.enc?.scenes?.flatMap(c => c.objs || []).find(o => o.id === t.d) || t.def, s.level)) || { n: '?', act: [] }; }
+export const name = (s, t) => t.nm || (t.no ? `${def(s, t).n} ${t.no}` : def(s, t).n);
+export const dim = (s, t) => { if (t.k === 'obj') { const o = def(s, t); return [o.w || 1, o.h || 1]; } const m = t.on && tok(s, t.on), z = own(s, m || t); return [z, z]; };
+// its own size, even while riding something bigger
+export const own = (s, t) => t.k === 'foe' || t.k === 'pal' ? def(s, t).size || 1 : 1;
 export const mapOf = (s, m) => D(s).maps?.[D(s).enc?.scenes?.[m]?.map];
 export const cell = (M, x, y) => M.cells?.[y * M.w + x] || '.';
 export const ac = (s, t) => def(s, t).ac ?? 10;
 export const goal = s => { const g = D(s).enc?.goal; return g && toks(s).find(t => t.k === 'obj' && t.d === g); };
-export const feet = (s, a, b) => { const [w, h] = dim(s, a), [p, q] = dim(s, b); return 5 * Math.max(0, a.x - b.x - p + 1, b.x - a.x - w + 1, a.y - b.y - q + 1, b.y - a.y - h + 1); };
+const gap = (x, y, w, h, a, b, p, q) => 5 * Math.max(0, x - a - p + 1, a - x - w + 1, y - b - q + 1, b - y - h + 1);
+export const feet = (s, a, b) => gap(a.x, a.y, ...dim(s, a), b.x, b.y, ...dim(s, b));
+// who this piece fights: heroes and their friends, or the enemies
+export const against = (s, t) => toks(s, t.m).filter(q => t.k === 'foe' ? (q.k === 'hero' && !q.tag?.Down) || (q.k === 'pal' && q.max) : q.k === 'foe' && !waiting(s, q));
 export const waiting = (s, t) => { const w = t.k === 'foe' && def(s, t).wait; return w && (s.trk?.[w[0]] || 0) < w[1]; };
 export const queue = s => toks(s).filter(t => t.k === 'foe' && !t.hid && t.act !== s.round && !waiting(s, t));
 const mid = (s, t) => { const [w, h] = dim(s, t); return [t.x + w / 2, t.y + h / 2]; };
 
 /* ---------- standing and walking ---------- */
 const hits = (x, y, w, h, r) => x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1];
-export function blocks(s, m, but) { return toks(s, m).filter(t => t.id !== but && !(t.k === 'obj' && !def(s, t).solid) && !(t.k === 'hero' && t.tag?.Down)).map(t => [t.x, t.y, ...dim(s, t)]); }
+export function blocks(s, m, but, pass) { return toks(s, m).filter(t => t.id !== but && !t.on && !(pass && t.k !== 'obj' && side(t) === side(pass)) && !(t.k === 'obj' && !def(s, t).solid) && !(t.k === 'hero' && t.tag?.Down)).map(t => [t.x, t.y, ...dim(s, t)]); }
 export function free(M, B, x, y, w, h, fly) { if (x < 0 || y < 0 || x + w > M.w || y + h > M.h) return false; if (!fly) for (let b = y; b < y + h; b++) for (let a = x; a < x + w; a++) if (cell(M, a, b) === '#') return false; return !B.some(r => hits(x, y, w, h, r)); }
 export function place(s, m, x, y, w = 1, h = w, but) { const M = mapOf(s, m), B = blocks(s, m, but); for (let r = 0; r < Math.max(M.w, M.h); r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && free(M, B, x + i, y + j, w, h)) return [x + i, y + j]; return [x, y]; }
 const DIR = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+// how far it can go in a turn. A rider goes as far as its mount.
+const stuck = (s, t) => ['Grappled', 'Restrained', 'Stunned', 'Paralyzed'].some(k => t.tag?.[k]);
+export const speed = (s, t) => { const r = root(s, t); return stuck(s, r) ? 0 : Math.floor((def(s, r).sp ?? 30) * (r.tag?.Slowed || r.tag?.Prone ? .5 : 1) / 5) * 5; };
+// the cheapest way to every square: 1 step is 5 ft, rough ground is 2. You can pass friends, not enemies or walls.
+export function paths(s, t0, at) {
+  const t = root(s, t0), [x0, y0] = at || [t.x, t.y], M = mapOf(s, t.m), fly = def(s, t).fly, [w, h] = dim(s, t), wall = blocks(s, t.m, t.id, t), key = (x, y) => x + y * M.w, cost = new Map([[key(x0, y0), 0]]), prev = new Map(), pile = [[[x0, y0]]];
+  const rough = (x, y) => { if (!fly) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (cell(M, x + i, y + j) === '~') return true; };
+  for (let c = 0; c < pile.length; c++) for (const [x, y] of pile[c] || []) { if (cost.get(key(x, y)) < c) continue; for (const [i, j] of DIR) { const a = x + i, b = y + j; if (!free(M, wall, a, b, w, h, fly)) continue; const n = c + (rough(a, b) ? 2 : 1), k = key(a, b); if (n < (cost.get(k) ?? Infinity)) { cost.set(k, n); prev.set(k, [x, y]); (pile[n] ||= []).push([a, b]); } } }
+  return { M, cost, prev, key, w, h, t };
+}
+export function route(P, x, y) { const c = P.cost.get(P.key(x, y)); if (c == null) return null; const p = [[x, y]]; let q; while ((q = P.prev.get(P.key(...p[0])))) p.unshift(q); return { ft: c * 5, p }; }
 // every square it can stop on this turn, for the blue squares
-export function reach(s, t, [x0, y0] = [t.x, t.y]) {
-  const M = mapOf(s, t.m), B = blocks(s, t.m, t.id), o = def(s, t), [w, h] = dim(s, t), steps = Math.floor((o.sp ?? 30) * (t.tag?.Slowed ? .5 : 1) / 5), seen = new Map([[x0 + y0 * M.w, 0]]), q = [[x0, y0]], on = new Set();
-  while (q.length) { const [x, y] = q.shift(), n = seen.get(x + y * M.w); if (free(M, B, x, y, w, h)) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) on.add(x + i + (y + j) * M.w); if (n >= steps) continue; for (const [i, j] of DIR) { const k = x + i + (y + j) * M.w; if (!seen.has(k) && free(M, B, x + i, y + j, w, h, o.fly)) { seen.set(k, n + 1); q.push([x + i, y + j]); } } }
-  return [...on].map(k => [k % M.w, Math.floor(k / M.w)]);
+export function reach(s, t, at) { const P = paths(s, t, at), B = blocks(s, P.t.m, P.t.id), lim = speed(s, t) / 5, on = new Set(); for (const [k, c] of P.cost) if (c <= lim) { const x = k % P.M.w, y = Math.floor(k / P.M.w); if (free(P.M, B, x, y, P.w, P.h, 1)) for (let j = 0; j < P.h; j++) for (let i = 0; i < P.w; i++) on.add(x + i + (y + j) * P.M.w); } return [...on].map(k => [k % P.M.w, Math.floor(k / P.M.w)]); }
+// toward the nearest of these, as far as its speed allows
+export function walk(s, t, goals, ft) {
+  const P = paths(s, t), r = P.t, B = blocks(s, r.m, r.id), lim = speed(s, t) / 5, ok = (x, y) => free(P.M, B, x, y, P.w, P.h, 1); let end, best = [Infinity, Infinity];
+  for (const [k, c] of P.cost) { const x = k % P.M.w, y = Math.floor(k / P.M.w), d = Math.min(...goals.map(g => gap(x, y, P.w, P.h, g.x, g.y, ...dim(s, g)))); if (d <= ft && ok(x, y) && (!end || c < end[2])) end = [x, y, c]; if (d < best[0] || (d === best[0] && c < best[1])) best = [d, c, x, y]; }
+  const p = route(P, ...(end || best.slice(2))).p; let i = p.length - 1; while (i > 0 && (P.cost.get(P.key(...p[i])) > lim || !ok(...p[i]))) i--; return p[i];
 }
-function walk(s, t, goals, ft) {
-  const M = mapOf(s, t.m), B = blocks(s, t.m, t.id), o = def(s, t), [w, h] = dim(s, t), key = (x, y) => x + y * M.w, from = new Map([[key(t.x, t.y), null]]), q = [[t.x, t.y]], far = (x, y) => Math.min(...goals.map(g => feet(s, { ...t, x, y }, g))); let end, best = [Infinity];
-  while (q.length) { const [x, y] = q.shift(), d = far(x, y); if (d <= ft && free(M, B, x, y, w, h)) { end = [x, y]; break; } if (d < best[0]) best = [d, [x, y]]; for (const [i, j] of DIR) if (!from.has(key(x + i, y + j)) && free(M, B, x + i, y + j, w, h, o.fly)) { from.set(key(x + i, y + j), [x, y]); q.push([x + i, y + j]); } }
-  const path = []; for (let p = end || best[1]; p; p = from.get(key(...p))) path.unshift(p);
-  let i = Math.min(Math.floor((o.sp ?? 30) * (t.tag?.Slowed ? .5 : 1) / 5), path.length - 1); while (i > 0 && !free(M, B, ...path[i], w, h)) i--; return path[i] || [t.x, t.y];
-}
+
+/* ---------- riding: a rider has on: <mount id> and always stands where the mount stands ---------- */
+export const root = (s, t) => t.on && tok(s, t.on) || t, riders = (s, id) => toks(s).filter(t => t.on === id), side = t => t.k === 'foe' ? 'foe' : 'hero';
+const seats = (s, m, r) => def(s, m).ride || (/beast/i.test(def(s, m).type || '') && own(s, m) > own(s, r) ? 1 : 0);
+export const canRide = (s, r, m) => !!(r && m && r.id !== m.id && r.m === m.m && (r.k === 'hero' || r.k === 'foe' || r.k === 'pal') && (m.k === 'foe' || m.k === 'pal') && side(r) === side(m) && !r.on && !m.on && !riders(s, r.id).length && riders(s, m.id).length < seats(s, m, r));
+export const mounts = (s, t) => toks(s, t.m).filter(m => canRide(s, t, m)).sort((a, b) => (b.of === t.id) - (a.of === t.id) || feet(s, t, a) - feet(s, t, b));
+export function mount(d, r, m) { if (!canRide(d, tok(d, r), tok(d, m))) return; d.tok[r].on = m; say(d, `${name(d, tok(d, r))} gets on ${name(d, tok(d, m))}.`); }
+export function dismount(d, r) { const m = tok(d, d.tok[r]?.on); if (!m) return; delete d.tok[r].on; const [x, y] = place(d, m.m, m.x, m.y, own(d, tok(d, r)), undefined, r); Object.assign(d.tok[r], { x, y }); (d.from ||= {})[r] = [x, y]; say(d, `${name(d, tok(d, r))} gets off ${name(d, m)}.`); }
+// what dropping this piece here would do: [rider, mount], or nothing
+export function rideAt(s, id, x, y) { const t = tok(s, id); if (!t || t.on || t.k === 'obj') return; const [w, h] = dim(s, t), l = toks(s, t.m).filter(q => q.id !== id && !q.on && q.k !== 'obj' && hits(x, y, w, h, [q.x, q.y, ...dim(s, q)])); const m = l.find(q => canRide(s, t, q)); if (m) return [id, m.id]; const r = l.find(q => canRide(s, q, t)); return r && [r.id, id]; }
+export function go(d, id, x, y) { const r = root(d, tok(d, id)), at = (d.from ||= {})[r.id] ||= [r.x, r.y], q = route(paths(d, r, at), x, y); Object.assign(d.tok[r.id], { x, y }); if (q?.ft) d.trail = { n: uid(), m: r.m, id: r.id, p: q.p, ft: q.ft, z: dim(d, r)[0] }; }
+export function send(d, id, m, x, y) { const r = root(d, tok(d, id)); Object.assign(d.tok[r.id], { m }); const M = mapOf(d, m), i = Math.max(0, (M.cells || '').indexOf('H')); [x, y] = place(d, m, x ?? i % M.w, y ?? Math.floor(i / M.w), ...dim(d, r), r.id); Object.assign(d.tok[r.id], { x, y }); (d.from ||= {})[r.id] = [x, y]; sync(d); }
+// riders follow their mounts; run after every change
+export function sync(d) { for (const [id, t] of Object.entries(d.tok || {})) { if (t.on) { const m = d.tok[t.on]; if (m && !m.on) Object.assign(t, { m: m.m, x: m.x, y: m.y }); else { delete t.on; const [x, y] = place(d, t.m, t.x, t.y, own(d, { id, ...t }), undefined, id); Object.assign(t, { x, y }); } } if (t.ds && !t.tag?.Down) delete t.ds; } }
+
+/* ---------- areas: {k:'circle'|'cone'|'line'|'cube', x, y, a: angle, ft}, in squares ---------- */
+export function inShape(A, x, y) { const u = x - A.x, v = y - A.y, r = A.ft / 5, e = .02; if (A.k === 'circle') return Math.hypot(u, v) <= r + e; if (A.k === 'cube') return Math.abs(u) <= r / 2 + e && Math.abs(v) <= r / 2 + e; const f = u * Math.cos(A.a) + v * Math.sin(A.a), g = Math.abs(v * Math.cos(A.a) - u * Math.sin(A.a)); return f >= -e && (A.k === 'cone' ? f <= r + e && g <= f / 2 + e : f <= r + e && g <= .5 + e); }
+export const caught = (s, m, A, but) => toks(s, m).filter(t => t.id !== but && (t.k !== 'obj' || t.max) && (([w, h]) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (inShape(A, t.x + i + .5, t.y + j + .5)) return true; })(dim(s, t))).map(t => t.id);
+export const SHAPE = { cone: 'cone', line: 'line', cube: 'cube', sphere: 'circle', cylinder: 'circle', emanation: 'circle' };
 
 /* ---------- telling the table ---------- */
 let tv = []; // lines for the TV during this change
 export function say(d, t, o = {}) { const id = uid(); (d.log ||= {})[id] = { t, ...(o.b ? { b: o.b } : {}) }; if (!o.gm) tv.push(t); const k = Object.keys(d.log).sort(); for (const q of k.slice(0, Math.max(0, k.length - 30))) delete d.log[q]; return id; }
 export function show(d, t, s = '') { d.splash = { n: uid(), t, s }; }
 export function begin() { tv = []; }
-export function flush(d) { if (tv.length && !d.set?.hideRolls) d.roll = { n: uid(), t: tv }; tv = []; }
+export function flush(d) { sync(d); if (tv.length && !d.set?.hideRolls) d.roll = { n: uid(), t: tv }; tv = []; }
 export function mark(d, id, v) { fx0(d); d.fx.v = { ...d.fx.v, [id]: v }; }
 const fx0 = d => { if (!d._f) { d.fx = { n: uid(), v: {} }; Object.defineProperty(d, '_f', { value: 1, enumerable: false }); } };
 
@@ -90,8 +121,9 @@ export function harm(d, id, n, type = '') {
   if (v > 0 && t.tmp) { const u = Math.min(t.tmp, v); t.tmp -= u; if (!t.tmp) delete t.tmp; t.hp -= v - u; } else t.hp = Math.min(t.max, t.hp - v);
   if (v) mark(d, id, v);
   if (v > 0 && t.tag?.Concentrating && t.hp > 0) say(d, `${nm} is concentrating: DC ${Math.max(10, Math.floor(v / 2))} Constitution save to keep it.`);
+  if (v > 0 && t.k === 'hero' && t.tag?.Down) { (t.ds ||= {}).f = Math.min(3, (t.ds.f || 0) + 1); say(d, `${nm} is hit while down: one failed death save.`); }
   if (t.hp <= 0) {
-    if (t.k === 'foe') { delete d.tok[id]; if (d.cur === id && d.order !== 'init') d.cur = null; say(d, `${nm} is defeated.`); if (o.dies) show(d, o.dies); }
+    if (t.k === 'foe' || t.k === 'pal') { delete d.tok[id]; if (d.cur === id && d.order !== 'init') d.cur = null; say(d, `${nm} is defeated.`); if (o.dies) show(d, o.dies); }
     else { t.hp = 0; if (t.k === 'hero' && !t.tag?.Down) { (t.tag ||= {}).Down = true; say(d, `${nm} is down!`); } if (t.k === 'obj' && o.say) show(d, o.say, o.sub); }
   } else if (v < 0 && t.tag?.Down) delete t.tag.Down;
   return v;
@@ -116,28 +148,34 @@ export function undoHit(d, tid, took) { const t = d.tok[tid]; if (!t) return; t.
 // saves: the action hits everyone chosen. Enemies roll theirs here; heroes tell the GM, who taps the result.
 export const saveOf = (s, t, i) => (def(s, t).sv || [])[i] ?? 0;
 export function burst(d, fid, i, ids) {
-  const f = tok(d, fid), a = def(d, f).act[i], r = rollDmg(a), lim = a.dc != null, half = Math.floor(r.tot / 2);
-  say(d, `${name(d, f)} uses ${a.n}${ids.length ? ' on ' + ids.map(q => name(d, tok(d, q))).join(', ') : ''}.${r.tot ? ` ${r.t} (${r.e}).` : ''}${lim ? ` DC ${a.dc} ${AB[a.ab] || ''} save${r.tot ? a.half ? `: ${r.tot} on a fail, ${half} on a save` : `: ${r.tot} on a fail, nothing on a save` : ''}.` : ''}`);
+  const f = tok(d, fid), a = def(d, f).act[i]; wash(d, name(d, f), fid, i, a, ids); spend(d, fid, i); if (!a.k || a.k === 'Action') used(d, f, 9);
+}
+// any area a hero or a trap makes: {n, dmg, type, dc, ab, half}
+export function blast(d, ids, o) { wash(d, '', '', o.type || '', { ...o, n: o.n || 'An area', dmg: o.dmg ? [[o.dmg, o.type || '']] : [] }, ids); d.area = null; }
+function wash(d, who, fid, i, a, ids) {
+  const r = rollDmg(a), lim = a.dc != null, half = Math.floor(r.tot / 2);
+  say(d, `${who ? who + ' uses ' : ''}${a.n}${ids.length ? ' on ' + ids.map(q => name(d, tok(d, q))).join(', ') : ''}.${r.tot ? ` ${r.t} (${r.e}).` : ''}${lim ? ` DC ${a.dc} ${AB[a.ab] || ''} save${r.tot ? a.half ? `: ${r.tot} on a fail, ${half} on a save` : `: ${r.tot} on a fail, nothing on a save` : ''}.` : ''}`);
   for (const q of ids) { const t = tok(d, q); if (!t) continue;
     if (t.k === 'hero' && lim) say(d, `${name(d, t)}: DC ${a.dc} ${AB[a.ab]} save?`, { gm: 1, b: ['Failed', `fail:${fid},${i},${q},${r.tot}`, 'Saved', `save:${fid},${i},${q},${a.half ? half : 0}`] });
-    else if (lim) { const s = d20(), b = saveOf(d, t, a.ab), ok = s.r + b >= a.dc; say(d, `${name(d, t)}: ${s.t} ${plus(b)} = ${s.r + b}, ${ok ? 'saved' : 'failed'}.`); hurtAll(d, a, q, r, ok ? (a.half ? .5 : 0) : 1); if (!ok) after(d, fid, a, q); }
+    else if (lim) { const s = d20(), b = saveOf(d, t, a.ab), ok = s.r + b >= a.dc; say(d, `${name(d, t)}: ${s.t} ${plus(b)} = ${s.r + b}, ${ok ? 'saved' : 'failed'}.`); hurtAll(d, a, q, r, ok ? (a.half ? .5 : 0) : 1); if (!ok && fid) after(d, fid, a, q); }
     else hurtAll(d, a, q, r, 1); }
-  spend(d, fid, i); if (!a.k || a.k === 'Action') used(d, f, 9);
 }
 const hurtAll = (d, a, q, r, x) => { for (const p of r.parts) if (d.tok[q] && p.v * x) harm(d, q, p.v * x, p.ty); };
 const after = (d, fid, a, q) => { if (a.cond && d.tok[q]) (d.tok[q].tag ||= {})[a.cond] = true; if (a.pull && d.tok[q] && d.tok[fid]) pull(d, q, fid, a.pull); };
-export function settle(d, fid, i, q, n, failed) { const f = tok(d, fid), a = f ? def(d, f).act[i] : {}; if (!d.tok[q]) return; if (+n) harm(d, q, +n, a?.dmg?.length === 1 ? a.dmg[0][1] : ''); if (failed && a) after(d, fid, a, q); }
-export function pull(d, hid, fid, ft) { const h = tok(d, hid), f = tok(d, fid), M = mapOf(d, h.m), B = blocks(d, h.m, hid), [w, z] = dim(d, h), [cx, cy] = mid(d, f), out = ft < 0; let { x, y } = h; for (let k = 0; k < Math.abs(ft) / 5; k++) { const i = Math.sign(cx - x - w / 2) * (out ? -1 : 1), j = Math.sign(cy - y - z / 2) * (out ? -1 : 1), go = [[i, j], [i, 0], [0, j]].find(([a, b]) => (a || b) && free(M, B, x + a, y + b, w, z)); if (!go) break; x += go[0]; y += go[1]; } d.tok[hid].x = x; d.tok[hid].y = y; }
+export function settle(d, fid, i, q, n, failed) { const f = tok(d, fid), a = f ? def(d, f).act[i] : {}; if (!d.tok[q]) return; if (+n) harm(d, q, +n, f ? (a?.dmg?.length === 1 ? a.dmg[0][1] : '') : i || ''); if (failed && a) after(d, fid, a, q); }
+export function pull(d, id, fid, ft) { const h = root(d, tok(d, id)), hid = h.id, f = tok(d, fid), M = mapOf(d, h.m), B = blocks(d, h.m, hid), [w, z] = dim(d, h), [cx, cy] = mid(d, f), out = ft < 0; let { x, y } = h; for (let k = 0; k < Math.abs(ft) / 5; k++) { const i = Math.sign(cx - x - w / 2) * (out ? -1 : 1), j = Math.sign(cy - y - z / 2) * (out ? -1 : 1), go = [[i, j], [i, 0], [0, j]].find(([a, b]) => (a || b) && free(M, B, x + a, y + b, w, z)); if (!go) break; x += go[0]; y += go[1]; } d.tok[hid].x = x; d.tok[hid].y = y; }
 export function spend(d, id, i) { const t = d.tok[id], a = def(d, { id, ...t }).act[i]; if (!t) return; if (a.rch || a.every) (t.cd ||= {})['a' + i] = a.every ? d.round + a.every : 1; if (a.uses) { const u = (t.uses ||= {}); u['a' + i] = (u['a' + i] || 0) + 1; } if (a.uses1) (t.cd ||= {})['a' + i] = d.round + 1; }
 export const ready = (s, t, i) => { const a = def(s, t).act[i]; if (a.uses && (t.uses?.['a' + i] || 0) >= a.uses) return false; const c = t.cd?.['a' + i]; return !c || (a.every || a.uses1 ? s.round >= c : false); };
 function recharge(d, ids) { for (const id of ids) { const t = d.tok[id]; if (!t?.cd) continue; const o = def(d, { id, ...t }); for (const k of Object.keys(t.cd)) { const a = o.act[+k.slice(1)]; if (a?.rch) { const r = die(6); if (r >= a.rch) { delete t.cd[k]; say(d, `${name(d, { id, ...t })}: ${a.n} recharges (rolled ${r}).`, { gm: 1 }); } } } } }
-export const inArea = (s, f, a) => { const [k, ft] = a.area || ['', 5], c = heroes(s, f.m).filter(h => !h.tag?.Down && feet(s, f, h) <= ft); if (k !== 'cone' && k !== 'line') return c.map(h => h.id); const an = h => Math.atan2(mid(s, h)[1] - mid(s, f)[1], mid(s, h)[0] - mid(s, f)[0]), w = k === 'cone' ? .85 : .985; return (c.map(q => c.filter(h => Math.cos(an(h) - an(q)) > w)).sort((x, y) => y.length - x.length)[0] || []).map(h => h.id); };
+export const inArea = (s, f, a) => { const [k, ft] = a.area || ['', 5], c = against(s, f).filter(h => feet(s, f, h) <= ft); if (k !== 'cone' && k !== 'line') return c.map(h => h.id); const an = h => Math.atan2(mid(s, h)[1] - mid(s, f)[1], mid(s, h)[0] - mid(s, f)[0]), w = k === 'cone' ? .85 : .985; return (c.map(q => c.filter(h => Math.cos(an(h) - an(q)) > w)).sort((x, y) => y.length - x.length)[0] || []).map(h => h.id); };
 
 /* ---------- pieces ---------- */
-export const nextNo = (s, id) => 1 + Math.max(0, ...toks(s).filter(t => t.k === 'foe' && t.d === id).map(t => t.no || 0));
-export function addFoe(d, id, m, x, y, o = {}) { const F = fit(D(d).mon?.[id], d.level); if (!F) return; const z = F.size || 1; if (x == null) [x, y] = entrance(d, m); [x, y] = place(d, m, x, y, z); const hp = count(F.hp, nH(d)) || 1, tid = 'f' + uid(); (d.tok ||= {})[tid] = { k: 'foe', d: id, l: d.level, m, x, y, hp, max: hp, ...(F.solo ? {} : { no: nextNo(d, id) }), ...o }; if (F.tag) { const g = { ...F.tag }; for (const u of Object.keys(d.mod?.untag || {})) delete g[u]; if (Object.keys(g).length) d.tok[tid].tag = g; } if (d.order === 'init' && d.init) d.init = [...d.init, [tid, d20().r + Math.floor(((F.ab?.[1] ?? 10) - 10) / 2)]].sort((a, b) => b[1] - a[1]); return tid; }
+export const nextNo = (s, id) => 1 + Math.max(0, ...toks(s).filter(t => t.k !== 'hero' && t.d === id).map(t => t.no || 0));
+export function addFoe(d, id, m, x, y, o = {}) { const F = fit(D(d).mon?.[id], d.level); if (!F) return; const z = F.size || 1; if (x == null) [x, y] = entrance(d, m); [x, y] = place(d, m, x, y, z); const hp = F.hp == null && o.k === 'pal' ? 0 : count(F.hp, nH(d)) || 1, tid = 'f' + uid(); (d.tok ||= {})[tid] = { k: 'foe', d: id, l: d.level, m, x, y, ...(hp ? { hp, max: hp } : {}), ...(F.solo ? {} : { no: nextNo(d, id) }), ...o }; if (F.tag) { const g = { ...F.tag }; for (const u of Object.keys(d.mod?.untag || {})) delete g[u]; if (Object.keys(g).length) d.tok[tid].tag = g; } if (d.order === 'init' && d.init && !o.of) d.init = [...d.init, [tid, d20().r + Math.floor(((F.ab?.[1] ?? 10) - 10) / 2)]].sort((a, b) => b[1] - a[1]); return tid; }
 function entrance(d, m) { const M = mapOf(d, m), l = []; for (let i = 0; i < M.w * M.h; i++) if (M.cells?.[i] === 'E') l.push([i % M.w, Math.floor(i / M.w)]); if (!l.length) for (let y = 0; y < M.h; y++) l.push([0, y], [M.w - 1, y]); return l[Math.floor(Math.random() * l.length)]; }
 export function addHero(d, id, m, n = 0) { const H = fit(D(d).hero[id], d.level), M = mapOf(d, m), st = []; for (let i = 0; i < M.w * M.h; i++) if (M.cells?.[i] === 'H') st.push([i % M.w, Math.floor(i / M.w)]); const [a, b] = st[n % st.length] || [Math.floor(M.w / 2) - 2 + n % 4, Math.floor(M.h / 2) + Math.floor(n / 4)], [x, y] = place(d, m, a, b); (d.tok ||= {})['h-' + id] = { k: 'hero', d: id, m, x, y, hp: H.hp, max: H.hp }; if (d.order === 'init' && d.init) d.init = [...d.init, ['h-' + id, 0]]; }
+// companions a hero has at this level, like a steed
+export function pals(d) { for (const h of heroes(d)) { const p = def(d, h).pal; if (p && !toks(d).some(t => t.of === h.id && t.d === p)) addFoe(d, p, h.m, h.x - 1, h.y, { k: 'pal', of: h.id }); } }
 export function addObj(d, o, m) { const q = fit(o, d.level), hp = q.hp ? count(q.hp, nH(d)) : 0; (d.tok ||= {})['o-' + o.id] = { k: 'obj', d: o.id, m, x: o.x, y: o.y, ...(hp ? { hp, max: hp } : {}) }; }
 export function drop(d, id) { delete d.tok[id]; if (d.init) d.init = d.init.filter(q => q[0] !== id); }
 
@@ -147,7 +185,7 @@ export function track(d, id, v) {
   const T = trackDef(d, id); if (!T) return; const was = d.trk?.[id] ?? T.v ?? 0, now = Math.max(0, Math.min(T.max, v)); (d.trk ||= {})[id] = now;
   (T.marks || []).forEach((k, i) => { const key = `${id}-${i}`; if (d.done?.[key] || !((was < k.at && now >= k.at) || (was > k.at && now <= k.at))) return; (d.done ||= {})[key] = true; if (k.say) show(d, k.say, k.sub); if (k.gm) say(d, k.gm, { gm: 1 }); if (k.level && k.level > d.level) setLevel(d, k.level); });
 }
-export function setLevel(d, l) { const old = Object.fromEntries(toks(d).filter(t => t.k !== 'foe').map(t => [t.id, t.max])); d.level = l; for (const t of toks(d)) { if (t.k === 'foe' || !t.max) continue; const o = def(d, t), max = t.k === 'hero' ? o.hp : count(o.hp, nH(d)); d.tok[t.id].max = max; if (t.hp > 0) d.tok[t.id].hp = Math.max(1, Math.min(max, t.hp + max - old[t.id])); } }
+export function setLevel(d, l) { const old = Object.fromEntries(toks(d).filter(t => t.k !== 'foe').map(t => [t.id, t.max])); d.level = l; for (const t of toks(d)) { if (t.k === 'foe' || !t.max) continue; const o = def(d, t), max = t.k === 'hero' ? o.hp : count(o.hp, nH(d)); d.tok[t.id].max = max; if (t.hp > 0) d.tok[t.id].hp = Math.max(1, Math.min(max, t.hp + max - old[t.id])); } pals(d); }
 export function flip(d, id) {
   const t = d.tok[id], o = def(d, { id, ...t }), on = !t.off, F = o.fx || {}; if (on) t.off = true; else delete t.off; const M = (d.mod ||= {});
   if (F.half) M.half = on || null; if (F.multi) (M.multi ||= {})[F.multi[0]] = on ? F.multi[1] : null; if (F.untag) { (M.untag ||= {})[F.untag] = on || null; if (on) for (const q of toks(d)) if (q.k === 'foe' && q.tag?.[F.untag]) delete d.tok[q.id].tag[F.untag]; }
@@ -169,7 +207,7 @@ function ground(d) {
   delete d.seen;
 }
 function turnZones(d) {
-  D(d).enc.scenes.forEach((_, m) => { for (const z of zones(d, m)) { if (z.kind !== 'spin' && z.kind !== 'push') continue; const cx = z.x + z.w / 2, cy = z.y + z.h / 2, on = toks(d, m).filter(t => { const [a, b] = mid(d, t); return t.k !== 'obj' && (z.kind === 'spin' ? Math.hypot(a - cx, b - cy) <= z.w / 2 : a > z.x && a < z.x + z.w && b > z.y && b < z.y + z.h); }); if (!on.length) continue;
+  D(d).enc.scenes.forEach((_, m) => { for (const z of zones(d, m)) { if (z.kind !== 'spin' && z.kind !== 'push') continue; const cx = z.x + z.w / 2, cy = z.y + z.h / 2, on = toks(d, m).filter(t => { const [a, b] = mid(d, t); return t.k !== 'obj' && !t.on && (z.kind === 'spin' ? Math.hypot(a - cx, b - cy) <= z.w / 2 : a > z.x && a < z.x + z.w && b > z.y && b < z.y + z.h); }); if (!on.length) continue;
     const away = on.map(t => { const q = d.tok[t.id]; delete d.tok[t.id]; return [t, q]; }); for (const [t, q] of away) { const [w, h] = dim(d, { ...t }), [a, b] = [t.x + w / 2, t.y + h / 2]; let x, y; if (z.kind === 'spin') { const r = (z.deg || 45) * Math.PI / 180; x = Math.round(cx + (a - cx) * Math.cos(r) - (b - cy) * Math.sin(r) - w / 2); y = Math.round(cy + (a - cx) * Math.sin(r) + (b - cy) * Math.cos(r) - h / 2); } else { x = t.x + (z.dx || 0); y = t.y + (z.dy || 0); } const M = mapOf(d, m); [x, y] = place(d, m, Math.max(0, Math.min(M.w - w, x)), Math.max(0, Math.min(M.h - h, y)), w, h); d.tok[t.id] = { ...q, x, y }; }
     say(d, `${z.n} moves ${on.map(t => name(d, t)).join(', ')}.`); } });
 }
@@ -192,16 +230,16 @@ export function next(d) {
     d.cur = d.init[i][0]; stand(d); const t = tok(d, d.cur); if (!t) return; if (t.k === 'foe') recharge(d, [t.id]); if (d.set?.follow !== false && d.scene !== 'title') d.scene = t.m; return;
   }
   if (d.phase !== 'foes') { ground(d); d.phase = 'foes'; stand(d); recharge(d, toks(d).filter(t => t.k === 'foe').map(t => t.id)); d.cur = queue(d).find(t => t.m === d.scene)?.id || queue(d)[0]?.id || null; }
-  else { newRound(d); d.phase = 'heroes'; d.cur = null; d.from = null; }
+  else { newRound(d); d.phase = 'heroes'; d.cur = null; stand(d); }
 }
-export function rollInit(d) { d.order = 'init'; d.init = toks(d).filter(t => t.k !== 'obj').map(t => [t.id, d20().r + Math.floor(((def(d, t).ab?.[1] ?? 10) - 10) / 2)]).sort((a, b) => b[1] - a[1]); d.cur = d.init[0]?.[0] || null; d.phase = 'init'; stand(d); say(d, 'Initiative: ' + d.init.map(([id, v]) => `${name(d, tok(d, id))} ${v}`).join(', ')); }
+export function rollInit(d) { d.order = 'init'; d.init = toks(d).filter(t => t.k !== 'obj' && !t.of).map(t => [t.id, d20().r + Math.floor(((def(d, t).ab?.[1] ?? 10) - 10) / 2)]).sort((a, b) => b[1] - a[1]); d.cur = d.init[0]?.[0] || null; d.phase = 'init'; stand(d); say(d, 'Initiative: ' + d.init.map(([id, v]) => `${name(d, tok(d, id))} ${v}`).join(', ')); }
 export function done(d, id) { if (d.tok[id]) d.tok[id].act = d.round; if (d.order === 'init') return next(d); const q = queue(d); d.cur = q.find(t => t.m === d.scene)?.id || q[0]?.id || null; }
 // let one enemy play itself: walk to the nearest thing it cares about, then its best move
 export function play(d, id) {
-  const f = tok(d, id); if (!f) return; const o = def(d, f), g = goal(d), hs = heroes(d, f.m).filter(h => !h.tag?.Down); if (has(f, ['Stunned', 'Paralyzed'])) { say(d, `${name(d, f)} cannot act and loses its turn.`); return done(d, id); }
+  const f = tok(d, id); if (!f) return; const o = def(d, f), g = goal(d), hs = against(d, f); if (has(f, ['Stunned', 'Paralyzed'])) { say(d, `${name(d, f)} cannot act and loses its turn.`); return done(d, id); }
   const at = o.act.map((a, i) => ({ ...a, i })), hit = at.filter(a => a.hit != null && (!a.k || a.k === 'Action') && ready(d, f, a.i)), melee = hit.find(a => a.reach), far = hit.find(a => a.rng), wide = at.find(a => a.dc && a.dmg && (!a.k || a.k === 'Action') && ready(d, f, a.i)), G = g && g.m === f.m && g.hp > 0 ? [g] : [], ai = o.ai || (G.length ? 'goal' : 'heroes');
-  const by = () => hs.filter(h => feet(d, tok(d, id), h) <= (melee?.reach || 5)), aims = ai === 'heroes' ? hs : ai === 'any' ? [...G, ...hs] : G.length ? G : hs, stuck = ai === 'goal' && o.ai !== 'goal' ? by().length : 0;
-  if (aims.length && !stuck && !has(f, ['Grappled', 'Restrained'])) { const [x, y] = walk(d, f, aims, melee ? melee.reach : Math.min(60, far?.rng || 5)); d.tok[id].x = x; d.tok[id].y = y; }
+  const by = () => hs.filter(h => feet(d, tok(d, id), h) <= (melee?.reach || 5)), aims = ai === 'heroes' ? hs : ai === 'any' ? [...G, ...hs] : G.length ? G : hs, held = ai === 'goal' && o.ai !== 'goal' ? by().length : 0;
+  if (aims.length && !held && !has(f, ['Grappled', 'Restrained'])) { const [x, y] = walk(d, f, aims, melee ? melee.reach : Math.min(60, far?.rng || 5)); go(d, id, x, y); }
   const me = () => tok(d, id), sm = at.find(a => a.summon && ready(d, f, a.i) && d.round % 2 === 0); if (sm) summon(d, id, sm.i);
   const side = at.find(a => a.k === 'Bonus action' && a.dc && ready(d, f, a.i)); if (side) { const h = hs.filter(q => feet(d, me(), q) <= (side.rng || side.reach || 5) && feet(d, me(), q) > 5)[0]; if (h) burst(d, id, side.i, [h.id]); }
   if (wide) { const l = inArea(d, me(), wide); if (l.length) { burst(d, id, wide.i, l); return done(d, id); } }
@@ -213,14 +251,17 @@ export function summon(d, id, i) { const f = tok(d, id), a = def(d, f).act[i], n
 /* ---------- starting ---------- */
 export function build(enc, lib) {
   const mon = {}, maps = {}, hero = {}, add = id => { const m = lib.mon[id]; if (!m || mon[id]) return; mon[id] = m; for (const a of m.act || []) if (a.summon) add(a.summon); };
-  for (const c of enc.scenes || []) { if (lib.map[c.map]) maps[c.map] = lib.map[c.map]; (c.foes || []).forEach(f => add(f.m)); } for (const w of enc.waves || []) Object.keys(w.foes || {}).forEach(add); for (const h of enc.heroes || []) if (lib.hero[h]) hero[h] = lib.hero[h];
+  for (const c of enc.scenes || []) { if (lib.map[c.map]) maps[c.map] = lib.map[c.map]; (c.foes || []).forEach(f => add(f.m)); } for (const w of enc.waves || []) Object.keys(w.foes || {}).forEach(add); for (const h of enc.heroes || []) if (lib.hero[h]) { hero[h] = lib.hero[h]; for (const v of [hero[h], ...Object.values(hero[h].lv || {})]) if (v.pal) add(v.pal); }
   return { enc, mon, maps, hero };
 }
 export function newGame(enc, lib) {
   const e = build(enc, lib), d = { v: 1, enc: enc.id, def: JSON.stringify(e), scene: 'title', round: 1, phase: 'heroes', level: enc.level || 1, order: enc.order || 'sides', tok: {}, trk: {}, auto: !!enc.auto, set: { hideRolls: !!enc.hideRolls } };
   (enc.heroes || []).filter(h => e.hero[h]).forEach((h, i) => addHero(d, h, 0, i));
-  (enc.scenes || []).forEach((c, m) => { for (const o of c.objs || []) addObj(d, o, m); for (const f of c.foes || []) addFoe(d, f.m, m, f.x, f.y, { ...(f.hid ? { hid: true } : {}), ...(f.nm ? { nm: f.nm } : {}) }); if (c.fog) { const M = mapOf(d, m); (d.fog ||= {})['m' + m] = '1'.repeat(M.w * M.h); } });
-  for (const T of enc.track || []) d.trk[T.id] = T.v || 0; return d;
+  (enc.scenes || []).forEach((c, m) => { for (const o of c.objs || []) addObj(d, o, m); for (const f of c.foes || []) addFoe(d, f.m, m, f.x, f.y, { ...(f.hid ? { hid: true } : {}), ...(f.pal ? { k: 'pal' } : {}), ...(f.nm ? { nm: f.nm } : {}) }); if (c.fog) { const M = mapOf(d, m); (d.fog ||= {})['m' + m] = '1'.repeat(M.w * M.h); } });
+  for (const T of enc.track || []) d.trk[T.id] = T.v || 0; pals(d); stand(d); return d;
 }
+// bring something new to a game that is already running
+export function bring(d, lib, { mon, hero, map }) { const g = JSON.parse(d.def), n = build({ heroes: hero ? [hero] : [], scenes: [{ map, foes: mon ? [{ m: mon }] : [] }] }, lib); for (const k of ['mon', 'maps', 'hero']) g[k] = { ...n[k], ...g[k] }; if (map) g.enc.scenes = [...g.enc.scenes, { map }]; d.def = JSON.stringify(g); if (map) d.scene = g.enc.scenes.length - 1; if (hero) { addHero(d, hero, d.scene === 'title' ? 0 : d.scene, heroes(d).length); pals(d); } }
+export function deathSave(d, id) { const t = d.tok[id], q = d20(), nm = name(d, { id, ...t }); if (!t?.tag?.Down) return; const s = t.ds ||= {}; if (q.r === 20) { t.hp = 1; delete t.tag.Down; return say(d, `${nm}, death save: 20! Back up with 1 HP.`); } if (q.r >= 10) s.s = Math.min(3, (s.s || 0) + 1); else s.f = Math.min(3, (s.f || 0) + (q.r === 1 ? 2 : 1)); say(d, `${nm}, death save: ${q.r}. ${s.s || 0} saved, ${s.f || 0} failed.${s.s >= 3 ? ' Stable!' : s.f >= 3 ? ' That is three fails.' : ''}`); }
 export function restart(d, kind) { for (const t of heroes(d)) { const o = def(d, t), q = d.tok[t.id]; for (const u of o.us || []) if (kind === 'long' || u.rest === 'short') delete q.us?.[u.id]; if (kind === 'long') { q.hp = q.max; delete q.tag; } } say(d, kind === 'long' ? 'Long rest: everyone is healed and has everything back.' : 'Short rest: short-rest powers are back.'); }
 export { cap };

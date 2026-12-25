@@ -53,6 +53,9 @@ const score = b => 10 + b * 2, mon = Object.entries(X.FOES).map(([k, F]) => {
   if (k === 'imp') o.ai = 'goal'; if (k === 'boss') Object.assign(o, { multi: 2, tag: { Shielded: true }, dies: 'Victory!', ai: 'any', solo: 1 }); if (k === 'guard') Object.assign(o, { ai: 'heroes', wait: ['alarm', 3], imm: ['psychic'] });
   return o;
 });
+// Red's reindeer: a separate piece two can ride. No HP: anything that would hit Comet hits Red.
+const kick = (hit, d, fly) => ({ ...(fly ? { fly: 1, sps: '60 ft, flying (must land by the end of the turn)' } : { sps: '60 ft' }), act: [{ n: 'Kick', t: 'A bonus action while riding.', k: 'Bonus action', hit, reach: 5, dmg: [[d, 'bludgeoning']] }] });
+mon.push({ id: 'x-comet', n: 'Comet', size: 1, sz: 'Medium', type: 'beast', cr: '', ac: 18, sp: 60, ab: [16, 14, 14, 4, 12, 8], sv: [3, 2, 2, -3, 1, -1], ride: 2, solo: 1, note: 'No HP to track: anything that would hit Comet hits Red instead. If Red drops to 0 HP, Comet drags them 60 ft away.', art: '/ur/packs/art/comet.png', zoom: 1.7, ...kick(5, '1d6+3'), lv: { 3: kick(5, '1d6+3'), 5: kick(7, '1d8+4', 1) } });
 // heroes: run the sheet page's own maths, so the numbers match the phone sheets exactly
 const page = read(SRC + '/christmas26/index.html'), js = page.slice(page.indexOf("const A=['STR'"), page.indexOf('const dots='));
 const tmp = HERE + '/.sheet.mjs'; fs.writeFileSync(tmp, js + '\nexport { C, view };'); let sheet;
@@ -63,7 +66,7 @@ const hero = sheet.C.map(c => {
     const act = v.items.map(i => { const a = { n: i.n, t: i.d, k: i.t }, s = i.sub?.match(/^([+-]\d+), (\d+d\d+(?:[+-]\d+)?)/); if (s) { a.hit = +s[1]; a.dmg = [[s[2], '']]; } if (i.p) a.use = i.p === '!' ? 'big' : i.p === 'any' ? us.find(u => /spells/.test(u.n))?.id : i.p.toLowerCase().replace(/\W+/g, '-'); if (i.big) a.big = 1; return a; });
     return { ac: v.ac, hp: v.hp, sp: v.sp, pb: v.p, sv: v.m.map((m, i) => m + (c.sv.includes(i) ? v.p : 0)), ab: c.ab.map((s, i) => s + (l === 5 && i === c.main ? 2 : 0)), act, us, sk: Object.entries(c.sk).map(([n, a]) => { const b = v.m[parseInt(a)] + v.p * (l > 1 && String(a).endsWith('x') ? 2 : 1); return `${n} ${b < 0 ? '' : '+'}${b}`; }).join(', ') };
   };
-  return { id: 'x-' + c.id, n: c.n, color: c.c, on: c.on, tagl: q.l, art: `${ART}${c.id}.png`, zoom: c.id === 'red' ? 1.9 : 1.46, ...at(3), lv: Object.fromEntries(L.map(l => [l, at(l)])) };
+  return { id: 'x-' + c.id, n: c.n, color: c.c, on: c.on, tagl: q.l, art: c.id === 'red' ? '/ur/packs/art/red.png' : `${ART}${c.id}.png`, zoom: 1.46, ...at(3), lv: Object.fromEntries(L.map(l => [l, { ...at(l), ...(c.id === 'red' && l > 1 ? { pal: 'x-comet' } : {}) }])) };
 });
 // maps: rectangles of rock become painted squares
 const W = X.W, H = X.H, paint = (rects, ch, g) => { for (const [x, y, w, h] of rects) for (let b = y; b < Math.min(H, y + h); b++) for (let a = x; a < Math.min(W, x + w); a++) g[b][a] = ch; }, grid = () => Array.from({ length: H }, () => Array(W).fill('.'));

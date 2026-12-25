@@ -20,7 +20,7 @@ body{height:100dvh;overflow:hidden;background:#15171b;color:#fff;display:flex;fl
 <div id="splash" hidden role="status"><h2></h2><p></p></div><div id="roll" hidden aria-live="polite"></div><p id="cr"></p>
 <script type="module">
 import * as K from '/ur/js/core.js'; import { board, esc, hue } from '/ur/js/board.js'; import { openLive } from '/ur/js/data.js';
-const $ = i => document.getElementById(i), store = openLive(), draw = board($('b'), { tv: true }); let fx, sp, rl, pg, first = true, tm, rt;
+const $ = i => document.getElementById(i), store = openLive(), draw = board($('b'), { tv: true }); let fx, sp, rl, pg, tl, first = true, tm, rt;
 const pos = (x, y) => { const p = new DOMPoint(x * 100, y * 100).matrixTransform($('b').getScreenCTM()); return [p.x, p.y]; };
 const fly = (x, y, v) => { const e = document.createElement('div'), [a, b] = pos(x, y); e.className = 'fly' + (v < 0 ? ' up' : ''); e.textContent = typeof v === 'number' ? (v < 0 ? '+' + -v : '-' + v) : v; e.style.left = a + 'px'; e.style.top = Math.max(60, b) + 'px'; document.body.append(e); setTimeout(() => e.remove(), 1800); };
 const bar = (n, p, t, c, marks = []) => `<span>${esc(n)}</span><div class="bar"><i style="width:${Math.max(0, Math.min(100, p * 100))}%;background:${esc(c)}"></i>${marks.map(m => `<u style="left:${m * 100}%"></u>`).join('')}</div><span>${esc(t)}</span>`;
@@ -44,7 +44,8 @@ function show() {
   if (!first && s.splash && s.splash.n !== sp) { const q = $('splash'); q.hidden = true; q.offsetWidth; q.children[0].textContent = s.splash.t; q.children[1].textContent = s.splash.s || ''; q.hidden = false; clearTimeout(tm); tm = setTimeout(() => q.hidden = true, 3600); }
   if (!first && s.roll && s.roll.n !== rl) { const l = [].concat(s.roll.t), q = $('roll'); q.replaceChildren(...[...l.slice(0, 4), ...(l.length > 4 ? [`and ${l.length - 4} more`] : [])].map(t => Object.assign(document.createElement('p'), { textContent: t }))); q.hidden = false; clearTimeout(rt); rt = setTimeout(() => q.hidden = true, 5000 + 2000 * Math.min(4, l.length)); }
   if (!first && s.ping && s.ping.n !== pg && s.ping.m === s.scene) draw.ping(s.ping.x, s.ping.y);
-  fx = s.fx?.n; sp = s.splash?.n; rl = s.roll?.n; pg = s.ping?.n; first = false; was = s.tok || {};
+  if (!first && s.trail && s.trail.n !== tl && s.trail.m === s.scene) { const t = K.tok(s, s.trail.id); if (t && !dark(s, t)) draw.trail(s.trail.p, s.trail.z, s.trail.z, s.trail.ft + ' ft'); }
+  tl = s.trail?.n; fx = s.fx?.n; sp = s.splash?.n; rl = s.roll?.n; pg = s.ping?.n; first = false; was = s.tok || {};
 }
 store.onChange(show); show(); const wake = () => document.visibilityState === 'visible' && navigator.wakeLock?.request('screen').catch(() => {}); wake(); document.addEventListener('visibilitychange', wake); document.addEventListener('dblclick', () => document.documentElement.requestFullscreen?.());
 </script></body></html>

@@ -25,6 +25,7 @@ export async function upload(file, max, flat) {
   const b = await createImageBitmap(file), k = Math.min(1, max / Math.max(b.width, b.height)), c = Object.assign(document.createElement('canvas'), { width: Math.round(b.width * k), height: Math.round(b.height * k) }); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
   let q = .86, v; do { v = flat ? c.toDataURL('image/jpeg', q) : c.toDataURL('image/webp', q); q -= .14; } while (v.length > 4e6 && q > .3); if (v.length > 9e6) throw new Error('That picture is too big. Try a smaller one.');
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), r = await fetch(url(id), { method: 'PUT', body: JSON.stringify(v) }); if (!r.ok) throw new Error('The picture did not save. Check your wifi and try again.');
-  got['img:' + id] = v; return { ref: 'img:' + id, w: b.width, h: b.height };
+  got['img:' + id] = v; const n = file.name?.match(/(?:^|\D)(\d{2})\s*x\s*(\d{1,2})(?!\d)/i), sq = n && Math.abs(n[1] / n[2] - b.width / b.height) < .12 ? +n[1] : 0; // many maps say their size in the name, like Cave 30x20
+  return { ref: 'img:' + id, w: b.width, h: b.height, across: sq };
 }
 export const putPic = (id, v) => fetch(url(id), { method: 'PUT', body: JSON.stringify(v) });
