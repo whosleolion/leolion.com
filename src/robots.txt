@@ -5,6 +5,8 @@ User-agent: *
 Allow: /
 # Duat campaign catalogs are private quickrefs: keep them out of search results.
 Disallow: /duat/
+# Art for a family game, credited there: keep it out of image search.
+Disallow: /christmas26/battle/art/
 
 # If you do not want AI bots to crawl your site, remove the # from the following lines:
 #User-agent: AI2Bot

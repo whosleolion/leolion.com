@@ -15,13 +15,13 @@ svg{flex:1;min-height:0;width:100%;display:block}
 #splash{position:fixed;inset:32% 0 auto;background:#c4161c;padding:4vh 3vw;text-align:center;animation:sp .35s cubic-bezier(.2,.8,.2,1)}#splash h2{font-size:11vh}#splash p{margin:1.6vh 0 0;font-size:4.4vh}@keyframes sp{from{transform:translateX(-100%)}}
 #title{position:fixed;inset:0;background:#c4161c;display:grid;place-content:center;gap:5vh;padding:0 6vw}#title h1{font-size:min(17vh,10.5vw)}#title p{margin:0;font-size:4.6vh}
 .party{display:flex;gap:1.4vw}.party i{width:9vh;height:9vh;border-radius:50%;border:.8vh solid #fff}
-#pics{position:fixed;right:2vw;bottom:2.4vh;padding:1.2vh 1.4vw;border:2px solid #fff;border-radius:12px;font-size:2.4vh;cursor:pointer}#pics[hidden]{display:none}#pics input{position:absolute;inset:0;opacity:0;cursor:pointer}#pics:focus-within{outline:3px solid #fff;outline-offset:3px}
+#cr{position:fixed;right:2vw;bottom:2vh;margin:0;font-size:2vh}#cr a{color:inherit}#cr[hidden]{display:none}
 body.alert #hud{background:#c4161c}
 </style></head><body>
 <div id="hud"><b id="lf"></b><div id="mid"></div><b id="rt"></b></div><svg id="b" role="img" aria-label="Battle map"></svg>
 <div id="splash" hidden aria-live="polite"><h2></h2><p></p></div>
 <div id="title"><h1>Christmas<br>Guardians</h1><p>Pick your color at leolion.com/christmas26</p><div class="party"></div></div>
-<label id="pics" hidden>Add the art file<input type="file" accept="image/*,.json,application/json" multiple></label>
+<p id="cr">Maps and tokens by <a href="https://2minutetabletop.com/">2-Minute Tabletop</a> (https://2minutetabletop.com/)</p>
 <script type="module">
 import { openStore } from '/building/convoy/js/store.js';
 import { HEROES, toks, size, W, H } from '/christmas26/battle/rules.js';
@@ -43,10 +43,9 @@ function show() {
   fx = s.fx?.n; sp = s.splash?.n; first = false;
 }
 store.onChange(show); show();
-// map pictures: the button on the title screen, or drop the files anywhere. Press M to change them later.
-let have = {}; const pics = p => { have = p; draw.art(p); show(); button(); }, button = () => { $('pics').hidden = !!(have.sleigh && have.machine) || (store.state.scene || 'title') !== 'title'; }, take = f => f.length && add([...f]).then(pics);
-store.onChange(button); art().then(pics); $('pics').lastChild.onchange = e => take(e.target.files);
-addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); take(e.dataTransfer.files); }); addEventListener('keydown', e => { if (e.key === 'm') $('pics').lastChild.click(); });
+const pics = p => { draw.art(p); show(); }, credit = () => { $('cr').hidden = (store.state.scene || 'title') !== 'title'; };
+store.onChange(credit); credit(); art().then(pics);
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); add([...e.dataTransfer.files]).then(pics); });
 navigator.wakeLock?.request('screen').catch(() => {});
 document.addEventListener('dblclick', () => document.documentElement.requestFullscreen?.());
 </script></body></html>

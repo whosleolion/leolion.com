@@ -1,7 +1,8 @@
 import { HEROES } from './rules.js';
-// Optional pictures for the maps and pieces. They stay in this browser and are never uploaded.
+// Pictures for the maps and pieces come from the art folder. Dropping a file on the TV page swaps one on that device only.
 // Takes one art file (JSON: board part name to base64 picture) or loose pictures: a file named after a piece
 // (boss.png, prickler.png, red.png, santa.png for the sleigh) replaces it; otherwise the dark one is the machine, the light one the desert.
+const HAVE = Object.fromEntries([...['sleigh', 'machine'].map(k => [k, `${k}.jpg`]), ...['boss', 'prickler', 'imp', 'fright', 'fiend', 'guard', 'elf', ...HEROES.map(h => h.id)].map(k => [k, `${k}.png`])].map(([k, f]) => [k, `/christmas26/battle/art/${f}`]));
 const PARTS = ['santa', 'boss', 'prickler', 'imp', 'fright', 'fiend', 'guard', 'elf', ...HEROES.map(h => h.id)];
 const TOP = { sleigh: .10, machine: .09 };
 const db = () => new Promise((y, n) => { const q = indexedDB.open('xmas-maps', 1); q.onupgradeneeded = () => q.result.createObjectStore('m'); q.onsuccess = () => y(q.result); q.onerror = () => n(q.error); });
@@ -10,7 +11,7 @@ let made = {};
 export async function art() {
   Object.values(made).forEach(u => URL.revokeObjectURL(u)); const o = {};
   try { for (const m of await ask('readonly', s => s.getAllKeys())) { const b = await ask('readonly', s => s.get(m)); o[m] = URL.createObjectURL(new Blob([b], { type: new Uint8Array(b)[0] === 0x89 ? 'image/png' : 'image/jpeg' })); } } catch { /* private window: no saved pictures */ }
-  return made = o;
+  made = o; return { ...HAVE, ...o };
 }
 const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 export async function add(files) {

@@ -1,5 +1,5 @@
 // Headless check of the battle: a GM phone and a TV sharing a stand-in database.
-// NODE_PATH=$(npm root -g) node tools/christmas26/playtest.mjs [screenshot folder] [folder of map pictures]
+// NODE_PATH=$(npm root -g) node tools/christmas26/playtest.mjs [screenshot folder]
 import { createRequire } from 'node:module'; import assert from 'node:assert';
 import { start } from '../convoy/mock-rtdb.mjs';
 const { chromium, devices } = createRequire(import.meta.url)('playwright'), out = process.argv[2], port = 9126;
@@ -41,6 +41,6 @@ Object.assign(G.tok.blue, { m: 'machine', x: 8, y: 6 }); G.tok.b = { k: 'foe', t
 await a('tab:Goals'); await a('off:core'); await a('phase'); await wait(150); assert.match(await gm.locator('#log').innerText(), /vent burns Blue/); await a('run'); await wait(150); assert.match(await gm.locator('#log').innerText(), /breathes fire/); await shot(gm, 'g-log');
 await a('phase'); await a('phase'); await a('phase'); await wait(200); s = await st(); assert.equal(s.tok.blue.m, 'sleigh'); assert.ok(!s.blow); assert.equal(s.round, 6);
 await a('tab:Foes'); const hp0 = s.tok.b.hp; await a('hurt:b,10'); await wait(150); assert.equal((await st()).tok.b.hp, hp0 - 5);
-// map pictures load from this computer
-if (process.argv[3]) { const fs = await import('node:fs'); await tv.setInputFiles('#pics input', fs.readdirSync(process.argv[3]).map(f => process.argv[3] + '/' + f)); await wait(1500); await shot(tv, 'p-sleigh'); await a('scene:machine'); await wait(900); await shot(tv, 'p-machine'); await tv.reload(); await wait(1200); assert.equal(await tv.locator('#b image').count(), 1); }
+// art: both maps and every piece have a picture that loads
+for (const m of ['sleigh', 'machine']) { await a('scene:' + m); await wait(900); await shot(tv, 'p-' + m); const im = await tv.locator('#b image').evaluateAll(e => Promise.all(e.map(i => fetch(i.getAttribute('href')).then(r => r.ok)))); assert.ok(im.length && im.every(Boolean)); }
 assert.deepEqual(errs, []); console.log('ok'); await b.close(); srv.closeAllConnections?.(); srv.close();

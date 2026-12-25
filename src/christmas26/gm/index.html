@@ -31,7 +31,7 @@ input{width:100%;min-height:44px;border:1.5px solid var(--soft);border-radius:10
 import { openStore } from '/building/convoy/js/store.js';
 import * as R from '/christmas26/battle/rules.js';
 import { board } from '/christmas26/battle/board.js';
-import { art, add } from '/christmas26/battle/art.js';
+import { art } from '/christmas26/battle/art.js';
 const $ = i => document.getElementById(i), store = openStore('xmas26'), svg = $('b'), draw = board(svg, false), LVL = [1, 3, 5];
 let sel = null, tab = 'Waves', undo = [], zoom = 1, setup = false, pick = { who: new Set(R.HEROES.map(h => h.id)), lv: 3 }, drag = null, lastLog = [];
 const S = () => store.state, l = () => R.LV[S().level], here = () => S().scene === 'machine' ? 'machine' : 'sleigh', T = id => S().tok?.[id] && { id, ...S().tok[id] };
@@ -140,7 +140,7 @@ const TABS = {
     <h3>Alarm: ${s.alarm || 0} of 3</h3><div class="r">${btn('-1', 'alarm:-1')}${btn('+1', 'alarm:1', 'go')}</div>`;
   },
   Setup(s) {
-    return `<h2>Level</h2><div class="r">${LVL.map(v => btn(v, 'level:' + v, '', `aria-pressed="${s.level === v}"`)).join('')}</div><p class="s">New enemies use this level. Ones already on the map stay as they are.</p><h3>Boss name on the TV</h3><div class="r"><input id="bn2" aria-label="Boss name" value="${esc(s.bossName || '')}">${btn('Save', 'name', '', 'style="flex:none"')}</div><h3>Big message on the TV</h3><div class="r"><input id="say" aria-label="Message">${btn('Show', 'say', '', 'style="flex:none"')}</div><h3>Art on this phone</h3><p class="s">Optional. Choose the same art file you gave the TV.</p><input type="file" id="mp" accept="image/*,.json,application/json" multiple aria-label="Art file"><h3>Start over</h3><button data-a="setup">New battle</button>`;
+    return `<h2>Level</h2><div class="r">${LVL.map(v => btn(v, 'level:' + v, '', `aria-pressed="${s.level === v}"`)).join('')}</div><p class="s">New enemies use this level. Ones already on the map stay as they are.</p><h3>Boss name on the TV</h3><div class="r"><input id="bn2" aria-label="Boss name" value="${esc(s.bossName || '')}">${btn('Save', 'name', '', 'style="flex:none"')}</div><h3>Big message on the TV</h3><div class="r"><input id="say" aria-label="Message">${btn('Show', 'say', '', 'style="flex:none"')}</div><h3>Start over</h3><button data-a="setup">New battle</button><p class="s">Maps and tokens by <a href="https://2minutetabletop.com/" style="color:inherit">2-Minute Tabletop</a> (https://2minutetabletop.com/)</p>`;
   },
   Help: () => `<h2>Each round</h2><ul><li>All heroes go, in any order. Move their pieces and enter damage.</li><li>Tap End heroes' turn, then Run enemies. They move and roll attacks by themselves. Read out the hits and players lower their own HP.</li><li>Tap Next round.</li></ul>
   <h2>Sleigh</h2><ul><li>Enemies walk to the sleigh. Standing next to one stops it, except Dust Imps.</li><li>Loose stones are half speed for heroes. Rocks block movement.</li><li>Enemies at the sleigh hurt the Santa Clone's tank. They lose if it hits 0.</li><li>The engineer elf rolls a repair check each round: 10, 6 or 3 percent. Expect about 7 rounds to reach 50% and 15 to finish. Launch the boss at about 75%, whatever wave you are on.</li><li>At 50% the heroes jump to level 5. At 100% the sleigh can take off, and they win.</li></ul>
@@ -164,6 +164,5 @@ $('who').onclick = e => { const b = e.target.closest('[data-w]'); if (b) { pick.
 $('lvl').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { pick.lv = +b.dataset.l; render(); } };
 $('start').onclick = () => { if (S().scene) undo.push(JSON.stringify(S())); setup = false; sel = null; lastLog = []; tab = 'Waves'; store.replace(R.newGame(R.HEROES.map(h => h.id).filter(i => pick.who.has(i)), pick.lv, $('bn').value.trim())); };
 $('back').onclick = () => { setup = false; render(); };
-document.addEventListener('change', e => { if (e.target.id === 'mp') add([...e.target.files]).then(p => { draw.art(p); render(); }); });
 store.onChange(render); render(); art().then(p => { draw.art(p); render(); });
 </script></body></html>
