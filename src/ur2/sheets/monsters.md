@@ -114,3 +114,24 @@ Saves: Str +3, Dex +2, Con +2, Int -3, Wis +1, Cha -1
 
 ## Riding
 While Red rides, anything that would hit Comet hits Red instead. If Red drops to 0 HP, Comet drags them 60 ft away.
+
+===
+
+# Snow Horse
+HP: 19
+AC: 11
+Speed: 60 ft
+
+## Hooves (Action)
++6 to hit, 5 ft, 2d6+4 bludgeoning.
+
+## Riding
+White as a horse. A friend can ride. At 0 HP White turns back with the HP they had before.
+
+===
+
+# Flying Star
+Lasts: 1 minute
+
+## Hit (Gold's bonus action)
+Moves 20 ft and attacks. Level 5: +7 to hit, 1d8+4. Level 3: +5 to hit, 1d8+3.

@@ -21,6 +21,8 @@ const store = openStore('ur2-live'), S = () => store.state || {}, LN = { m: 'Map
 const X = '/christmas26/battle/art/', P = '/ur/packs/art/', T1 = (n, a, z = 1, w = 1, h = w) => ({ k: 't', n, a, z, w, h });
 const BUILT = [...[['Red', P + 'red'], ...['Green', 'White', 'Ice Blue', 'Violet', 'Brown', 'Gold', 'Silver'].map(n => n === 'Violet' ? [n, '/ur2/art/violet'] : [n.replace('Ice ', ''), X + n.toLowerCase().replace(' ', '-')])].map(([n, a]) => T1(n, a + '.png', 1.46)), T1('Red mounted', '/ur2/art/red-mounted.png', 3.2), T1('Comet', P + 'comet.png', 1.7), T1('Santa Clone', '/ur/packs/sleigh.svg', 1, 4, 2), T1('Engineer Elf', X + 'elf.png', 1.4), T1('Prickler', X + 'prickler.png', 1.32), T1('Dust Imp', X + 'imp.png', 1.24), T1('Cactus Fright', X + 'fright.png', 1.72), T1('Tin Guard', X + 'guard.png', 1.4), T1('Sand Fiend', X + 'fiend.png', 1.22, 2), T1('Krampus', P + 'boss.png', 1.4, 2),
   ...['Green box', 'Blue box', 'Red box', 'Gold box', 'Red round', 'Green round', 'Gold round'].map(n => T1(n + ' gift', `/ur2/art/gift-${n.toLowerCase().replace(' ', '-')}.png`)),
+  // things the heroes' powers put on the board, then toys for whatever Green builds. u: goes down under the other pieces
+  ...[['Flying Star', 1], ['Wind-Up Owl', 1], ['Magic Hat', 1], ['Snow Horse', 2], ['Toy Train', 2], ['Block Golem', 2], ['Teddy Bear', 1], ['Jack in the Box', 1], ['Ribbon Web', 4, 1], ['Icy Vines', 4, 1], ['Icicles', 8, 1], ['Blizzard', 16, 1], ['Angel Choir', 7, 1]].map(([n, w, u]) => ({ ...T1(n, `/ur2/art/${n.toLowerCase().replace(/ /g, '-')}.png`, 1, w), ...(u ? { u } : {}) })),
   ...[['Red dot', '#c4161c'], ['Blue dot', '#1f3fbf'], ['Green dot', '#0b6b3a'], ['Gold dot', '#c99700'], ['White dot', '#e8ebef'], ['Black dot', '#2a2e35']].map(([n, c]) => ({ k: 't', n, c, w: 1, h: 1 })),
   { k: 'm', n: 'Desert', a: X + 'sleigh.jpg', w: 24, h: 12 }, { k: 'm', n: 'Clock machine', a: X + 'machine.jpg', w: 24, h: 12 }].map(o => ({ ...o, id: 'b-' + o.n.toLowerCase().replace(/ /g, '-') }));
 // the monsters come with health, armor and a stat block, all from one text file in the same format as the character sheets
@@ -136,7 +138,7 @@ function place(o, x, y) {
   const b = B(); if (!b) return; [x, y] = x == null ? middle() : [x, y]; const id = uid();
   if (layer === 'm' && o.k === 'm' && !pieces().some(t => t.l === 'm')) return put({ [`tk/${id}`]: { b: at(), l: 'm', a: o.a, x: 0, y: 0, w: o.w, h: o.h, k: 1, o: 1 }, [`bd/${at()}/w`]: Math.max(1, Math.round(o.w)), [`bd/${at()}/h`]: Math.max(1, Math.round(o.h)) });
   let px = cell(x - o.w / 2, o.w), py = cell(y - o.h / 2, o.h); const l = pieces(); for (let i = 0; i < 40 && l.some(t => t.l === layer && t.x === px && t.y === py); i++) px += 1;
-  put({ [`tk/${id}`]: { b: at(), l: layer, ...(o.a ? { a: o.a } : { c: o.c }), ...(o.z && o.z !== 1 ? { z: o.z } : {}), x: px, y: py, w: o.w, h: o.h, o: top(layer), ...(o.mt ? { mt: o.mt } : {}), ...(o.tx ? { tx: o.tx } : {}) } }); sel = new Set([id]); render();
+  put({ [`tk/${id}`]: { b: at(), l: layer, ...(o.a ? { a: o.a } : { c: o.c }), ...(o.z && o.z !== 1 ? { z: o.z } : {}), x: px, y: py, w: o.w, h: o.h, o: o.u ? Math.min(0, ...l.filter(t => t.l === layer).map(t => t.o || 0)) - 1 : top(layer), ...(o.mt ? { mt: o.mt } : {}), ...(o.tx ? { tx: o.tx } : {}) } }); sel = new Set([id]); render();
 }
 async function take(files, e, only) {
   const l = [...files].filter(f => /^image\//.test(f.type)); if (!l.length) return toast('That is not a picture. Use a PNG, JPG or WebP.'); const map = layer === 'm', p = e ? spot(e) : null; let i = 0;
@@ -285,7 +287,7 @@ function news() {
   seen = { ping: s.ping?.n, rule: s.rule?.n, dice: s.dice?.n }; first = false;
 }
 let code; function qrUI() { const q = S().qr; $('qr').hidden = !q; if (!q) return; if (!code) return void import('./qr.js').then(m => { code = m.code; qrUI(); }); const u = `${location.host}/ur2/lobby/#${q.l}`, h = `<h1>${esc(q.n)}</h1>${code(`${location.protocol}//${u}`)}<p>${esc(u)}</p>`; if ($('qr')._h !== h) $('qr').innerHTML = $('qr')._h = h; }
-function tvUI() { qrUI(); $('title').hidden = !!B(); const l = pieces(); $('cr').textContent = !B() ? 'Built-in maps and tokens by 2-Minute Tabletop (https://2minutetabletop.com/)' : ''; news(l); }
+function tvUI() { qrUI(); $('title').hidden = !!B(); const l = pieces(); $('cr').textContent = !B() ? 'Built-in maps and tokens by 2-Minute Tabletop (https://2minutetabletop.com/). Some tokens adapted from OpenMoji (https://openmoji.org/, CC BY-SA 4.0)' : ''; news(l); }
 let box, d1, d2; const load = () => box ??= import('/ur/js/dice3d.js').then(m => document.fonts.load('800 60px Anybody').catch(() => {}).then(() => m.dicebox(document.querySelector('#throw canvas')))).catch(() => null);
 async function show3d(D) {
   const el = $('throw'), sum = $('sum'); clearTimeout(d1); clearTimeout(d2); sum.classList.remove('on'); sum.replaceChildren(); const b = await Promise.race([load(), new Promise(r => setTimeout(r, 2500, null))]); if (S().dice?.n !== D.n) return; el.classList.add('on'); let r = { ms: 0 }; try { r = b?.roll(D.g || [], matchMedia('(prefers-reduced-motion:reduce)').matches) || r; } catch { /* the total still shows */ }

@@ -7,7 +7,7 @@
 import { openStore } from '/building/convoy/js/store.js'; import { pic, upload } from '/ur/js/data.js'; import { parse, key, fact, num, split } from './sheet.js';
 const $ = i => document.getElementById(i), GM = document.body.dataset.role === 'gm', app = $('app'), pop = $('pop'), store = openStore('ur2-sheets'), S = () => store.state || {}, Q = location.search;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), lab = t => `aria-label="${esc(t)}" title="${esc(t)}"`, btn = (t, a, c = '', x = '') => `<button type="button" class="${c}" data-a="${esc(a)}" ${x}>${t}</button>`;
-const IC = { back: '<path d="M15 5l-7 7 7 7"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M12 12h.01"/>', plus: '<path d="M12 5v14M5 12h14"/>' }, I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const IC = { back: '<path d="M15 5l-7 7 7 7"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', plus: '<path d="M12 5v14M5 12h14"/>' }, I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const FILES = { 'level-3': 'Level 3', 'level-5': 'Level 5' }, file = {}; let draft = null, open = null, tt;
 const toast = (h, ms = 3000) => { const e = $('toast'); e.textContent = h; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, ms); };
 async function put(u) { const r = await store.update(u); if (!r.ok) toast('That did not save. Check your wifi.'); return r.ok; }
@@ -47,7 +47,7 @@ function sheetBody(l, h) {
 }
 function sheetView(l, id) {
   const h = one(l, id); if (!h) return FILES[l] && file[l] === undefined ? '<p class="w s">Loading...</p>' : `<div class="w none"><h1>No sheet here</h1>${btn('Back to the lobby', 'to:' + l, 'go')}</div>`;
-  const p = pic(fact(h.s, 'Picture'), render); return `<header class="hd" ${paint(h.s)}><div class="w">${btn(I('back'), 'to:' + l, 'sq', lab('Everyone'))}${p ? `<img src="${esc(p)}" alt="">` : ''}<h1>${esc(h.s.n)}</h1>${GM ? '' : btn(I('dice'), 'table', 'sq', lab('The table and dice'))}${btn(I('edit'), 'edit', 'sq', lab('Edit as text'))}</div></header><div ${paint(h.s)}>${sheetBody(l, h)}</div>`;
+  const p = pic(fact(h.s, 'Picture'), render); return `<header class="hd" ${paint(h.s)}><div class="w">${btn(I('back'), 'to:' + l, 'sq', lab('Everyone'))}${p ? `<img src="${esc(p)}" alt="">` : ''}<h1>${esc(h.s.n)}</h1>${btn(I('edit'), 'edit', 'sq', lab('Edit as text'))}</div></header><div ${paint(h.s)}>${sheetBody(l, h)}</div>`;
 }
 /* ---------- markup mode ---------- */
 const HELP = `# Name
@@ -91,7 +91,7 @@ const spend = (k, d) => { const [l, id] = at(), h = one(l, id), n = h.s.pools[k]
 const start = (l, id, t) => { draft = { l, id, t }; was = ''; app.innerHTML = ''; if (at()[1] === id) render(); else go(l, id); scrollTo(0, 0); };
 const setText = t => { draft.t = $('tx').value = t; preview(); };
 const A = {
-  to(p) { go(p); }, table() { location.href = '/ur2/play/' + Q; }, gmtable() { location.href = '/ur2/' + Q; }, close, hpbox: hpBox, power(i) { open = { i: +i }; powerUI(); }, pool(k) { open = { k }; powerUI(); }, use(k) { spend(k, 1); if (open?.i != null) close(); }, unuse(k) { spend(k, -1); }, hp(d) { hit(+d); },
+  to(p) { go(p); }, gmtable() { location.href = '/ur2/' + Q; }, close, hpbox: hpBox, power(i) { open = { i: +i }; powerUI(); }, pool(k) { open = { k }; powerUI(); }, use(k) { spend(k, 1); if (open?.i != null) close(); }, unuse(k) { spend(k, -1); }, hp(d) { hit(+d); },
   refill() { ask('Refill all HP and uses?', 'Refill', 'refill2'); }, refill2() { const [l, id] = at(); close(); put({ [`use/${l}/${id}`]: null }); render(); },
   edit() { const [l, id] = at(); start(l, id, one(l, id).t); }, cancel() { const [l, id] = at(), fresh = !one(l, id); draft = null; was = ''; if (fresh) go(l); else render(); },
   async save() { const { l, id, t } = draft, h = one(l, id), u = {}; if (!t.trim()) return toast('The sheet is empty.'); if (t !== h?.t) { u[`sh/${l}/${id}/t`] = t; if (h) u[`sh/${l}/${id}/p`] = h.t; else Object.assign(u, { [`sh/${l}/${id}/o`]: Math.max(-1, ...sheets(l).map(q => q.o || 0)) + 1, [`sh/${l}/${id}/x`]: null }); if (!await put(u)) return; toast('Saved'); } draft = null; was = ''; render(); scrollTo(0, 0); },
