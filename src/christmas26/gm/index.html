@@ -19,14 +19,25 @@ input{width:100%;min-height:44px;border:1.5px solid var(--soft);border-radius:10
 .sb{border:1.5px solid var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0}.sb p{margin:3px 0}.foe{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;padding:6px 0;border-top:1px solid var(--fill)}.foe b{display:block}.foe>button{text-align:start;background:none;padding:0}.foe .r button{min-width:44px;flex:none}
 .sw{display:inline-block;width:18px;height:18px;border-radius:50%;margin-inline-end:7px;vertical-align:-3px;border:1px solid var(--soft)}
 #off{background:var(--red);color:#fff;padding:8px 12px;font-weight:600}ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
+#line,#keys,#tvb{display:none}
+/* laptop: map on the left, everything else beside it, nothing below the fold */
+@media(min-width:1000px){
+body:has(#play:not([hidden])){max-width:none;padding:0;overflow:hidden}
+#play{display:grid;height:100dvh;grid-template-columns:minmax(0,min(100vw - 410px,(100dvh - 236px)*2)) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}
+#top{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;border-bottom:1px solid var(--fill)}#scenes button{flex:none;padding-inline:20px}#tab ul+h2{margin-top:18px}#turn{padding-top:8px!important;justify-content:flex-end}#turn button{flex:0 1 300px}#turn small{display:inline;margin-inline-start:8px}
+#tvb{display:block;margin:8px 12px 8px 0}#mw,#bar,#foot{grid-column:1}#foot{overflow:auto;padding-bottom:10px}#side{grid-column:2;grid-row:2/5;overflow:auto;border-left:1px solid var(--fill);padding:4px 0 20px}
+#line{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px}#line button{min-height:34px;padding:4px 10px;font-size:14px}#line .did{opacity:.5}#line span{font-weight:400;margin-inline-start:6px}
+#keys{display:block;margin:8px 12px}[data-k]::after{content:attr(data-k);display:inline-block;min-width:18px;margin-inline-start:7px;padding:0 4px;border:1px solid;border-radius:5px;font-size:12px;line-height:17px;font-weight:600;text-align:center;opacity:.75}
+}
+@media(hover:hover){button:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--soft)}}
 @media(prefers-reduced-motion:reduce){#b .sel .in{animation:none}}
 </style></head><body>
 <div id="off" hidden>Not connected. Check your wifi: changes may not reach the TV.</div>
 <div id="setup" class="p g" hidden><h1>New battle</h1><h2>Who is playing?</h2><div id="who" class="r wrap"></div><h2>Level</h2><div id="lvl" class="r"></div>
 <label for="bn"><h2>Boss name on the TV</h2></label><input id="bn" autocomplete="off" placeholder="Leave empty to hide it"><p class="s">You can add the name later for a reveal.</p><button class="go" id="start">Start</button><button id="back">Back to the battle</button></div>
-<div id="play" hidden><div id="top"><div class="r p" id="scenes"></div><div class="r p" id="turn" style="padding-top:0"></div></div>
-<div id="mw"><svg id="b" aria-label="Map"></svg></div><div class="r p"><span class="s" style="flex:1" id="tip">Drag a piece, or tap it and tap a square.</span><button id="zo" style="flex:none">Zoom</button><button id="un" style="flex:none">Undo</button></div>
-<div id="log" hidden aria-live="polite"></div><div id="sel" hidden></div><div class="r p" id="tabs"></div><div class="p" id="tab"></div></div>
+<div id="play" hidden><div id="top"><div class="r p" id="scenes"></div><div class="r p" id="turn" style="padding-top:0"></div><button id="tvb">Open the TV map</button></div>
+<div id="mw"><svg id="b" aria-label="Map"></svg></div><div class="r p" id="bar"><span class="s" style="flex:1" id="tip">Drag a piece, or tap it and tap a square.</span><button id="zo" style="flex:none">Zoom</button><button id="un" data-k="Z" style="flex:none">Undo</button></div>
+<div id="foot"><div id="line"></div><div id="log" hidden aria-live="polite"></div><p id="keys" class="s">Arrow keys move the selected piece. Letters on the buttons press them. Comma and period step through the enemies. Esc closes a piece.</p></div><div id="side"><div id="sel" hidden></div><div class="r p" id="tabs"></div><div class="p" id="tab"></div></div></div>
 <script type="module">
 import { openStore } from '/building/convoy/js/store.js';
 import * as R from '/christmas26/battle/rules.js';
@@ -123,7 +134,7 @@ const A = {
     const r = R.die(6), g = r < 3 ? ['Hot cocoa', `Heal ${R.roll([2, 4, 2])}`] : r < 5 ? ['Lucky star', 'Advantage on your next attack'] : r < 6 ? ['Ornament bomb', `${R.roll([3, 6, 0])} damage to all within 10 ft of a target`] : ['Batteries', 'Get one used power back'];
     sel = null; lastLog = [`${g[0]}: ${g[1]}.`]; act({ [`tok/${id}`]: null, ...splash(...g) });
   },
-  close() { sel = null; render(); }, del(id) { sel = null; act({ [`tok/${id}`]: null }); }, hide(id) { act({ [`tok/${id}/hid`]: T(id).hid ? null : true }); },
+  close() { sel = null; aim(); render(); }, del(id) { sel = null; act({ [`tok/${id}`]: null }); }, hide(id) { act({ [`tok/${id}/hid`]: T(id).hid ? null : true }); },
   down(id) { act({ [`tok/${id}/down`]: T(id).down ? null : true }); },
   go(id) { const t = T(id), m = t.m === 'machine' ? 'sleigh' : 'machine', [a, b] = R.START[m][0], [x, y] = R.place(S(), m, a, b); act({ [`tok/${id}/m`]: m, [`tok/${id}/x`]: x, [`tok/${id}/y`]: y }); },
 
@@ -136,7 +147,26 @@ const A = {
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) { const [k, ...v] = b.dataset.a.split(':'); A[k](v.join(':')); } });
 $('un').onclick = () => { const p = undo.pop(); if (p) { lastLog = []; store.replace(JSON.parse(p)); } };
-$('zo').onclick = () => { zoom = (zoom + 1) % 3; svg.style.setProperty('--z', ['100%', '175%', '260%'][zoom]); };
+const wide = matchMedia('(min-width:1000px)'), size = () => svg.style.setProperty('--z', ['100%', '175%', '260%'][zoom]);
+$('zo').onclick = () => { zoom = (zoom + 1) % 3; size(); }; wide.onchange = () => { zoom = wide.matches ? 0 : 1; size(); if (S().scene) render(); }; zoom = wide.matches ? 0 : 1; size();
+$('tvb').onclick = () => open('/christmas26/battle/' + location.search, 'xmas-tv');
+// laptop keys: every letter sits on the button it presses, so the page and the keyboard cannot disagree
+const KEYS = [['[data-a="phase"]', 'N'], ['[data-a="run"]', 'R'], ['[data-a^="tank:"]', 'T'], ['[data-a^="done:"]', 'D'], ['[data-a^="auto1:"]', 'P'], ['[data-a="mode"]', 'A'], ['[data-a="verb:fire"]', 'F'], ['[data-a^="breath:"]', 'B'], ['[data-a="verb:chain"]', 'C'], ['[data-a="verb:opp"]', 'O'], ['[data-a^="sprout:"]', 'S'], ['#log [data-a^="lg:"]', 'V']];
+function keys() {
+  document.querySelectorAll('[data-k]').forEach(b => { if (b.id !== 'un') delete b.dataset.k; });
+  for (const [q, k] of KEYS) { const b = document.querySelector(q); if (b) b.dataset.k = k; }
+  document.querySelectorAll('#sel [data-a^="hero:"],#sel [data-a^="opp:"]').forEach((b, i) => b.dataset.k = i + 1);
+}
+const near = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+document.addEventListener('keydown', e => {
+  if (!wide.matches || $('play').hidden || e.altKey || /INPUT|SELECT/.test(e.target.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() !== 'z') return;
+  const t = sel && T(sel);
+  if (near[e.key]) { if (!t) return; e.preventDefault(); return move(sel, t.x + near[e.key][0], t.y + near[e.key][1]); }
+  if (e.key === 'Escape' && t) { verb = ''; mode = 0; return A.close(); }
+  if (e.key === ',' || e.key === '.') { const f = R.toks(S()).filter(q => q.k === 'foe' && q.m === here()), i = f.findIndex(q => q.id === sel); if (f.length) { const n = f[(i + (e.key === '.' ? 1 : i < 0 ? 0 : -1) + f.length) % f.length].id; if (n !== sel) { mode = 0; verb = ''; A.sel(n); } } return; }
+  if (e.repeat) return; const b = document.querySelector(`[data-k="${e.key.toUpperCase().replace(/["\\]/g, '')}"]`); if (b && !b.disabled) { e.preventDefault(); b.click(); }
+});
 // pieces: drag, or tap then tap a square
 const at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x / 100, p.y / 100]; };
 svg.addEventListener('pointerdown', e => { const g = e.target.closest('.tks>g'); if (!g) return; const t = T(g.dataset.id), [x, y] = at(e); drag = { id: t.id, g, dx: x - t.x, dy: y - t.y, sx: e.clientX, sy: e.clientY, on: false }; svg.setPointerCapture(e.pointerId); });
@@ -192,7 +222,7 @@ const TABS = {
   Setup(s) {
     return `<h2>Level</h2><div class="r">${LVL.map(v => btn(v, 'level:' + v, '', `aria-pressed="${s.level === v}"`)).join('')}</div><p class="s">New enemies use this level. Ones already on the map stay as they are.</p><h3>Enemy rolls on the TV</h3><div class="r">${btn(s.hideRolls ? 'Hidden: only you see them' : 'Shown to everyone', 'rolls', '', `aria-pressed="${!s.hideRolls}"`)}</div><p class="s">Each roll shows the d20, the bonus and the armor class it had to beat.</p><h3>Boss name on the TV</h3><div class="r"><input id="bn2" aria-label="Boss name" value="${esc(s.bossName || '')}">${btn('Save', 'name', '', 'style="flex:none"')}</div><h3>Big message on the TV</h3><div class="r"><input id="say" aria-label="Message">${btn('Show', 'say', '', 'style="flex:none"')}</div><h3>Start over</h3><button data-a="setup">New battle</button><p class="s">Maps and tokens by <a href="https://2minutetabletop.com/" style="color:inherit">2-Minute Tabletop</a> (https://2minutetabletop.com/)</p>`;
   },
-  Help: () => `<h2>Each round</h2><ul><li>All heroes go, in any order. Move their pieces and enter damage.</li><li>Tap End heroes' turn. Now you play the enemies, one at a time: drag it, then tap who it attacks. The phone rolls a real d20, adds the enemy's bonus and compares it to the hero's AC. The roll shows on your phone and on the TV. Players lower their own HP.</li><li>You have the last word. If a hero blocks or you just disagree, tap Make it a miss or Make it a hit under the roll. Undo takes back anything.</li><li>Any time, even on the heroes' turn: tap an enemy, then Attack a hero. That covers a hero walking away from it.</li><li>Tap any enemy to change the order. Play it for me and Play the rest for me are there if you want a quick turn.</li><li>Tap Next round.</li></ul>
+  Help: () => `${wide.matches ? `<h2>GM and TV from one laptop</h2><ul><li>Tap Open the TV map at the top right. Drag that tab out into its own window.</li><li>In that window, open Chrome's menu and choose Cast, then your TV, then Cast tab. Cast the map, not this page.</li><li>Leave the map window open, and come back here to play.</li></ul>` : ''}<h2>Each round</h2><ul><li>All heroes go, in any order. Move their pieces and enter damage.</li><li>Tap End heroes' turn. Now you play the enemies, one at a time: drag it, then tap who it attacks. The phone rolls a real d20, adds the enemy's bonus and compares it to the hero's AC. The roll shows on your phone and on the TV. Players lower their own HP.</li><li>You have the last word. If a hero blocks or you just disagree, tap Make it a miss or Make it a hit under the roll. Undo takes back anything.</li><li>Any time, even on the heroes' turn: tap an enemy, then Attack a hero. That covers a hero walking away from it.</li><li>Tap any enemy to change the order. Play it for me and Play the rest for me are there if you want a quick turn.</li><li>Tap Next round.</li></ul>
   <h2>Sleigh</h2><ul><li>Enemies walk to the sleigh. Standing next to one stops it, except Dust Imps.</li><li>Loose stones are half speed for heroes. Rocks block movement.</li><li>Enemies at the sleigh attack the Santa Clone's tank, AC ${R.TANK_AC}. The heroes lose if it hits 0.</li><li>The engineer elf rolls a repair check each round: 10, 6 or 3 percent. Expect about 7 rounds to reach 50% and 15 to finish. Launch the boss at about 75%, whatever wave you are on.</li><li>At 50% the heroes jump to level 5. At 100% the sleigh can take off, and they win.</li></ul>
   <h2>Machine</h2><ul><li>After wave 2 the ground opens near the sleigh. Send 2 or 3 heroes: tap a hero, then Send to the machine.</li><li>Both maps play in the same round. Switch the TV between them with the buttons at the top.</li><li>Next to a station, use an action and beat DC ${R.DC[l()]} with any skill that makes sense. Tap Switch off or Failed in Goals. A fail adds 1 alarm, and they can try again.</li><li>The phone tells you when a hero is in a guard's light or on a hot vent. At 3 alarm the guards hunt by themselves.</li><li>The big clock turns after every round and carries everyone on it.</li><li>To jump a gap between walkways: DC ${R.DC[l()]} Athletics or Acrobatics. A fail costs 1d6 and they stay put.</li><li>When the Core is off, everyone inside has until the end of the next round to reach the hatch.</li></ul>
   <h2>What players do</h2><ul><li>Roll their own attacks, saves and checks.</li><li>Lower their own HP when you read out a hit.</li><li>Tell you their damage. The phone handles the boss's shield. For fire or cold, use the button next to Hit it.</li></ul>`
@@ -207,8 +237,10 @@ function render() {
   if (!drag) { draw(s, here(), sel); const f = sel && T(sel); draw.reach(f && todo(f, s) ? R.reach(s, f, s.from?.[sel] || [f.x, f.y]) : []); } $('un').disabled = !undo.length;
   if (document.activeElement?.id !== 'dn' || $('sel').dataset.id !== sel) { selPanel(); $('sel').dataset.id = sel || ''; }
   $('log').hidden = !lastLog.length; $('log').innerHTML = lastLog.map((e, i) => `<div class="r"><p style="flex:1">${esc(e.t || e)}</p>${e.b ? btn(e.b[0], 'lg:' + i, 'go', 'style="flex:none"') : ''}</div>`).join('');
+  $('line').innerHTML = !wide.matches ? '' : R.toks(s).filter(t => t.k === 'foe' && t.m === here()).map(t => btn(`${esc(R.name(t, s))}<span>${t.hp} HP</span>`, 'sel:' + t.id, s.phase === 'foes' && t.act === s.round ? 'did' : '', `aria-pressed="${sel === t.id}"`)).join('');
   $('tabs').innerHTML = Object.keys(TABS).map(t => btn(t, 'tab:' + t, '', `aria-pressed="${t === tab}"`)).join('');
   if (!($('tab').contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) $('tab').innerHTML = TABS[tab](s);
+  keys();
 }
 $('who').onclick = e => { const b = e.target.closest('[data-w]'); if (b) { pick.who.has(b.dataset.w) ? pick.who.delete(b.dataset.w) : pick.who.add(b.dataset.w); render(); } };
 $('lvl').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { pick.lv = +b.dataset.l; render(); } };
