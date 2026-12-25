@@ -11,7 +11,7 @@ function zone(z, gm) {
   if (z.kind === 'push') return `<rect x="${X}" y="${Y}" width="${w}" height="${h}" fill="#f2c230" opacity=".12"/><g transform="translate(${c} ${d}) rotate(${Math.atan2(z.dy || 0, z.dx || 0) * 180 / Math.PI})" class="u-arrow"><path d="M-40 0H40M14 -26L40 0L14 26"/></g>` + label;
   const live = z.live !== false; return `<g opacity="${live ? .9 : .55}"><rect x="${X + 6}" y="${Y + 6}" width="${w - 12}" height="${h - 12}" rx="12" fill="${live ? '#7a1f08' : '#1b2027'}" opacity=".6"/><path d="${Array.from({ length: Math.round(z.h * 3) }, (_, i) => `M${X + 20} ${Y + 20 + i * 33}H${X + w - 20}`).join('')}" stroke="${live ? '#ff8a5c' : '#8a94a1'}" stroke-width="8" stroke-linecap="round"/></g>` + (z.w > 1 ? label : '');
 }
-function piece(s, t, o, w, h, tv, again) {
+function piece(s, t, o, w, h, tv, again, edit) {
   const src = pic(o.art, again), big = Math.max(w, h), z = o.zoom || (t.k === 'obj' ? 1 : 1.12), foe = t.k === 'foe', hero = t.k === 'hero', r = Math.min(w, h) * 44, bad = foe && t.hp <= t.max / 2, down = t.tag?.Down, W = w * U, H = h * U; let g = '';
   if (foe && o.aura) g += `<circle r="${(o.aura.ft / 5 + w / 2) * U}" fill="#ffd84d" opacity=".13" pointer-events="none"/>`; if (t.tag?.Shielded) g += `<circle r="${w * 58}" fill="#7fe3ff22" stroke="#7fe3ff" stroke-width="8"/>`;
   if (t.k === 'obj') {
@@ -19,6 +19,7 @@ function piece(s, t, o, w, h, tv, again) {
     else if (src) g += `<image href="${src}" x="${-W * z / 2}" y="${-H * z / 2}" width="${W * z}" height="${H * z}" ${down ? 'opacity=".35"' : ''}/>`;
     else if (o.kind === 'loot') g += `<g stroke="#17191d" stroke-width="4"><rect x="-26" y="-18" width="52" height="42" fill="#fff"/><rect x="-6" y="-18" width="12" height="42" fill="#c4161c"/><rect x="-32" y="-30" width="64" height="16" fill="#c4161c"/></g>`;
     else g += `<rect x="${-W / 2 + 5}" y="${-H / 2 + 5}" width="${W - 10}" height="${H - 10}" rx="14" fill="${esc(o.color || '#5c6773')}" stroke="#17191d" stroke-width="6"/><text y="11" text-anchor="middle" class="u-n">${esc(K.name(s, t))}</text>`;
+    if (o.kind === 'loot' && !tv && !edit) g += `<text y="${H / 2 + 14}" text-anchor="middle" class="u-s">${esc(K.inside(s, t).split(/[:.]/)[0])}</text>`;
   } else {
     if (src) g += `<image href="${src}" x="${-W * z / 2}" y="${-H * z / 2 - (z > 1.6 ? 12 : 0)}" width="${W * z}" height="${H * z}" ${down ? 'opacity=".35"' : ''}/>`;
     else g += `<circle r="${r}" fill="${esc(down ? '#777' : hue(o))}" stroke="#fff" stroke-width="${6 + big}"/><circle r="${r + 5}" fill="none" stroke="#17191d" stroke-width="4"/><text y="${r * .32}" text-anchor="middle" fill="${esc(hero && o.on || '#fff')}" class="u-i" style="font-size:${r * .86}px">${esc(hero && o.tagl || initials(o.n))}</text>`;
@@ -31,8 +32,8 @@ function piece(s, t, o, w, h, tv, again) {
 }
 const shape = A => { const r = A.ft / 5 * U, x = A.x * U, y = A.y * U, d = (A.a || 0) * 180 / Math.PI; return A.k === 'circle' ? `<circle cx="${x}" cy="${y}" r="${r}"/>` : A.k === 'cube' ? `<rect x="${x - r / 2}" y="${y - r / 2}" width="${r}" height="${r}"/>` : `<g transform="translate(${x} ${y}) rotate(${d})">${A.k === 'cone' ? `<path d="M0 0L${r} ${-r / 2}V${r / 2}Z"/>` : `<rect y="-50" width="${r}" height="100"/>`}</g>`; };
 export function board(svg, { tv = false, edit = false, whole = false } = {}) {
-  svg.innerHTML = '<g class="bg"></g><g class="zn"></g><g class="hl"></g><g class="ar"></g><g class="tks"></g><g class="fg"></g><g class="ov"></g>';
-  const [bg, zn, hl, ar, tk, fg, ov] = svg.children, els = {}; let shown, box = null, anim, args; const set = (g, h) => { if (g._h !== h) g.innerHTML = g._h = h; }, again = () => args && draw(...args);
+  svg.innerHTML = '<g class="bg"></g><g class="zn"></g><g class="hl"></g><g class="ar"></g><g class="tks"></g><g class="fg"></g><g class="am"></g><g class="sd"></g><g class="ov"></g>';
+  const [bg, zn, hl, ar, tk, fg, am, sd, ov] = svg.children, els = {}; let shown, box = null, anim, args; const set = (g, h) => { if (g._h !== h) g.innerHTML = g._h = h; }, again = () => args && draw(...args);
   const look = b => { if (box && box.join() === b.join()) return; const a = box; box = b; cancelAnimationFrame(anim); if (!a || !tv || matchMedia('(prefers-reduced-motion:reduce)').matches) return svg.setAttribute('viewBox', b.join(' ')); const t0 = performance.now(), go = t => { const p = Math.min(1, (t - t0) / 500), e = 1 - (1 - p) ** 3; svg.setAttribute('viewBox', a.map((v, i) => v + (b[i] - v) * e).join(' ')); if (p < 1) anim = requestAnimationFrame(go); }; anim = requestAnimationFrame(go); };
   function draw(s, m, sel, x = {}) {
     args = [s, m, sel, x]; const M = K.mapOf(s, m); if (!M) { svg.setAttribute('viewBox', '0 0 100 100'); for (const g of svg.children) set(g, ''); return; }
@@ -48,9 +49,13 @@ export function board(svg, { tv = false, edit = false, whole = false } = {}) {
       let g = els[t.id]; const o = K.def(s, t), [bw, bh] = K.dim(s, t), [w, h] = t.on ? [1, 1].map(() => K.own(s, t)) : [bw, bh]; if (!g) { g = els[t.id] = document.createElementNS(NS, 'g'); g.dataset.id = t.id; g.innerHTML = '<g class="in"></g>'; t.k === 'obj' ? tk.prepend(g) : tk.append(g); }
       // a rider sits up on its mount's back; the second one sits behind
       let lift = ''; if (t.on) { const n = sat[t.on] = (sat[t.on] || 0) + 1, M = els[t.on]; if (M && !(M.compareDocumentPosition(g) & 4)) tk.append(g); lift = ` translate(${(n === 1 ? 20 : -14) * bw}px,${-bh * 46 - (n - 1) * 14}px) scale(${w === bw ? .7 : 1})`; } else if (list.some(q => q.on === t.id && K.own(s, q) === w)) lift = ' scale(1.2)';
-      const html = (s.cur === t.id ? `<circle r="${w * 62 + 6}" fill="${t.k === 'hero' ? '#3b7bff33' : '#ff3b3033'}" stroke="${t.k === 'hero' ? '#3b7bff' : '#ff3b30'}" stroke-width="9"/>` : '') + piece(s, t, o, w, h, tv, again) + (t.id === sel ? `<rect x="${-w * 50 + 2}" y="${-h * 50 + 2}" width="${w * 100 - 4}" height="${h * 100 - 4}" rx="14" class="u-sel"/>` : '');
+      const html = (s.cur === t.id ? `<circle r="${w * 62 + 6}" fill="${t.k === 'hero' ? '#3b7bff33' : '#ff3b3033'}" stroke="${t.k === 'hero' ? '#3b7bff' : '#ff3b30'}" stroke-width="9"/>` : '') + piece(s, t, o, w, h, tv, again, edit) + (t.id === sel ? `<rect x="${-w * 50 + 2}" y="${-h * 50 + 2}" width="${w * 100 - 4}" height="${h * 100 - 4}" rx="14" class="u-sel"/>` : '');
       g.style.transform = `translate(${(t.x + bw / 2) * U}px,${(t.y + bh / 2) * U}px)${lift}`; g.style.opacity = t.hid ? .45 : !tv && !edit && t.k === 'foe' && (s.phase === 'foes' || (s.order === 'init' && K.turnOf(s) === K.keyOf(t))) && t.act === s.round ? .55 : 1; if (g._h !== html) g.firstChild.innerHTML = g._h = html;
     }
+    // who is attacking whom, while the GM is still deciding
+    const A = s.aim, p = A && list.find(t => t.id === A.f), q = A && list.find(t => t.id === A.t); set(am, p && q ? (() => { const [a, b] = [p, q].map(t => { const [w, h] = K.dim(s, t); return [(t.x + w / 2) * U, (t.y + h / 2) * U]; }), n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / n, (b[1] - a[1]) / n], z = Math.min(n * .3, 46), e = [b[0] - u[0] * z, b[1] - u[1] * z]; return `<path d="M${a[0] + u[0] * z} ${a[1] + u[1] * z}L${e}"/><path d="M${e[0] - u[0] * 30 - u[1] * 22} ${e[1] - u[1] * 30 + u[0] * 22}L${e}L${e[0] - u[0] * 30 + u[1] * 22} ${e[1] - u[1] * 30 - u[0] * 22}"/>`; })() : '');
+    // the saddle: a small horseshoe on a mount, only for the piece in hand. Tap it to get on or off.
+    const S = x.saddle, mt = S && list.find(t => t.id === S.id); set(sd, mt ? `<g data-a="${S.on ? 'off' : 'ride'}:${S.on ? S.who : S.who + ',' + S.id}" role="button" aria-label="${esc(S.label)}" transform="translate(${Math.max(30, mt.x * U - 4)} ${Math.max(30, mt.y * U - 8)})"><title>${esc(S.label)}</title><circle r="48" fill="transparent"/><circle r="27" fill="${S.on ? '#1f45b5' : '#fff'}" stroke="#17191d" stroke-width="4"/><path d="M-10 13C-20 -2 -12 -15 0 -15S20 -2 10 13" fill="none" stroke="${S.on ? '#fff' : '#17191d'}" stroke-width="7" stroke-linecap="round"/></g>` : '');
     for (const id in els) if (!live.has(id)) { const g = els[id]; delete els[id]; if (tv) { g.classList.add('die'); setTimeout(() => g.remove(), 700); } else g.remove(); }
   }
   // a walked path with its distance; kind is ok, far or no
@@ -65,7 +70,7 @@ export function board(svg, { tv = false, edit = false, whole = false } = {}) {
 export function hands(svg, draw, on) {
   let g = null; const spot = (d, x, y) => [Math.max(0, Math.min(svg.dataset.w - d.t.w, Math.round(x - d.dx))), Math.max(0, Math.min(svg.dataset.h - d.t.h, Math.round(y - d.dy)))];
   svg.addEventListener('pointerdown', e => {
-    if (e.button || (g && !e.isPrimary)) return; const q = !on.floorFirst?.() && e.target.closest('.tks>g'), [x, y] = draw.at(e), t = q && on.piece(q.dataset.id), b = { x, y, sx: e.clientX, sy: e.clientY };
+    if (e.button || (g && !e.isPrimary) || e.target.closest('.sd')) return; const q = !on.floorFirst?.() && e.target.closest('.tks>g'), [x, y] = draw.at(e), t = q && on.piece(q.dataset.id), b = { x, y, sx: e.clientX, sy: e.clientY };
     if (q && !t) { g = { ...b, id: q.dataset.id }; return; } if (!q && !on.wants?.(e)) { g = { ...b, tap: 1 }; return; }
     g = q ? { ...b, id: q.dataset.id, t, dx: x - t.x, dy: y - t.y, els: (on.group?.(q.dataset.id) || [q.dataset.id]).map(draw.el).filter(Boolean).map(el => [el, el.style.transform]) } : { ...b, floor: 1 }; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
   svg.addEventListener('pointermove', e => { if (!g) return; if (!g.on && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 7) return; g.on = true; const [x, y] = draw.at(e); if (g.floor) on.floor(g.x, g.y, x, y, false, e); else if (g.t) { for (const [el, b] of g.els) { el.classList.add('drag'); el.style.transform = `${b} translate(${(x - g.x) * U}px,${(y - g.y) * U}px)`; } on.drag?.(g.id, ...spot(g, x, y)); } });

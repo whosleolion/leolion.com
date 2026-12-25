@@ -74,9 +74,8 @@ const g1 = grid(); paint(X.PATCH, '~', g1); paint(X.WALLS.sleigh, '#', g1); for 
 const g2 = grid(); paint(X.WALLS.machine, '#', g2); for (const [x, y] of X.START.machine) g2[y][x] = 'H'; g2[8][21] = 'E';
 const cr = 'Maps and tokens by 2-Minute Tabletop (https://2minutetabletop.com/)', cells = g => g.map(r => r.join('')).join('');
 const map = [{ id: 'x-desert', n: 'Desert crash site', img: ART + 'sleigh.jpg', w: W, h: H, iw: W, ox: 0, oy: 0, grid: 'dark', cells: cells(g1), credit: cr }, { id: 'x-machine', n: 'Inside the clock machine', img: ART + 'machine.jpg', w: W, h: H, iw: W, ox: 0, oy: 0, grid: 'light', cells: cells(g2), credit: cr }];
-// the sleigh drawing, saved as a picture
-fs.writeFileSync(HERE + '/.board.mjs', read(SRC + '/christmas26/battle/board.js').replace("'./rules.js'", `'${SRC}/christmas26/battle/rules.js'`).replace('function sleighMap', 'export function sleighMap')); const { sleighMap } = await import(HERE + '/.board.mjs'); fs.rmSync(HERE + '/.board.mjs');
-const drawn = sleighMap({}, 1), S = X.SLEIGH; write('sleigh.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${S.x * 100} ${S.y * 100} ${S.w * 100} ${S.h * 100}" width="800" height="400">${drawn.slice(drawn.indexOf('<g class="sl">'))}</svg>`);
+// packs/sleigh.svg holds Leo's own sleigh picture, front to the right. Nothing here writes it.
+const S = X.SLEIGH;
 const station = (id, t, fx) => { const q = X.STATIONS.find(k => k.id === id); return { id, n: q.n, kind: 'switch', x: q.x, y: q.y, w: q.w, h: q.h, solid: 1, dc: 'DC 11 / 13 / 15 at level 1 / 3 / 5, any skill that makes sense', fail: 'alarm', say: q.n + ' off!', sub: t, fx }; };
 const loot = ['Hot cocoa: heal [[2d4+2]].', 'Hot cocoa: heal [[2d4+2]].', 'Lucky star: advantage on your next attack.', 'Lucky star: advantage on your next attack.', 'Ornament bomb: [[3d6]] damage to all within 10 ft of a target.', 'Batteries: get one used power back.'].join('\n'), gift = (i, x, y) => ({ id: 'gift' + i, n: 'Gift', kind: 'loot', x, y, w: 1, h: 1, look: 'gift', loot });
 const C = X.CLOCK, enc = [{ id: 'x-christmas', n: 'Christmas Guardians', title: 'Christmas Guardians', level: 3, order: 'sides', heroes: hero.map(h => h.id), goal: 'tank',
