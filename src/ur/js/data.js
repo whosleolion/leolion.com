@@ -17,7 +17,10 @@ const got = {}, asked = {}, idb = () => new Promise((y, n) => { const q = indexe
 const idbDo = async (m, f) => { const d = await idb(); return new Promise((y, n) => { const q = f(d.transaction('p', m).objectStore('p')); q.onsuccess = () => y(q.result); q.onerror = () => n(q.error); }); };
 const url = id => `${DB.replace(/\/+$/, '')}/convoy/ur-img-${id}.json`;
 export async function fetchPic(id) { let v; try { v = await idbDo('readonly', s => s.get(id)); } catch { /* private window */ } if (!v) { v = await (await fetch(url(id))).json(); if (v) idbDo('readwrite', s => s.put(v, id)).catch(() => {}); } return v; }
+// games saved before a picture was replaced still ask for the old one
+const NEW = { '/christmas26/battle/art/boss.png': '/ur/packs/art/boss.png' };
 export function pic(ref, again) {
+  ref = NEW[ref] || ref;
   if (!ref) return ''; if (!ref.startsWith('img:')) return /^(\/|https:\/\/)/.test(ref) ? ref : ''; if (got[ref]) return got[ref];
   (asked[ref] ||= []).push(again); if (asked[ref].length === 1) fetchPic(ref.slice(4)).then(v => { if (/^data:image\//.test(v || '')) got[ref] = v; for (const f of asked[ref]) f?.(); if (!got[ref]) setTimeout(() => delete asked[ref], 5000); else delete asked[ref]; }).catch(() => { delete asked[ref]; }); return '';
 }

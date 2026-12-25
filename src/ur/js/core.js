@@ -144,6 +144,8 @@ export const swings = (s, f) => { const x = s.mod?.multi?.[f.d]; return Math.min
 const used = (d, f, n) => { const t = d.tok[f.id]; t.used = { r: d.round, n: (t.used?.r === d.round ? t.used.n : 0) + n }; return t.used.n; };
 export const usedNow = (s, f) => f.used?.r === s.round ? f.used.n : 0;
 export function rollDmg(a, crit, adv) { const parts = (a.dmg || []).filter(q => q[2] !== 'adv' || adv).map(([e, ty]) => { const r = roll(e), x = crit ? roll(onlyDice(e)).tot : 0; return { v: r.tot + x, ty, e }; }); return { parts, tot: parts.reduce((n, p) => n + p.v, 0), t: parts.map(p => `${p.v}${p.ty ? ' ' + p.ty : ''}`).join(' + '), e: parts.map(p => p.e).join(' + ') }; }
+// enemy rolls stay on the GM's screen unless the table is set to show them
+const quiet = (d, f) => f?.k === 'foe' && !d.set?.foeRolls ? { gm: 1 } : {};
 // An attack in two halves, so the GM can stop between them: swing() rolls and changes nothing, strike() makes it happen.
 // own: a number rolled on a real d20.
 export function swing(s, fid, i, tid, mode = 0, own) {
@@ -154,15 +156,15 @@ export function swing(s, fid, i, tid, mode = 0, own) {
 export function strike(d, fid, i, tid, c, { hit = c.hit, n = c.dmg.tot, free1 } = {}) {
   const f = tok(d, fid), t = tok(d, tid), a = f && def(d, f).act[i]; if (!t || !a) return; const r = n === c.dmg.tot ? c.dmg : { parts: [{ v: n, ty: a.dmg?.[0]?.[1] || '' }], t: `${n}${a.dmg?.[0]?.[1] ? ' ' + a.dmg[0][1] : ''}` };
   const head = `${name(d, f)}, ${a.n} at ${name(d, t)}: ${c.t} ${plus(a.hit || 0)} = ${c.tot} vs AC ${c.A}.`; delete d.aim;
-  if (hit) { let took = 0; const hp0 = t.hp, id = say(d, `${head} ${c.crit ? 'Natural 20! Critical hit' : 'Hit'} for ${r.t}${r.e ? ` (${r.e})` : ''}.`); for (const p of r.parts) if (d.tok[tid]) took += land(d, tid, p.v, p.ty); d.log[id].b = ['Make it a miss', `miss:${tid},${hp0},${d.tok[tid] ? took : 'x'}`]; if (a.cond && d.tok[tid]) say(d, `${name(d, t)} may be ${a.cond.toLowerCase()}.`, { gm: 1, b: [`Mark ${a.cond}`, `tag:${tid},${a.cond === 'Grappled' ? 'Grappled' : a.cond}`] }); }
-  else { mark(d, tid, 'Miss'); say(d, `${head} ${c.r === 1 ? 'Natural 1, a miss.' : 'Miss.'}`, { b: ['Make it a hit', `hit:${fid},${i},${tid}`] }); }
+  if (hit) { let took = 0; const hp0 = t.hp, id = say(d, `${head} ${c.crit ? 'Natural 20! Critical hit' : 'Hit'} for ${r.t}${r.e ? ` (${r.e})` : ''}.`, quiet(d, f)); for (const p of r.parts) if (d.tok[tid]) took += land(d, tid, p.v, p.ty); d.log[id].b = ['Make it a miss', `miss:${tid},${hp0},${d.tok[tid] ? took : 'x'}`]; if (a.cond && d.tok[tid]) say(d, `${name(d, t)} may be ${a.cond.toLowerCase()}.`, { gm: 1, b: [`Mark ${a.cond}`, `tag:${tid},${a.cond === 'Grappled' ? 'Grappled' : a.cond}`] }); }
+  else { mark(d, tid, 'Miss'); say(d, `${head} ${c.r === 1 ? 'Natural 1, a miss.' : 'Miss.'}`, { ...quiet(d, f), b: ['Make it a hit', `hit:${fid},${i},${tid}`] }); }
   if (!free1) return used(d, f, 1);
 }
-// the enemy's d20 rolls on the TV like any other. f lets the TV keep a hidden enemy secret.
-export function showSwing(d, fid, tid, c, hit = 0) { if (d.set?.hideRolls) return; const f = tok(d, fid); if (f.hid) return; d.dice = { n: uid(), f: fid, by: name(d, f), t: `to hit ${name(d, tok(d, tid))}`, g: [[20, c.l]], mod: hit, tot: c.tot, x: `${c.l.length > 1 ? `${c.l.join(' and ')}, keeps ${c.r}` : c.r} ${plus(hit)}` }; }
+// the enemy's d20 on the TV, when the GM asks for it. f lets the TV keep a hidden enemy secret.
+export function showSwing(d, fid, tid, c, hit = 0) { const f = tok(d, fid); if (f.hid) return; d.dice = { n: uid(), f: fid, by: name(d, f), t: `to hit ${name(d, tok(d, tid))}`, g: [[20, c.l]], mod: hit, tot: c.tot, x: `${c.l.length > 1 ? `${c.l.join(' and ')}, keeps ${c.r}` : c.r} ${plus(hit)}` }; }
 export function attack(d, fid, i, tid, mode = 0, free1) { const c = swing(d, fid, i, tid, mode); if (c) return strike(d, fid, i, tid, c, { free1 }); }
-export function force(d, fid, i, tid) { const f = tok(d, fid), t = tok(d, tid); if (!f || !t) return; const r = rollDmg(def(d, f).act[i]); say(d, `Changed to a hit: ${name(d, t)} takes ${r.t}.`); for (const p of r.parts) if (d.tok[tid]) land(d, tid, p.v, p.ty); }
-export function undoHit(d, tid, took) { const t = d.tok[tid]; if (!t) return; const w = Math.min(t.owe || 0, +took || 0); if (w && !(t.owe -= w)) delete t.owe; t.hp = Math.min(t.max, t.hp + took - w); if (t.hp > 0 && t.tag?.Down) delete t.tag.Down; mark(d, tid, 'Miss'); say(d, `Changed to a miss. ${name(d, { id: tid, ...t })} gets those ${took} back.`); }
+export function force(d, fid, i, tid) { const f = tok(d, fid), t = tok(d, tid); if (!f || !t) return; const r = rollDmg(def(d, f).act[i]); say(d, `Changed to a hit: ${name(d, t)} takes ${r.t}.`, { gm: 1 }); for (const p of r.parts) if (d.tok[tid]) land(d, tid, p.v, p.ty); }
+export function undoHit(d, tid, took) { const t = d.tok[tid]; if (!t) return; const w = Math.min(t.owe || 0, +took || 0); if (w && !(t.owe -= w)) delete t.owe; t.hp = Math.min(t.max, t.hp + took - w); if (t.hp > 0 && t.tag?.Down) delete t.tag.Down; mark(d, tid, 'Miss'); say(d, `Changed to a miss. ${name(d, { id: tid, ...t })} gets those ${took} back.`, { gm: 1 }); }
 // saves: the action hits everyone chosen. Enemies roll theirs here; heroes tell the GM, who taps the result.
 export const saveOf = (s, t, i) => (def(s, t).sv || [])[i] ?? 0;
 export function burst(d, fid, i, ids) {
@@ -172,10 +174,10 @@ export function burst(d, fid, i, ids) {
 export function blast(d, ids, o) { wash(d, '', '', o.type || '', { ...o, n: o.n || 'An area', dmg: o.dmg ? [[o.dmg, o.type || '']] : [] }, ids); d.area = null; }
 function wash(d, who, fid, i, a, ids) {
   const r = rollDmg(a), lim = a.dc != null, half = Math.floor(r.tot / 2);
-  say(d, `${who ? who + ' uses ' : ''}${a.n}${ids.length ? ' on ' + ids.map(q => name(d, tok(d, q))).join(', ') : ''}.${r.tot ? ` ${r.t} (${r.e}).` : ''}${lim ? ` DC ${a.dc} ${AB[a.ab] || ''} save${r.tot ? a.half ? `: ${r.tot} on a fail, ${half} on a save` : `: ${r.tot} on a fail, nothing on a save` : ''}.` : ''}`);
+  say(d, `${who ? who + ' uses ' : ''}${a.n}${ids.length ? ' on ' + ids.map(q => name(d, tok(d, q))).join(', ') : ''}.${r.tot ? ` ${r.t} (${r.e}).` : ''}${lim ? ` DC ${a.dc} ${AB[a.ab] || ''} save${r.tot ? a.half ? `: ${r.tot} on a fail, ${half} on a save` : `: ${r.tot} on a fail, nothing on a save` : ''}.` : ''}`, quiet(d, fid && tok(d, fid)));
   for (const q of ids) { const t = tok(d, q); if (!t) continue;
     if (t.k === 'hero' && lim) say(d, `${name(d, t)}: DC ${a.dc} ${AB[a.ab]} save?`, { gm: 1, b: ['Failed', `fail:${fid},${i},${q},${r.tot}`, 'Saved', `save:${fid},${i},${q},${a.half ? half : 0}`] });
-    else if (lim) { const s = d20(), b = saveOf(d, t, a.ab), ok = s.r + b >= a.dc; say(d, `${name(d, t)}: ${s.t} ${plus(b)} = ${s.r + b}, ${ok ? 'saved' : 'failed'}.`); hurtAll(d, a, q, r, ok ? (a.half ? .5 : 0) : 1); if (!ok && fid) after(d, fid, a, q); }
+    else if (lim) { const s = d20(), b = saveOf(d, t, a.ab), ok = s.r + b >= a.dc; say(d, `${name(d, t)}: ${s.t} ${plus(b)} = ${s.r + b}, ${ok ? 'saved' : 'failed'}.`, quiet(d, t)); hurtAll(d, a, q, r, ok ? (a.half ? .5 : 0) : 1); if (!ok && fid) after(d, fid, a, q); }
     else hurtAll(d, a, q, r, 1); }
 }
 const hurtAll = (d, a, q, r, x) => { for (const p of r.parts) if (d.tok[q] && p.v * x) land(d, q, p.v * x, p.ty); };
@@ -218,7 +220,7 @@ export function flip(d, id) {
 // what is in a gift. It is settled before anyone opens it, so the GM can look and swap. Games saved before that get a steady pick from the list.
 export const inList = (s, t) => { const l = (def(s, t).loot || 'Empty.').split('\n').map(q => q.trim()).filter(Boolean); return l.length ? l : ['Empty.']; };
 export const inside = (s, t) => { if (t.in != null) return t.in; const l = inList(s, t); let h = 7; for (const c of t.id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return l[h % l.length]; };
-export function openLoot(d, id) { const g = fillDice(inside(d, tok(d, id))), [a, ...b] = g.split(':'); say(d, `${name(d, tok(d, id))}: ${g}`); show(d, a.replace(/\.$/, ''), b.join(':').trim()); delete d.tok[id]; }
+export function openLoot(d, id) { const g = fillDice(inside(d, tok(d, id))); say(d, `${name(d, tok(d, id))}: ${g}`, { gm: 1 }); delete d.tok[id]; }
 export const waveList = (s, w) => Object.entries(w.foes || {}).map(([id, e]) => [id, Math.ceil(count(e, nH(s)) * (s.mod?.half && !D(s).mon[id]?.solo ? .5 : 1))]).filter(q => q[1]);
 export function sendWave(d, i) { const w = D(d).enc.waves[i]; for (const [id, n] of waveList(d, w)) for (let k = 0; k < n; k++) addFoe(d, id, w.scene || 0); d.wave = Math.max(d.wave || 0, i + 1); show(d, `Wave ${i + 1}`, w.n); say(d, `Wave ${i + 1} arrives: ${w.n}.`, { gm: 1 }); }
 
