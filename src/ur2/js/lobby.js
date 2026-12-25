@@ -4,10 +4,10 @@
 //   lb/<lobby> {n, o, x}            name, order, x is deleted
 //   sh/<lobby>/<sheet> {t, p, o, x}     the text, the text before the last edit, order, x is deleted
 //   use/<lobby>/<sheet> {hp, <pool>}    HP now, and how many of each pool are used
-import { openStore } from '/building/convoy/js/store.js'; import { pic, upload } from '/ur/js/data.js'; import { parse, key, fact, num, split } from './sheet.js';
+import { openStore } from './store.js'; import { pic, upload } from '/ur/js/data.js'; import { parse, key, fact, num, split } from './sheet.js';
 const $ = i => document.getElementById(i), GM = document.body.dataset.role === 'gm', app = $('app'), pop = $('pop'), store = openStore('ur2-sheets'), S = () => store.state || {}, Q = location.search;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), lab = t => `aria-label="${esc(t)}" title="${esc(t)}"`, btn = (t, a, c = '', x = '') => `<button type="button" class="${c}" data-a="${esc(a)}" ${x}>${t}</button>`;
-const IC = { back: '<path d="M15 5l-7 7 7 7"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', plus: '<path d="M12 5v14M5 12h14"/>' }, I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const IC = { back: '<path d="M15 5l-7 7 7 7"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>' }, I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const FILES = { 'level-3': 'Level 3', 'level-5': 'Level 5' }, file = {}; let draft = null, open = null, tt;
 const toast = (h, ms = 3000) => { const e = $('toast'); e.textContent = h; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, ms); };
 async function put(u) { const r = await store.update(u); if (!r.ok) toast('That did not save. Check your wifi.'); return r.ok; }
@@ -71,9 +71,16 @@ function preview() { const h = { id: 'preview', s: parse(draft.t) }, e = $('pv')
 let code; let live; function listView() {
   const on = live?.state?.qr?.l; return `<header class="w top"><h1>Lobbies</h1>${btn('Table', 'gmtable')}</header><div class="w lobs">${lobbies().map(l => `<section class="lob">${code ? code(link(l.id)) : '<div class="qr"></div>'}<div><input data-n="${l.id}" value="${esc(l.n)}" maxlength="40" aria-label="Lobby name"><p class="s">${sheets(l.id).length} sheets</p><div class="r wrap">${btn('Open', 'to:' + l.id, 'go')}${btn(on === l.id ? 'On the TV' : 'QR on the TV', 'tvqr:' + l.id, '', `aria-pressed="${on === l.id}"`)}${btn('Copy link', 'link:' + l.id)}${btn('Copy lobby', 'dup:' + l.id)}${btn('Delete', 'dellob:' + l.id, 'bad')}</div></div></section>`).join('')}</div><div class="w">${btn(I('plus') + ' New lobby', 'lobby')}</div>`;
 }
+/* ---------- a player's own dice: tap dice to build a roll, then Roll. It stays in this page and is never sent ---------- */
+const DICE = [4, 6, 8, 10, 12, 20], fresh = () => ({ d: {}, m: 0, r: null }); let tray = fresh();
+const said = () => DICE.filter(d => tray.d[d]).map(d => tray.d[d] + 'd' + d).join(' + ') + (tray.m ? ` ${tray.m < 0 ? '-' : '+'} ${Math.abs(tray.m)}` : '');
+function diceUI() {
+  const e = $('dice'); if (!e) return; const [l, id] = at(); e.hidden = !!draft || !id || !one(l, id); document.body.classList.toggle('bar', !e.hidden); if (e.hidden) return; const any = Object.keys(tray.d).length, r = tray.r;
+  const h = `<div class="w">${!any ? '' : `<div class="tray">${r ? `<b class="tot">${r.tot}</b><p><span>${said()}</span><small>${r.l.map(([d, v]) => `<span aria-label="d${d}: ${v}" class="${d === 20 && v === 20 ? 'hi' : d === 20 && v === 1 ? 'lo' : ''}">${v}</span>`).join(' ')}</small></p>${btn('Again', 'roll')}` : `${btn('-', 'mod:-1', 'sq', lab('Take 1 off'))}<b class="say">${said()}</b>${btn('+', 'mod:1', 'sq', lab('Add 1'))}${btn('Roll', 'roll', 'go')}`}${btn(I('x'), 'clear', 'sq', lab('Clear the dice'))}</div>`}<div class="ds">${DICE.map(d => btn('d' + d, 'die:' + d)).join('')}</div></div>`; if (e._h !== h) e.innerHTML = e._h = h;
+}
 /* ---------- drawing ---------- */
 let was = ''; function render() {
-  if (store.loaded === false) return; $('off').hidden = store.status !== 'offline'; const [l, id] = at(), a = document.activeElement; if (l) load(l);
+  if (store.loaded === false) return; $('off').hidden = store.status !== 'offline'; const [l, id] = at(), a = document.activeElement; if (l) load(l); diceUI();
   if (draft && (draft.l !== l || draft.id !== id)) draft = null; if (draft) { if (!$('tx')) { app.innerHTML = editView(l, id); $('tx').oninput = e => { draft.t = e.target.value; preview(); }; preview(); } return; }
   if (a?.dataset?.n) return; const h = !l ? GM ? listView() : lobbyView('') : id ? sheetView(l, id) : lobbyView(l); if (h !== was || !app.firstChild) { app.innerHTML = was = h; } if (open) powerUI(); const sh = id && one(l, id); document.title = sh ? sh.s.n : l ? lobbies().find(q => q.id === l)?.n || 'Ur 2' : 'Ur 2: lobbies';
 }
@@ -88,10 +95,12 @@ const ask = (t, yes, a) => { open = null; pop.innerHTML = `<div class="in"><h2>$
 const hpBox = () => { const [l, id] = at(), h = one(l, id); open = null; pop.innerHTML = `<div class="in"><h2 id="was">${hpNow(l, h)} of ${maxHp(h.s)} HP</h2><input id="hp" inputmode="${matchMedia('(hover:none)').matches ? 'numeric' : 'text'}" autocomplete="off" maxlength="5" placeholder="0" aria-label="How much"><div class="dmg">${btn('Damage', 'hp:-1', 'hurt')}${btn('Heal', 'hp:1')}</div>${btn('Close', 'close')}</div>`; pop.showModal(); $('hp').focus(); };
 const hit = d => { const [l, id] = at(), h = one(l, id), e = $('hp'), m = /^([-+]?)(\d+)$/.exec(e.value.replace(/\s/g, '').replace(/[\u2212\u2013]/g, '-')), max = maxHp(h.s), now = hpNow(l, h); if (!m) { e.focus(); e.select(); return; } const by = d || (m[1] === '+' ? 1 : -1); close(); put({ [`use/${l}/${id}/hp`]: Math.max(0, Math.min(max, now + by * m[2])) }); render(); };
 const spend = (k, d) => { const [l, id] = at(), h = one(l, id), n = h.s.pools[k].max - left(l, h, k); put({ [`use/${l}/${id}/u-${k}`]: Math.max(0, Math.min(h.s.pools[k].max, n + d)) || null }); render(); };
-const start = (l, id, t) => { draft = { l, id, t }; was = ''; app.innerHTML = ''; if (at()[1] === id) render(); else go(l, id); scrollTo(0, 0); };
+const start = (l, id, t) => { draft = { l, id, t }; diceUI(); was = ''; app.innerHTML = ''; if (at()[1] === id) render(); else go(l, id); scrollTo(0, 0); };
 const setText = t => { draft.t = $('tx').value = t; preview(); };
 const A = {
   to(p) { go(p); }, gmtable() { location.href = '/ur2/' + Q; }, close, hpbox: hpBox, power(i) { open = { i: +i }; powerUI(); }, pool(k) { open = { k }; powerUI(); }, use(k) { spend(k, 1); if (open?.i != null) close(); }, unuse(k) { spend(k, -1); }, hp(d) { hit(+d); },
+  die(d) { if (tray.r) tray = fresh(); tray.d[d] = Math.min(20, (tray.d[d] || 0) + 1); diceUI(); }, mod(n) { tray.m = Math.max(-50, Math.min(50, tray.m + +n)); diceUI(); }, clear() { tray = fresh(); diceUI(); },
+  roll() { const l = DICE.flatMap(d => Array.from({ length: tray.d[d] || 0 }, () => [d, 1 + Math.floor(Math.random() * d)])); tray.r = { l, tot: l.reduce((a, [, v]) => a + v, tray.m) }; $('dice')._h = ''; diceUI(); },
   refill() { ask('Refill all HP and uses?', 'Refill', 'refill2'); }, refill2() { const [l, id] = at(); close(); put({ [`use/${l}/${id}`]: null }); render(); },
   edit() { const [l, id] = at(); start(l, id, one(l, id).t); }, cancel() { const [l, id] = at(), fresh = !one(l, id); draft = null; was = ''; if (fresh) go(l); else render(); },
   async save() { const { l, id, t } = draft, h = one(l, id), u = {}; if (!t.trim()) return toast('The sheet is empty.'); if (t !== h?.t) { u[`sh/${l}/${id}/t`] = t; if (h) u[`sh/${l}/${id}/p`] = h.t; else Object.assign(u, { [`sh/${l}/${id}/o`]: Math.max(-1, ...sheets(l).map(q => q.o || 0)) + 1, [`sh/${l}/${id}/x`]: null }); if (!await put(u)) return; toast('Saved'); } draft = null; was = ''; render(); scrollTo(0, 0); },
