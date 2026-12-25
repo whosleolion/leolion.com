@@ -274,27 +274,26 @@ Inspire: [3]
 1st level spells: [4]
 2nd level spells: [2]
 
-# All Aboard! (Bonus action) [1]
-A sleigh swoops in. You and up to 4 friends within 30 ft fly 60 ft together, and nobody can attack you on the way. Then everyone hops off.
-If Comet is within 30 ft, he pulls it and you all fly 120 ft instead.
+# Jingle All the Way (Bonus action) [1]
+Ring all your bells at once. You and up to 4 friends within 30 ft can each move up to 60 ft right now, and nobody can attack you on the way.
 
-## Runner blade (Action)
-Roll +4 to hit. Damage is 1d8+2.
+## Bell Strike (Action)
+Swing a heavy bell at someone next to you. Roll +4 to hit. Damage is 1d8+2.
 
 ## Vicious Mockery (Action)
-One target within 60 ft makes a DC 13 Wisdom save. On a fail it takes 1d4 psychic damage and has disadvantage on its next attack.
+Ring a rude little tune. One target within 60 ft makes a DC 13 Wisdom save. On a fail it takes 1d4 psychic damage and has disadvantage on its next attack.
 
 ## Inspire (Bonus action) [Inspire]
-A friend within 60 ft can add 1d6 to one attack, check or save in the next 10 minutes. They can decide after they see the d20.
+Ring a bright note. A friend within 60 ft can add 1d6 to one attack, check or save in the next 10 minutes. They can decide after they see the d20.
 
 ## Cutting Words (Reaction) [Inspire]
-When an enemy within 60 ft rolls an attack, check or damage, subtract 1d6 from it.
+When an enemy within 60 ft rolls an attack, check or damage, clang a bell to throw them off. Subtract 1d6 from the roll.
 
 ## Healing Word (Bonus action) [1st level spells]
-A friend within 60 ft regains 1d4+3 HP.
+Ring a soft chime. A friend within 60 ft regains 1d4+3 HP.
 
 ## Dissonant Whispers (Action) [1st level spells]
-One target within 60 ft makes a DC 13 Wisdom save. Fail: 3d6 psychic damage and it uses its reaction to run as far from you as it can. Pass: half damage and it stays.
+Bells only they can hear. One target within 60 ft makes a DC 13 Wisdom save. Fail: 3d6 psychic damage and it uses its reaction to run as far from you as it can. Pass: half damage and it stays.
 
 ## Shatter (Action) [2nd level spells]
-A high note hits a point within 60 ft. Everyone within 10 ft of it, friends too, takes 3d8 thunder damage, or half with a DC 13 Constitution save.
+A giant bell tolls at a point within 60 ft. Everyone within 10 ft of it, friends too, takes 3d8 thunder damage, or half with a DC 13 Constitution save.
