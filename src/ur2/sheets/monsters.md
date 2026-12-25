@@ -135,3 +135,20 @@ Lasts: 1 minute
 
 ## Hit (Gold's bonus action)
 Moves 20 ft and attacks. Level 5: +7 to hit, 1d8+4. Level 3: +5 to hit, 1d8+3.
+
+===
+
+# Eldritch Cannon
+HP: 15
+AC: 18
+Speed: 15 ft
+Level 5: 25 HP, +7 to hit, DC 15, 1d8+4
+
+## Flamethrower
+15 ft cone. DC 13 Dex save, 2d8 fire, half if they pass.
+
+## Force Ballista
++5 to hit, 120 ft, 2d8 force, pushed 5 ft.
+
+## Protector
+Green and friends within 10 ft get 1d8+3 temporary HP.

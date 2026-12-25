@@ -4,8 +4,9 @@
 //   bd/<id> {n, w, h, ft, gc, o}         boards: size in squares, feet to a square, grid colour ('' is off); tx, u: its note and uses, like a piece's
 //   tk/<id> {b, l, a, z, c, n, x, y, w, h, r, k, o}   pieces: board, layer m|t|g, picture, art size, colour, name, place, size, turn, locked, order; mt, tx, u: meters, note, uses spent from the note
 //        and if wanted: mt/<m1, m2...> {v, max, c, p} meters (value, full value, colour, p is public) and tx, a note such as a stat block
-//   lib/<id> {k, n, a, w, h, mt, tx}     Leo's own pictures, k is m for maps and t for tokens. mt and tx are copied to each new piece
-//   def/<id> {w, h, mt, tx}              the same defaults for the pictures that come with it
+//        au/<a1, a2...> {r, c, o, h} auras: feet from the edge of the piece, colour, opacity in percent, h is only for the GM
+//   lib/<id> {k, n, a, w, h, mt, tx, au}     Leo's own pictures, k is m for maps and t for tokens. mt, tx and au are copied to each new piece
+//   def/<id> {w, h, mt, tx, au}              the same defaults for the pictures that come with it
 //        own is set once Leo edits one that came with a stat block
 //   area {b, k, x, y, d, r, n}            the breath or blast on the board: k is cone, ball, box or beam, d its direction, r its length in squares
 //   qr {l, n}                             the lobby whose QR code is on the TV. The sheets themselves are in lobby.js
@@ -22,7 +23,7 @@ const X = '/christmas26/battle/art/', P = '/ur/packs/art/', T1 = (n, a, z = 1, w
 const BUILT = [...[['Red', P + 'red'], ...['Green', 'White', 'Ice Blue', 'Violet', 'Brown', 'Gold', 'Silver'].map(n => n === 'Violet' ? [n, '/ur2/art/violet'] : [n.replace('Ice ', ''), X + n.toLowerCase().replace(' ', '-')])].map(([n, a]) => T1(n, a + '.png', 1.46)), T1('Red mounted', '/ur2/art/red-mounted.png', 3.2), T1('Comet', P + 'comet.png', 1.7), T1('Santa Clone', '/ur/packs/sleigh.svg', 1, 4, 2), T1('Engineer Elf', X + 'elf.png', 1.4), T1('Prickler', X + 'prickler.png', 1.32), T1('Dust Imp', X + 'imp.png', 1.24), T1('Cactus Fright', X + 'fright.png', 1.72), T1('Tin Guard', X + 'guard.png', 1.4), T1('Sand Fiend', X + 'fiend.png', 1.22, 2), T1('Krampus', P + 'boss.png', 1.4, 2),
   ...['Green box', 'Blue box', 'Red box', 'Gold box', 'Red round', 'Green round', 'Gold round'].map(n => T1(n + ' gift', `/ur2/art/gift-${n.toLowerCase().replace(' ', '-')}.png`)),
   // things the heroes' powers put on the board, then toys for whatever Green builds. u: goes down under the other pieces
-  ...[['Flying Star', 1], ['Wind-Up Owl', 1], ['Magic Hat', 1], ['Snow Horse', 2], ['Toy Train', 2], ['Block Golem', 2], ['Teddy Bear', 1], ['Jack in the Box', 1], ['Ribbon Web', 4, 1], ['Icy Vines', 4, 1], ['Icicles', 8, 1], ['Blizzard', 16, 1], ['Angel Choir', 7, 1]].map(([n, w, u]) => ({ ...T1(n, `/ur2/art/${n.toLowerCase().replace(/ /g, '-')}.png`, 1, w), ...(u ? { u } : {}) })),
+  ...[['Flying Star', 1], ['Wind-Up Owl', 1], ['Magic Hat', 1], ['Snow Horse', 2], ['Toy Train', 2], ['Block Golem', 2], ['Teddy Bear', 1], ['Jack in the Box', 1], ['Eldritch Cannon', 1], ['Ribbon Web', 4, 1], ['Icy Vines', 4, 1], ['Icicles', 8, 1], ['Blizzard', 16, 1], ['Angel Choir', 7, 1]].map(([n, w, u]) => ({ ...T1(n, `/ur2/art/${n.toLowerCase().replace(/ /g, '-')}.png`, 1, w), ...(u ? { u } : {}) })),
   ...[['Red dot', '#c4161c'], ['Blue dot', '#1f3fbf'], ['Green dot', '#0b6b3a'], ['Gold dot', '#c99700'], ['White dot', '#e8ebef'], ['Black dot', '#2a2e35']].map(([n, c]) => ({ k: 't', n, c, w: 1, h: 1 })),
   { k: 'm', n: 'Desert', a: X + 'sleigh.jpg', w: 24, h: 12 }, { k: 'm', n: 'Clock machine', a: X + 'machine.jpg', w: 24, h: 12 }].map(o => ({ ...o, id: 'b-' + o.n.toLowerCase().replace(/ /g, '-') }));
 // the monsters come with health, armor and a stat block, all from one text file in the same format as the character sheets
@@ -43,8 +44,8 @@ let tt; const toast = (h, ms = 3200) => { const e = $('toast'); if (!e) return; 
 const top = l => Math.max(0, ...pieces().filter(t => t.l === l).map(t => t.o || 0)) + 1;
 
 /* ---------- the board ---------- */
-const svg = $('bd'); svg.innerHTML = '<g id="cam"><g id="lm"></g><path id="gr" fill="none" vector-effect="non-scaling-stroke"/><g id="lt"></g><g id="lg" opacity=".6"></g><g id="ar"></g><g id="ov"></g><g id="fx"></g></g>'; if (GM) svg.classList.add('gmb');
-const els = {}, size = () => [svg.clientWidth || 1, svg.clientHeight || 1];
+const svg = $('bd'); svg.innerHTML = '<g id="cam"><g id="lm"></g><path id="gr" fill="none" vector-effect="non-scaling-stroke"/><g id="au"></g><g id="lt"></g><g id="lg" opacity=".6"></g><g id="ar"></g><g id="ov"></g><g id="fx"></g></g>'; if (GM) svg.classList.add('gmb');
+const els = {}, glide = (id, x, y, on) => { for (const e of [els[id], els[id]._au]) { if (on) e.classList.add('drag'); e.style.transform = `translate(${x * U}px,${y * U}px)`; } }, unglide = id => { els[id]?.classList.remove('drag'); els[id]?._au.classList.remove('drag'); }, size = () => [svg.clientWidth || 1, svg.clientHeight || 1];
 // on a phone the first look is close enough to grab a piece; the fit button shows it all
 function fit(b = B(), near = false) { if (!b) return; const [W, H] = size(), v = TV && S().view?.b === at() ? S().view : { x: 0, y: 0, w: b.w, h: b.h }, z = Math.max(Math.min(W / v.w, H / v.h) / U * (TV ? 1 : .96), near && W < 700 ? .38 : 0); cam = { z, x: W / 2 - (v.x + v.w / 2) * U * z, y: H / 2 - (v.y + v.h / 2) * U * z }; aim(); }
 const aim = () => { if (cam) $('cam').setAttribute('transform', `translate(${cam.x} ${cam.y}) scale(${cam.z})`); hang(); };
@@ -58,11 +59,11 @@ function drawBoard() {
   let d = `M0 0H${b.w * U}V${b.h * U}H0Z`; if (b.gc) { for (let x = 1; x < b.w; x++) d += `M${x * U} 0V${b.h * U}`; for (let y = 1; y < b.h; y++) d += `M0 ${y * U}H${b.w * U}`; } const g = $('gr'); g.setAttribute('d', d); g.setAttribute('stroke', b.gc === 'light' ? '#ffffff66' : b.gc ? '#00000055' : '#ffffff22'); $('lm').style.cssText = '';
   const l = pieces(), live = new Set(l.map(t => t.id)); if (!l.some(t => t.l === 'm')) g.setAttribute('fill', '#d9dde3'); else g.setAttribute('fill', 'none');
   for (const t of l) {
-    let e = els[t.id]; if (!e) { e = els[t.id] = document.createElementNS(NS, 'g'); e.dataset.id = t.id; e.innerHTML = '<g></g><g></g><text class="nm" text-anchor="middle"></text>'; } e.setAttribute('class', 'pc' + (mayMove(t) ? ' live' : '') + (e.classList.contains('drag') ? ' drag' : ''));
+    let e = els[t.id]; if (!e) { e = els[t.id] = document.createElementNS(NS, 'g'); e.dataset.id = t.id; e.innerHTML = '<g></g><g></g><text class="nm" text-anchor="middle"></text>'; e._au = document.createElementNS(NS, 'g'); e._au.setAttribute('class', 'au'); $('au').append(e._au); } e.setAttribute('class', 'pc' + (mayMove(t) ? ' live' : '') + (e.classList.contains('drag') ? ' drag' : ''));
     const h = face(t); if (e._h !== h) e.firstChild.innerHTML = e._h = h; e.firstChild.setAttribute('transform', `rotate(${t.r || 0} ${t.w * U / 2} ${t.h * U / 2})`); const n = e.lastChild; n.textContent = t.n || ''; n.setAttribute('x', t.w * U / 2); const pub = meters(t).filter(m => m.p); n.setAttribute('y', t.h * U + 24 + pub.length * 17); const bh = pub.map((m, i) => `<rect x="4" y="${t.h * U + 3 + i * 17}" width="${t.w * U - 8}" height="14" rx="4" fill="#15171b"/><rect x="6" y="${t.h * U + 5 + i * 17}" width="${Math.max(0, (t.w * U - 12) * full(m))}" height="10" rx="2.5" fill="${esc(m.c)}"/>`).join(''); if (e._b !== bh) e.children[1].innerHTML = e._b = bh;
-    if (!e.classList.contains('drag')) e.style.transform = `translate(${t.x * U}px,${t.y * U}px)`; const home = $('l' + t.l); if (e._o !== t.l + (t.o || 0) || e.parentNode !== home) { e._o = t.l + (t.o || 0); const next = [...home.children].find(q => { const o = P1(q.dataset.id); return o && o.id !== t.id && ((o.o || 0) > (t.o || 0) || ((o.o || 0) === (t.o || 0) && o.id > t.id)); }); home.insertBefore(e, next || null); }
+    const ah = auraArt(t, b); if (e._au._h !== ah) e._au.innerHTML = e._au._h = ah; if (!e.classList.contains('drag')) glide(t.id, t.x, t.y); const home = $('l' + t.l); if (e._o !== t.l + (t.o || 0) || e.parentNode !== home) { e._o = t.l + (t.o || 0); const next = [...home.children].find(q => { const o = P1(q.dataset.id); return o && o.id !== t.id && ((o.o || 0) > (t.o || 0) || ((o.o || 0) === (t.o || 0) && o.id > t.id)); }); home.insertBefore(e, next || null); }
   }
-  for (const id in els) if (!live.has(id)) { els[id].remove(); delete els[id]; sel.delete(id); } if (GM) for (const id of [...sel]) if (P1(id)?.l !== layer) sel.delete(id);
+  for (const id in els) if (!live.has(id)) { els[id]._au.remove(); els[id].remove(); delete els[id]; sel.delete(id); } if (GM) for (const id of [...sel]) if (P1(id)?.l !== layer) sel.delete(id);
 }
 function overlay() { if (TV || !cam) return; hang(); const l = [...sel].map(P1).filter(Boolean), one = l.length === 1 && GM && !l[0].k && Math.min(l[0].w, l[0].h) * U * cam.z > 30, c = 5 / cam.z; $('ov').innerHTML = g?.t === 'move' && g.on ? '' : l.map(t => `<rect class="pick" x="${t.x * U}" y="${t.y * U}" width="${t.w * U}" height="${t.h * U}"/>`).join('') + (one ? `<circle class="hdl" data-h="1" cx="${(l[0].x + l[0].w) * U + c}" cy="${(l[0].y + l[0].h) * U + c}" r="${8 / cam.z}"/>` : ''); }
 // distance the way tabletop grids count it: a diagonal step is one square
@@ -113,7 +114,7 @@ if (!TV) {
     if (g.t === 'rule') { g.to = [x, y]; $('ov').innerHTML = ruler(mid([...g.p, g.to])); }
     if (g.t === 'box') { g.r = [Math.min(x, g.x), Math.min(y, g.y), Math.abs(x - g.x), Math.abs(y - g.y)]; $('ov').innerHTML = `<rect class="mq" x="${g.r[0] * U}" y="${g.r[1] * U}" width="${g.r[2] * U}" height="${g.r[3] * U}"/>`; }
     if (g.t === 'size') { const p = g.p, k = Math.max((x - p.x) / p.w, .05), w = Math.max(.5, cell(p.w * k, 1, e.altKey) || .5), h = +(w * p.h / p.w).toFixed(3); g.wh = [w, h]; const el = els[p.id]; el.firstChild.innerHTML = el._h = face({ ...p, w, h }); el.firstChild.setAttribute('transform', `rotate(${p.r || 0} ${w * U / 2} ${h * U / 2})`); $('ov').innerHTML = `<rect class="pick" x="${p.x * U}" y="${p.y * U}" width="${w * U}" height="${h * U}"/><g class="rule"><text x="${(p.x + w / 2) * U}" y="${(p.y + h / 2) * U}">${+w.toFixed(2)} by ${+h.toFixed(2)}</text></g>`; }
-    if (g.t === 'move') { const t = P1(g.id); if (!t) return drop(); g.dx = x - g.x; g.dy = y - g.y; g.at = [cell(t.x + g.dx, t.w, e.altKey), cell(t.y + g.dy, t.h, e.altKey)]; for (const id of g.ids) { const q = P1(id); if (q) { els[id].classList.add('drag'); els[id].style.transform = `translate(${(q.x + g.dx) * U}px,${(q.y + g.dy) * U}px)`; } } $('ov').innerHTML = t.l === 'm' ? '' : ruler([...g.way, g.at].map(([a, b]) => [a + t.w / 2, b + t.h / 2]), [t.w, t.h]); }
+    if (g.t === 'move') { const t = P1(g.id); if (!t) return drop(); g.dx = x - g.x; g.dy = y - g.y; g.at = [cell(t.x + g.dx, t.w, e.altKey), cell(t.y + g.dy, t.h, e.altKey)]; for (const id of g.ids) { const q = P1(id); if (q) glide(id, q.x + g.dx, q.y + g.dy, true); } $('ov').innerHTML = t.l === 'm' ? '' : ruler([...g.way, g.at].map(([a, b]) => [a + t.w / 2, b + t.h / 2]), [t.w, t.h]); }
   });
   let tapped = ['', 0]; const end = e => {
     fingers.delete(e.pointerId); if (!g) return; const d = g; if (d.t === 'pinch') { if (!fingers.size) g = null; return; } g = null; svg.classList.remove('pan'); if (e.type === 'pointercancel') { g = d; return drop(); }
@@ -123,13 +124,13 @@ if (!TV) {
     if (d.t === 'rule') { $('ov').innerHTML = ''; if (d.on) { const p = mid([...d.p, d.to]); fade(ruler(p)); if (layer !== 'g') tell(p); } }
     if (d.t === 'box' && d.r) { const [a, b, w, h] = d.r; sel = new Set(pieces().filter(t => t.l === layer && t.x < a + w && t.x + t.w > a && t.y < b + h && t.y + t.h > b && !t.k).map(t => t.id)); render(); }
     if (d.t === 'size' && d.wh) resize(d.p, ...d.wh);
-    if (d.t === 'move' && d.on) { const t = P1(d.id); for (const id of d.ids) els[id]?.classList.remove('drag'); if (t) { const mx = d.at[0] - t.x, my = d.at[1] - t.y, u = {}; for (const id of d.ids) { const q = P1(id); if (q && (mx || my)) { u[`tk/${id}/x`] = +(q.x + mx).toFixed(3); u[`tk/${id}/y`] = +(q.y + my).toFixed(3); } } if (Object.keys(u).length) { if (t.l === 't') { const p = [...d.way, d.at].map(([a, b]) => [a + t.w / 2, b + t.h / 2]); u.rule = { b: at(), p, x: [t.w, t.h], n: uid(), by: tab }; } const r = u.rule; delete u.rule; put(u); if (r) store.update({ rule: r }); } } render(); }
+    if (d.t === 'move' && d.on) { const t = P1(d.id); d.ids.forEach(unglide); if (t) { const mx = d.at[0] - t.x, my = d.at[1] - t.y, u = {}; for (const id of d.ids) { const q = P1(id); if (q && (mx || my)) { u[`tk/${id}/x`] = +(q.x + mx).toFixed(3); u[`tk/${id}/y`] = +(q.y + my).toFixed(3); } } if (Object.keys(u).length) { if (t.l === 't') { const p = [...d.way, d.at].map(([a, b]) => [a + t.w / 2, b + t.h / 2]); u.rule = { b: at(), p, x: [t.w, t.h], n: uid(), by: tab }; } const r = u.rule; delete u.rule; put(u); if (r) store.update({ rule: r }); } } render(); }
   };
   svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end); for (const k of ['contextmenu', 'dragstart']) svg.addEventListener(k, e => e.preventDefault());
   svg.addEventListener('wheel', e => { e.preventDefault(); const r = svg.getBoundingClientRect(); zoom(Math.exp(-clamp(e.deltaY, -120, 120) / (e.ctrlKey ? 120 : 420)), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 }
 const tab = uid(), tell = (p, x = null) => store.update({ rule: { b: at(), p, x, n: uid(), by: tab } });
-const drop = () => { for (const id in els) els[id].classList.remove('drag'); g = null; svg.classList.remove('pan'); render(); };
+const drop = () => { Object.keys(els).forEach(unglide); g = null; svg.classList.remove('pan'); render(); };
 // a map that is the whole board brings the board with it
 function resize(t, w, h) { const b = B(), u = { [`tk/${t.id}/w`]: w, [`tk/${t.id}/h`]: h }; if (t.l === 'm' && !t.x && !t.y && Math.abs(t.w - b.w) < 1 && Math.abs(t.h - b.h) < 1) Object.assign(u, { [`bd/${at()}/w`]: Math.max(1, Math.round(w)), [`bd/${at()}/h`]: Math.max(1, Math.round(h)) }); put(u); }
 
@@ -138,7 +139,7 @@ function place(o, x, y) {
   const b = B(); if (!b) return; [x, y] = x == null ? middle() : [x, y]; const id = uid();
   if (layer === 'm' && o.k === 'm' && !pieces().some(t => t.l === 'm')) return put({ [`tk/${id}`]: { b: at(), l: 'm', a: o.a, x: 0, y: 0, w: o.w, h: o.h, k: 1, o: 1 }, [`bd/${at()}/w`]: Math.max(1, Math.round(o.w)), [`bd/${at()}/h`]: Math.max(1, Math.round(o.h)) });
   let px = cell(x - o.w / 2, o.w), py = cell(y - o.h / 2, o.h); const l = pieces(); for (let i = 0; i < 40 && l.some(t => t.l === layer && t.x === px && t.y === py); i++) px += 1;
-  put({ [`tk/${id}`]: { b: at(), l: layer, ...(o.a ? { a: o.a } : { c: o.c }), ...(o.z && o.z !== 1 ? { z: o.z } : {}), x: px, y: py, w: o.w, h: o.h, o: o.u ? Math.min(0, ...l.filter(t => t.l === layer).map(t => t.o || 0)) - 1 : top(layer), ...(o.mt ? { mt: o.mt } : {}), ...(o.tx ? { tx: o.tx } : {}) } }); sel = new Set([id]); render();
+  put({ [`tk/${id}`]: { b: at(), l: layer, ...(o.a ? { a: o.a } : { c: o.c }), ...(o.z && o.z !== 1 ? { z: o.z } : {}), x: px, y: py, w: o.w, h: o.h, o: o.u ? Math.min(0, ...l.filter(t => t.l === layer).map(t => t.o || 0)) - 1 : top(layer), ...(o.mt ? { mt: o.mt } : {}), ...(o.tx ? { tx: o.tx } : {}), ...(o.au ? { au: o.au } : {}) } }); sel = new Set([id]); render();
 }
 async function take(files, e, only) {
   const l = [...files].filter(f => /^image\//.test(f.type)); if (!l.length) return toast('That is not a picture. Use a PNG, JPG or WebP.'); const map = layer === 'm', p = e ? spot(e) : null; let i = 0;
@@ -224,7 +225,8 @@ document.addEventListener('keydown', e => {
 
 /* ---------- meters: any number on a piece, only the GM sees them unless they are made public ---------- */
 const COL = [['Red', '#c4161c'], ['Blue', '#1f5fd0'], ['Green', '#1c7c3c'], ['Gold', '#8a6100'], ['Purple', '#7a3fb5'], ['Gray', '#4b5563']];
-function meters(o) { return Object.entries(o?.mt || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => a.k.slice(1) - b.k.slice(1)); }
+const listed = m => Object.entries(m || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => a.k.slice(1) - b.k.slice(1));
+function meters(o) { return listed(o?.mt); }
 function full(m) { return m.max > 0 ? clamp(m.v / m.max, 0, 1) : m.v > 0 ? 1 : 0; }
 const nextKey = o => 'm' + (Math.max(0, ...meters(o).map(m => +m.k.slice(1))) + 1), nextCol = o => (COL.find(([, c]) => !meters(o).some(m => m.c === c)) || COL[0])[1], nextOf = c => COL[(COL.findIndex(q => q[1] === c) + 1) % COL.length][1], swatch = (c, a) => btn('', a, 'sw', `style="--c:${esc(c)}" ${lab(`Color: ${COL.find(q => q[1] === c)?.[0] || 'other'}. Tap to change`)}`);
 let mp = null; const mpath = (f = '') => `tk/${mp.id}/mt/${mp.k}${f && '/' + f}`, meterNow = () => mp && (mp.nu || P1(mp.id)?.mt?.[mp.k]), touch = matchMedia('(hover:none)').matches;
@@ -242,10 +244,10 @@ function hang() {
 const rows = () => { const t = P1(mp?.id); return t ? [...meters(t), ...Object.entries(mp.nw || {}).map(([k, m]) => ({ k, ...m }))] : []; };
 function draft() { const o = { mt: Object.fromEntries(rows().map(m => [m.k, m])) }, k = nextKey(o); mp.nw[k] = { v: '', max: '', c: nextCol(o) }; return k; }
 function mset(k, u) { if (mp.nw[k]) Object.assign(mp.nw[k], u); else put(Object.fromEntries(Object.entries(u).map(([f, v]) => [`tk/${mp.id}/mt/${k}/${f}`, v]))); }
-function openMenu(id, k) { shutMeter(); const t = P1(id); if (!t) return; sel = new Set([id]); mp = { id, menu: 1, nw: {} }; render(); menuUI(meters(t).length ? k || meters(t)[0].k : draft()); }
+function openMenu(id, k) { shutMeter(); const t = P1(id); if (!t) return; sel = new Set([id]); mp = { id, menu: 1, nw: {} }; render(); menuUI(meters(t).length ? k || meters(t)[0].k : t.au ? 0 : draft()); }
 function menuUI(at) {
   const q = $('meter'); if (!mp?.menu) return;
-  q.innerHTML = rows().map((m, i) => `<div class="mm">${swatch(m.c, 'mcol:' + m.k)}<input data-m="v" data-k="${m.k}" inputmode="${touch ? 'numeric' : 'text'}" autocomplete="off" maxlength="9" value="${m.v}" placeholder="Now" aria-label="Meter ${i + 1}, now"><b>/</b><input data-m="max" data-k="${m.k}" inputmode="numeric" autocomplete="off" maxlength="6" value="${m.max}" placeholder="Max" aria-label="Meter ${i + 1}, max">${btn(I('tv'), 'mpub:' + m.k, 'fix', `${on(m.p)} ${lab('Show on the TV')}`)}${btn(I('x'), 'mdel:' + m.k, 'fix', lab('Remove this meter'))}</div>`).join('') + `<div class="r">${btn(I('plus') + ' Meter', 'madd', '', lab('Add a meter'))}${btn('Done', 'shutmeter', 'go')}</div>`;
+  q.innerHTML = rows().map((m, i) => `<div class="mm">${swatch(m.c, 'mcol:' + m.k)}<input data-m="v" data-k="${m.k}" inputmode="${touch ? 'numeric' : 'text'}" autocomplete="off" maxlength="9" value="${m.v}" placeholder="Now" aria-label="Meter ${i + 1}, now"><b>/</b><input data-m="max" data-k="${m.k}" inputmode="numeric" autocomplete="off" maxlength="6" value="${m.max}" placeholder="Max" aria-label="Meter ${i + 1}, max">${btn(I('tv'), 'mpub:' + m.k, 'fix', `${on(m.p)} ${lab('Show on the TV')}`)}${btn(I('x'), 'mdel:' + m.k, 'fix', lab('Remove this meter'))}</div>`).join('') + auraRows(P1(mp.id)) + `<div class="r">${btn(I('plus') + ' Meter', 'madd', '', lab('Add a meter'))}${btn(I('plus') + ' Aura', 'aadd', '', lab('Add an aura'))}${btn('Done', 'shutmeter', 'go')}</div>`;
   q.hidden = false; hang(); if (at && !touch) q.querySelector(`[data-k="${at}"]`)?.select();
   q.onchange = e => {
     const { m: f, k } = e.target.dataset, o = rows().find(m => m.k === k), x = /^([-+]?)(\d+)$/.exec(e.target.value.replace(/\s/g, '').replace(/[\u2212\u2013]/g, '-')); if (!f || !o) return;
@@ -253,7 +255,7 @@ function menuUI(at) {
     e.target.value = ''; menuVals(true);
   };
 }
-function menuVals(all) { for (const i of $('meter').querySelectorAll('[data-m]')) { const m = rows().find(o => o.k === i.dataset.k); if (m && (all || i !== document.activeElement)) i.value = m[i.dataset.m]; } }
+function menuVals(all) { for (const i of $('meter').querySelectorAll('[data-au]')) { const m = P1(mp.id)?.au?.[i.dataset.k]; if (m && i !== document.activeElement && !peek) i.value = m[i.dataset.au]; } for (const i of $('meter').querySelectorAll('[data-m]')) { const m = rows().find(o => o.k === i.dataset.k); if (m && (all || i !== document.activeElement)) i.value = m[i.dataset.m]; } }
 function openMeter(k) { const id = [...sel][0]; shutMeter(); mp = { id, k }; hang(); }
 function shutMeter() { if (!mp) return; mp = null; $('meter').hidden = true; $('meter').innerHTML = ''; }
 function addmeter() { const t = P1([...sel][0]); if (!t) return; shutMeter(); mp = { id: t.id, k: nextKey(t), nu: { v: 0, max: 0, c: nextCol(t) } }; hang(); }
@@ -287,11 +289,25 @@ function openNote(id) {
 }
 function noteNames() { for (const [id, w] of notes) { const t = N1(id); if (!t) { w.remove(); notes.delete(id); continue; } w.querySelector('b').textContent = nameOf(t); const x = w.querySelector('textarea'), sh = w.querySelector('.sh'), ed = w.querySelector('.ed'), ok = isSheet(document.activeElement === x ? x.value : t.tx); if (!ok) w._ed = true; ed.hidden = !ok; if (ed._e !== w._ed) { ed._e = w._ed; ed.innerHTML = I(w._ed ? 'ok' : 'edit'); ed.title = w._ed ? 'Show the sheet' : 'Edit as text'; ed.setAttribute('aria-label', ed.title); } x.hidden = !w._ed; sh.hidden = w._ed; if (!w._ed) { const h = sheetHTML(id, t); if (sh._h !== h) { sh.innerHTML = sh._h = h; w._fit?.(); } } if (document.activeElement !== x && x.value !== (t.tx || '')) x.value = t.tx || ''; } }
 
+/* ---------- auras: soft circles under a piece that go where it goes. Set beside the meters, on a piece or on a library picture ---------- */
+let peek = null; // what a slider shows while it is still being dragged
+function auraArt(t, b) { return listed(t.au).filter(m => GM || !m.h).map(m => (peek?.id === t.id && peek.k === m.k ? { ...m, ...peek.u } : m)).sort((x, y) => y.r - x.r).map(m => `<circle cx="${t.w * U / 2}" cy="${t.h * U / 2}" r="${(Math.max(t.w, t.h) / 2 + m.r / (b.ft || 5)) * U}" fill="${esc(m.c)}" fill-opacity="${m.o / 100}" stroke="${esc(m.c)}" stroke-opacity="${Math.min(1, m.o / 100 + .35)}"${m.h ? ' stroke-dasharray="18 14"' : ''}/>`).join(''); }
+const auraHost = () => $('pop').open ? [home(inLib(ins)), inLib(ins)] : [`tk/${mp.id}`, P1(mp.id)], auraShow = () => $('pop').open ? insideUI(ins) : menuUI(), auraSet = (k, u) => put({ [`${auraHost()[0]}/au/${k}`]: u && { ...auraHost()[1].au[k], ...u } });
+const auraRows = o => listed(o?.au).map((m, i) => `<div class="mm ma">${swatch(m.c, 'acol:' + m.k)}<label><input data-au="r" data-k="${m.k}" inputmode="numeric" autocomplete="off" maxlength="3" value="${m.r}" aria-label="Aura ${i + 1}, feet from the piece">ft</label><input type="range" data-au="o" data-k="${m.k}" min="5" max="100" step="5" value="${m.o}" ${lab(`Aura ${i + 1}, opacity`)}>${btn(I('tv'), 'apub:' + m.k, 'fix', `${on(!m.h)} ${lab('Show on the TV')}`)}${btn(I('x'), 'adel:' + m.k, 'fix', lab('Remove this aura'))}</div>`).join('');
+Object.assign(A, {
+  aadd() { const [at, o] = auraHost(), l = listed(o.au); put({ [`${at}/au/a${Math.max(0, ...l.map(m => +m.k.slice(1))) + 1}`]: { r: 10, o: 30, c: (['Blue', 'Gold', 'Green', 'Purple', 'Red', 'Gray'].map(n => COL.find(q => q[0] === n)[1]).find(c => !l.some(m => m.c === c)) || COL[0][1]) } }); auraShow(); },
+  acol(k) { auraSet(k, { c: nextOf(auraHost()[1].au[k].c) }); auraShow(); }, apub(k) { auraSet(k, { h: auraHost()[1].au[k].h ? null : 1 }); auraShow(); }, adel(k) { auraSet(k, null); auraShow(); }
+});
+if (GM) for (const ev of ['input', 'change']) document.addEventListener(ev, e => {
+  const { au: f, k } = e.target.dataset || {}; if (!f) return; const o = auraHost()[1], v = e.target.value.trim(), ok = /^\d+$/.test(v), n = ok ? clamp(+v, 0, 500) : o.au[k][f];
+  if (ev === 'input') { if (ok && !$('pop').open) { peek = { id: o.id, k, u: { [f]: n } }; drawBoard(); } return; } peek = null; e.target.value = n; if (n !== o.au[k][f]) auraSet(k, { [f]: n }); drawBoard();
+});
+
 /* ---------- inside a library picture: what every new copy starts with ---------- */
 let ins = null; const home = o => (o.mine ? 'lib/' : 'def/') + o.id;
 function insideUI(id) {
   ins = id; const o = inLib(id), tok = o.k === 't'; $('pop').innerHTML = `<div class="r">${o.c ? `<i class="face" style="width:52px;height:52px;background:${esc(o.c)}"></i>` : `<img src="${esc(pic(o.a))}" alt="" width="52" height="52">`}<h2 class="sp">${esc(o.n)}</h2></div>${o.mine ? `<label>Name<input data-e="n" value="${esc(o.n)}" maxlength="40"></label>` : ''}<label>Squares across<input data-e="w" type="number" min=".5" max="200" step="any" value="${o.w}"></label>`
-    + (tok ? `<h3 style="margin-top:14px">Meters</h3>${meters(o).map(m => `<div class="im">${swatch(m.c, 'icol:' + m.k)}<input data-e="mt/${m.k}/v" type="number" min="0" value="${m.v}" aria-label="Starting value"><label class="ck"><input type="checkbox" data-e="mt/${m.k}/p" ${m.p ? 'checked' : ''}>On the TV</label>${btn(I('x'), 'idel:' + m.k, 'fix', lab('Remove this meter'))}</div>`).join('')}${btn(I('plus') + ' Add a meter', 'imeter')}<label>Note or stat block<textarea data-e="tx" placeholder="Only you see it. Start a line with ## to make it a little sheet">${esc(o.tx || '')}</textarea></label>` : '')
+    + (tok ? `<h3 style="margin-top:14px">Meters</h3>${meters(o).map(m => `<div class="im">${swatch(m.c, 'icol:' + m.k)}<input data-e="mt/${m.k}/v" type="number" min="0" value="${m.v}" aria-label="Starting value"><label class="ck"><input type="checkbox" data-e="mt/${m.k}/p" ${m.p ? 'checked' : ''}>On the TV</label>${btn(I('x'), 'idel:' + m.k, 'fix', lab('Remove this meter'))}</div>`).join('')}${btn(I('plus') + ' Add a meter', 'imeter')}<h3 style="margin-top:14px">Auras</h3>${auraRows(o)}${btn(I('plus') + ' Add an aura', 'aadd', 'wide')}<label>Note or stat block<textarea data-e="tx" placeholder="Only you see it. Start a line with ## to make it a little sheet">${esc(o.tx || '')}</textarea></label>` : '')
     + `${tok ? '<p class="s">New copies start with these. Pieces already on the board stay as they are.</p>' : ''}${btn('Done', 'shut', 'go')}${o.mine ? btn('Remove from your pictures', 'forget:' + id, 'bad') : ''}`; if (!$('pop').open) $('pop').showModal();
 }
 function saveInside(f, el) { const o = inLib(ins), h = home(o), n = +el.value; if (f !== 'w' && f !== 'n') adopt(o); if (f === 'n' || f === 'tx') put({ [`${h}/${f}`]: el.value.trim() || (f === 'n' ? o.n : null) }); else if (f === 'w') { if (n > 0) put({ [`${h}/w`]: n, [`${h}/h`]: +(o.h / o.w * n).toFixed(3) }); } else if (f.endsWith('/p')) put({ [`${h}/${f}`]: el.checked ? 1 : null }); else { const v = Math.max(0, Math.round(n) || 0); put({ [`${h}/${f}`]: v, [`${h}/${f.replace(/v$/, 'max')}`]: v }); } }
@@ -302,7 +318,7 @@ function news() {
   seen = { ping: s.ping?.n, rule: s.rule?.n, dice: s.dice?.n }; first = false;
 }
 let code; function qrUI() { const q = S().qr; $('qr').hidden = !q; if (!q) return; if (!code) return void import('./qr.js').then(m => { code = m.code; qrUI(); }); const u = `${location.host}/ur2/lobby/#${q.l}`, h = `<h1>${esc(q.n)}</h1>${code(`${location.protocol}//${u}`)}<p>${esc(u)}</p>`; if ($('qr')._h !== h) $('qr').innerHTML = $('qr')._h = h; }
-function tvUI() { qrUI(); $('title').hidden = !!B(); const l = pieces(); $('cr').textContent = !B() ? 'Built-in maps and tokens by 2-Minute Tabletop (https://2minutetabletop.com/). Some tokens adapted from OpenMoji (https://openmoji.org/, CC BY-SA 4.0)' : ''; news(l); }
+function tvUI() { qrUI(); $('title').hidden = !!B(); const l = pieces(); $('cr').textContent = !B() ? 'Built-in maps and tokens by 2-Minute Tabletop (https://2minutetabletop.com/). Some tokens adapted from OpenMoji (https://openmoji.org/, CC BY-SA 4.0). Eldritch Cannon by Lorc (https://game-icons.net/, CC BY 3.0)' : ''; news(l); }
 let box, d1, d2; const load = () => box ??= import('/ur/js/dice3d.js').then(m => document.fonts.load('800 60px Anybody').catch(() => {}).then(() => m.dicebox(document.querySelector('#throw canvas')))).catch(() => null);
 async function show3d(D) {
   const el = $('throw'), sum = $('sum'); hold = GM ? D.n : null; logUI(); if (GM) $('toast').hidden = true; clearTimeout(d1); // the GM's list waits for the dice to land

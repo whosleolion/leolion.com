@@ -58,11 +58,12 @@ Skills: Investigation +7, History +7, Insight +4
 2nd level spells: [3]
 3rd level spells: [2]
 
-# Some Assembly Required (Action) [1]
-Build one gadget next to you. It lasts 1 hour. Pick what it does:
-**Helper:** you or your friends get advantage on three checks, like switching off a machine.
-**Wall:** a barrier 20 ft wide. Enemies on foot must go around it or break it (AC 15, 40 HP).
-**Bridge:** a ladder, ramp or plank up to 30 ft long. Anyone can cross it, no roll.
+# Eldritch Cannon (Action) [1]
+Build a small cannon next to you: AC 18, 25 HP, lasts 1 hour. It fires right away, then once a turn as a bonus action if you are within 60 ft. It can roll 15 ft before it fires.
+Pick one kind when you build it:
+**Flamethrower:** a 15 ft cone. DC 15 Dexterity save, 2d8 fire damage, half if they pass.
+**Force Ballista:** +7 to hit, 120 ft. 2d8 force damage and pushed 5 ft.
+**Protector:** you and friends within 10 ft of it each get 1d8+4 temporary HP.
 
 ## Bottle rocket (Action)
 Roll +7 to hit. Damage is 2d10. Fire damage. Range 120 ft.
