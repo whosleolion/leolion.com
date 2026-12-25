@@ -40,7 +40,7 @@ export const STATIONS = [
 export const DC = [11, 13, 15];
 // The engineer elf's check each round: d20+5, best of two if a hero helps. Percent repaired.
 export const LEVEL_UP = 50;
-export function repair(help) { const a = die(20), r = help ? Math.max(a, die(20)) : a, t = r + 5; return { t, add: r === 20 || t >= 17 ? 10 : t >= 12 ? 6 : 3 }; }
+export function repair(help) { const q = d20(help ? 1 : 0), t = q.r + 5; return { t: `${q.t} + 5 = ${t}`, add: q.r === 20 || t >= 17 ? 10 : t >= 12 ? 6 : 3 }; }
 // solid squares [x, y, w, h]
 // The machine's floor, one character per square: o is open.
 const FLOOR = `
@@ -121,17 +121,28 @@ function blast(f, heroes) {
   return by.map(a => by.filter(h => Math.cos(ang(h) - ang(a)) > .85)).sort((a, b) => b.length - a.length)[0] || [];
 }
 // One enemy's choices, for the GM: hit a hero, burn a cone, throw a chain. Each returns the line to read out.
-export function strike(s, f, h, mode = 0) {
-  const F = FOES[f.t], l = f.l, a = die(20), b = die(20), r = mode > 0 ? Math.max(a, b) : mode < 0 ? Math.min(a, b) : a, tot = r + F.hit[l], ac = HEROES.find(q => q.id === h.id).ac[LV[s.level]];
-  if (r !== 20 && (r === 1 || tot < ac)) return { d: 0, t: `${name(f, s)} misses ${name(h)} (${tot})` };
-  const d = roll(F.dmg[l]) + (r === 20 ? roll([F.dmg[l][0], F.dmg[l][1], 0]) : 0); return { d, t: `${name(f, s)} hits ${name(h)} for ${d}${r === 20 ? ' (critical)' : ''}` };
+// Every enemy roll is a real d20 plus its bonus, and the line says so. mode: 1 advantage, -1 disadvantage
+export const TANK_AC = 15, TAGS = ['Prone', 'Stunned', 'Held', 'Slowed', 'Scared', 'Blind'];
+const has = (t, l) => l.some(k => t.tag?.[k]);
+export const hint = (f, h) => (has(h, ['Prone', 'Stunned', 'Held', 'Blind']) ? 1 : 0) - (has(f, ['Prone', 'Held', 'Scared', 'Blind']) ? 1 : 0);
+export function d20(mode = 0) { const a = die(20), b = die(20), r = mode > 0 ? Math.max(a, b) : mode < 0 ? Math.min(a, b) : a; return { r, t: mode ? `d20 ${a} and ${b}, ${mode > 0 ? 'advantage' : 'disadvantage'} keeps ${r}` : `d20 ${r}` }; }
+const plus = v => (v < 0 ? '- ' + -v : '+ ' + v);
+function swingAt(f, ac, mode) {
+  const F = FOES[f.t], l = f.l, q = d20(mode), tot = q.r + F.hit[l], head = `${q.t} ${plus(F.hit[l])} = ${tot} vs AC ${ac}. `;
+  if (q.r === 1) return { d: 0, t: head + 'Natural 1, a miss.' }; if (q.r !== 20 && tot < ac) return { d: 0, t: head + 'Miss.' };
+  const d = roll(F.dmg[l]) + (q.r === 20 ? roll([F.dmg[l][0], F.dmg[l][1], 0]) : 0); return { d, t: head + (q.r === 20 ? `Natural 20! Critical hit for ${d}.` : `Hit for ${d} (${mod(F.dmg[l])}).`) };
 }
-export function breathe(s, f) {
-  const c = blast(f, toks(s).filter(t => t.k === 'hero' && t.m === f.m && !t.down)), [d, dc] = FOES.boss.breath[f.l];
-  return c.length ? `${name(f, s)} breathes fire at ${c.map(h => name(h)).join(', ')}: ${roll([+d.split('d')[0], 6, 0])} damage each. DC ${dc} Dexterity save for half.` : '';
+export function strike(s, f, h, mode = 0) {
+  const r = swingAt(f, HEROES.find(q => q.id === h.id).ac[LV[s.level]], mode || hint(f, h)); r.t = `${name(f, s)} attacks ${name(h)}: ${r.t}`;
+  r.b = r.d ? ['Make it a miss', `nohit:${h.id},${r.d}`] : ['Make it a hit', `yeshit:${f.id},${h.id}`]; return r;
+}
+export function tankStrike(s, f, mode = 0) { const r = swingAt(f, TANK_AC, mode); r.t = `${name(f, s)} attacks the tank: ${r.t}`; return r; }
+export const cone = (s, f) => blast(f, toks(s).filter(t => t.k === 'hero' && t.m === f.m && !t.down)).map(h => h.id);
+export function breathe(s, f, ids = cone(s, f)) {
+  const [d, dc] = FOES.boss.breath[f.l], dice = Array.from({ length: +d.split('d')[0] }, () => die(6)), tot = dice.reduce((a, b) => a + b, 0);
+  return ids.length ? `${name(f, s)} breathes fire at ${ids.map(i => name({ k: 'hero', id: i })).join(', ')}: ${d} = ${tot} (${dice.join(', ')}). DC ${dc} Dexterity save: ${tot} on a fail, ${Math.floor(tot / 2)} on a save.` : '';
 }
 export const chain = (s, f, h) => ({ t: `${name(f, s)} throws a chain at ${name(h)}. DC ${FOES.boss.breath[f.l][1]} Strength save or be dragged 10 ft closer.`, b: ['Failed', `pull:${h.id},${f.id}`] });
-export const tankHit = f => Math.ceil(avg(FOES[f.t].dmg[f.l]) / 2);
 export const attacks = (s, f) => f.t === 'boss' && !s.off?.core ? 2 : 1;
 // feet between two pieces, edge to edge; 5 is next to each other
 export const feet = (a, b) => 5 * Math.max(a.x - b.x - size(b) + 1, b.x - a.x - size(a) + 1, a.y - b.y - size(b) + 1, b.y - a.y - size(a) + 1);
@@ -154,7 +165,7 @@ export function machineEnd(s) {
     if (s.round % 2 === 0 && VENTS.some(([x, y]) => x === h.x && y === h.y)) { fx[h.id] = die(6); log.push(`A hot vent burns ${name(h)} for ${fx[h.id]}.`); }
     if ((s.alarm || 0) < 3 && !s.off?.core && gs.some(g => Math.max(Math.abs(g.x - h.x), Math.abs(g.y - h.y)) <= 2)) log.push({ t: `${name(h)} is in a guard's light. DC ${DC[LV[s.level]]} Stealth or the alarm goes up.`, b: ['Failed', 'alarm:1'] });
   }
-  return { log, fx };
+  return { log, fx, miss: {} };
 }
 // the great clock turns an eighth between rounds and carries whoever stands on it
 export const CLOCK = { x: 10.9, y: 4.6, r: 4.2 };
@@ -168,13 +179,14 @@ export function turnClock(state) {
 // The foes' whole turn on one map: move, then attack. Returns {updates, log, hits}
 // Pass ids to play only those enemies.
 export function foeTurn(state, m, ids) {
-  const s = structuredClone(state), up = {}, log = [], fx = {};
+  const s = structuredClone(state), up = {}, log = [], fx = {}, miss = {};
   let hp = s.clone?.hp ?? 0;
   const heroes = () => toks(s).filter(t => t.k === 'hero' && t.m === m && !t.down);
   const mine = t => t.k === 'foe' && t.m === m && !t.hid && (!ids || ids.includes(t.id));
   for (const f of toks(s).filter(mine)) {
     const F = FOES[f.t], l = f.l, z = F.size, by = () => heroes().filter(h => near(f.x, f.y, z, box(h)));
     if (m === 'machine' && (s.alarm || 0) < 3) continue;
+    if (f.tag?.Stunned) { log.push(`${name(f, s)} is stunned and loses its turn.`); continue; }
     const goals = m === 'machine' ? heroes().map(box) : f.t === 'boss' ? [S, ...heroes().map(box)] : [S];
     if (goals.length && (f.t === 'imp' || !by().length)) {
       const [x, y] = walk(s, f, goals);
@@ -185,8 +197,8 @@ export function foeTurn(state, m, ids) {
     for (let i = 0; i < n; i++) {
       const foesBy = by(), h = f.t === 'imp' && atS ? null : foesBy[Math.floor(Math.random() * foesBy.length)];
       if (h) {
-        const r = strike(s, f, h); log.push(r.t); if (r.d) fx[h.id] = (fx[h.id] || 0) + r.d;
-      } else if (atS) { const d = tankHit(f); hp = Math.max(0, hp - d); log.push(`${name(f, s)} hits the clone's tank for ${d}`); fx.clone = (fx.clone || 0) + d; }
+        const r = strike(s, f, h); log.push(r.t); if (r.d) fx[h.id] = (fx[h.id] || 0) + r.d; else miss[h.id] = 1;
+      } else if (atS) { const r = tankStrike(s, f); log.push(r.t); if (r.d) { hp = Math.max(0, hp - r.d); fx.clone = (fx.clone || 0) + r.d; } else miss.clone = 1; }
     }
   }
   // the boss's chains, on odd rounds
@@ -198,7 +210,8 @@ export function foeTurn(state, m, ids) {
     const g = sprout(s, f); Object.assign(up, g.up); s.seq = g.up.seq; for (const k in g.up) if (g.up[k].k) s.tok[g.up[k].id] = g.up[k]; log.push(g.t);
   }
   if (fx.clone) up['clone/hp'] = hp;
-  return { up, log, fx };
+  for (const k in fx) delete miss[k];
+  return { up, log, fx, miss };
 }
 const EDGE = [[[1, 4], [22, 5], [11, 0], [11, 11], [23, 4], [1, 7]], [[1, 4], [22, 3], [12, 0], [16, 0], [10, 11], [12, 11]]];
 export function spawnWave(state, i, list) {

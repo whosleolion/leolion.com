@@ -58,7 +58,7 @@ export function board(svg, tv) {
     for (const t of list) {
       let g = els[t.id];
       if (!g) { g = els[t.id] = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.dataset.id = t.id; g.innerHTML = '<g class="in"></g>'; (t.k === 'gift' ? tkG.prepend(g) : tkG.append(g)); }
-      const z = size(t) / 2, done = !tv && s.phase === 'foes' && t.k === 'foe' && t.act === s.round, h = (s.phase === 'foes' && s.cur === t.id ? `<circle r="${size(t) > 1 ? 120 : 66}" fill="#ff3b3033" stroke="#ff3b30" stroke-width="9"/>` : '') + piece(t, s, tv, pics);
+      const z = size(t) / 2, done = !tv && s.phase === 'foes' && t.k === 'foe' && t.act === s.round, h = (s.phase === 'foes' && s.cur === t.id ? `<circle r="${size(t) > 1 ? 120 : 66}" fill="#ff3b3033" stroke="#ff3b30" stroke-width="9"/>` : '') + piece(t, s, tv, pics) + (t.tag ? `<text y="${size(t) > 1 ? -112 : -66}" text-anchor="middle" class="nm" style="font-size:26px">${Object.keys(t.tag).join(', ')}</text>` : '');
       g.style.transform = `translate(${(t.x + z) * U}px,${(t.y + z) * U}px)`; g.style.opacity = t.hid ? .4 : done ? .5 : 1;
       if (g._h !== h) { if (g._hp > t.hp) hit(g); g.firstChild.innerHTML = g._h = h; } g._hp = t.hp;
       g.classList.toggle('sel', t.id === sel);

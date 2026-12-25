@@ -6,7 +6,7 @@
 body{display:flex;flex-direction:column}[hidden]{display:none!important}
 h1,h2,b{font-family:Anybody,"Arial Black",sans-serif;font-stretch:115%;font-weight:800;margin:0;line-height:1}
 #hud{height:9.5vh;flex:none;display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;gap:3vw;padding:0 2.4vw}
-#hud b{font-size:3.6vh}#rt{text-align:end}
+#roll{position:fixed;inset:auto 0 0;background:#17191d;padding:1.6vh 3vw;text-align:center}#roll p{margin:.4vh 0;font-size:3.1vh;font-weight:600}#roll[hidden]{display:none}#hud b{font-size:3.6vh}#rt{text-align:end}
 .bar{height:2.7vh;border-radius:9px;background:#3a3f48;overflow:hidden}.bar i{display:block;height:100%;background:#f2c230;transition:width .6s}.bar.low i{background:#ff3b30}
 #mid{display:grid;grid-template-columns:auto 1fr 3.2em;align-items:center;gap:.9vh 1vw;font-size:2.4vh}#mid span:nth-child(3n){text-align:end}.bar{position:relative}.bar.rep i{background:#6fd58f}.bar.rep u{position:absolute;left:50%;top:0;bottom:0;width:.4vh;background:#fff}
 .lamp{display:inline-block;width:3.6vh;height:3.6vh;border-radius:50%;border:.4vh solid #fff;margin-inline-end:.8vw;vertical-align:middle}.lamp.on{background:#ff3b30}
@@ -21,13 +21,13 @@ body.alert #hud{background:#c4161c}
 <div id="hud"><b id="lf"></b><div id="mid"></div><b id="rt"></b></div><svg id="b" role="img" aria-label="Battle map"></svg>
 <div id="splash" hidden aria-live="polite"><h2></h2><p></p></div>
 <div id="title"><h1>Christmas<br>Guardians</h1><p>Pick your color at leolion.com/christmas26</p><div class="party"></div></div>
-<p id="cr">Maps and tokens by <a href="https://2minutetabletop.com/">2-Minute Tabletop</a> (https://2minutetabletop.com/)</p>
+<div id="roll" hidden aria-live="polite"></div><p id="cr">Maps and tokens by <a href="https://2minutetabletop.com/">2-Minute Tabletop</a> (https://2minutetabletop.com/)</p>
 <script type="module">
 import { openStore } from '/building/convoy/js/store.js';
 import { HEROES, toks, size, W, H } from '/christmas26/battle/rules.js';
 import { board, hit } from '/christmas26/battle/board.js';
 import { art, add } from '/christmas26/battle/art.js';
-const $ = i => document.getElementById(i), store = openStore('xmas26'), draw = board($('b'), true); let fx, sp, first = true, timer;
+const $ = i => document.getElementById(i), store = openStore('xmas26'), draw = board($('b'), true); let fx, sp, rl, first = true, timer, rt;
 const pos = (x, y) => { const p = new DOMPoint(x * 100, y * 100).matrixTransform($('b').getScreenCTM()); return [p.x, p.y]; };
 const fly = (x, y, t) => { const e = document.createElement('div'), [a, b] = pos(x, y); e.className = 'fly'; e.textContent = t; e.style.left = a + 'px'; e.style.top = b + 'px'; document.body.append(e); setTimeout(() => e.remove(), 1800); };
 function show() {
@@ -38,9 +38,11 @@ function show() {
   $('mid').innerHTML = `<span>Santa Clone</span><div class="bar ${p <= .3 ? 'low' : ''}"><i style="width:${p * 100}%"></i></div><span>${s.clone?.hp ?? ''}</span><span>Sleigh repair</span><div class="bar rep"><i style="width:${q}%"></i>${q < 50 ? '<u></u>' : ''}</div><span>${q}%</span>`;
   document.body.classList.toggle('alert', mach && s.alarm >= 3);
   draw(s, mach ? 'machine' : 'sleigh');
-  if (!first && s.fx && s.fx.n !== fx) setTimeout(() => { for (const [id, d] of Object.entries(store.state.fx?.hits || {})) { const t = s.tok?.[id]; if (id === 'clone') { if (s.scene === 'sleigh') { fly(11.8, 5, '-' + d); hit(document.querySelector('.sl')); } } else if (t && t.m === s.scene) { fly(t.x + size(t) / 2, t.y, '-' + d); const g = document.querySelector(`[data-id="${id}"]`); if (g) hit(g); } } }, 600);
+  if (!first && s.fx && s.fx.n !== fx) setTimeout(() => { for (const id in store.state.fx?.miss || {}) { const t = s.tok?.[id]; if (id === 'clone') { if (s.scene === 'sleigh') fly(11.8, 5, 'Miss'); } else if (t && t.m === s.scene) fly(t.x + size(t) / 2, t.y, 'Miss'); }
+    for (const [id, d] of Object.entries(store.state.fx?.hits || {})) { const t = s.tok?.[id]; if (id === 'clone') { if (s.scene === 'sleigh') { fly(11.8, 5, '-' + d); hit(document.querySelector('.sl')); } } else if (t && t.m === s.scene) { fly(t.x + size(t) / 2, t.y, '-' + d); const g = document.querySelector(`[data-id="${id}"]`); if (g) hit(g); } } }, 600);
   if (!first && s.splash && s.splash.n !== sp) { $('splash').hidden = true; $('splash').offsetWidth; $('splash').children[0].textContent = s.splash.t; $('splash').children[1].textContent = s.splash.s || ''; $('splash').hidden = false; clearTimeout(timer); timer = setTimeout(() => $('splash').hidden = true, 3600); }
-  fx = s.fx?.n; sp = s.splash?.n; first = false;
+  if (!first && s.roll && s.roll.n !== rl) { const l = [].concat(s.roll.t); $('roll').replaceChildren(...l.slice(0, 4).map(t => Object.assign(document.createElement('p'), { textContent: t })), ...(l.length > 4 ? [Object.assign(document.createElement('p'), { textContent: `and ${l.length - 4} more` })] : [])); $('roll').hidden = false; clearTimeout(rt); rt = setTimeout(() => $('roll').hidden = true, 5000 + 2500 * Math.min(4, l.length)); }
+  fx = s.fx?.n; sp = s.splash?.n; rl = s.roll?.n; first = false;
 }
 store.onChange(show); show();
 const pics = p => { draw.art(p); show(); }, credit = () => { $('cr').hidden = (store.state.scene || 'title') !== 'title'; };

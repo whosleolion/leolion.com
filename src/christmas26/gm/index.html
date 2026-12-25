@@ -15,7 +15,7 @@ input{width:100%;min-height:44px;border:1.5px solid var(--soft);border-radius:10
 #b .tks>g{cursor:grab;touch-action:none}#b .tks>g.drag{transition:none}#b .sel .in{filter:drop-shadow(0 0 0 #fff)}#b .sel::after{content:""}
 #b .sel .in{animation:pu 1s infinite alternate}@keyframes pu{to{transform:scale(1.14)}}
 #sel{border:2px solid var(--ink);border-radius:14px;margin:8px 12px;padding:10px 12px}#sel .hp{font:800 26px Anybody,sans-serif;flex:none}
-#sel .t button{flex:1 1 30%;padding-inline:4px}#sel .t .go small{color:#fff}#sel small{display:block;font-weight:400;color:var(--soft)}#log{background:var(--fill);border-radius:12px;margin:8px 12px;padding:8px 12px}#log p{margin:3px 0}
+#sel .t button{flex:1 1 30%;padding-inline:4px}#sel .t .go small{color:#fff}#turn small{display:block;font-weight:400;font-size:13px}#sel small{display:block;font-weight:400;color:var(--soft)}#log{background:var(--fill);border-radius:12px;margin:8px 12px;padding:8px 12px}#log p{margin:3px 0}
 .sb{border:1.5px solid var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0}.sb p{margin:3px 0}.foe{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;padding:6px 0;border-top:1px solid var(--fill)}.foe b{display:block}.foe>button{text-align:start;background:none;padding:0}.foe .r button{min-width:44px;flex:none}
 .sw{display:inline-block;width:18px;height:18px;border-radius:50%;margin-inline-end:7px;vertical-align:-3px;border:1px solid var(--soft)}
 #off{background:var(--red);color:#fff;padding:8px 12px;font-weight:600}ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
@@ -52,18 +52,20 @@ function hurt(id, d) {
 }
 function move(id, x, y) { const t = T(id), z = R.size(t); x = Math.max(0, Math.min(R.W - z, x)); y = Math.max(0, Math.min(R.H - z, y)); if (x !== t.x || y !== t.y) act({ [`tok/${id}/x`]: x, [`tok/${id}/y`]: y }); else render(); }
 // The enemies' turn belongs to the GM: one enemy at a time, move it, then pick what it does
-let mode = 0, verb = '';
+let mode = 0, verb = '', fire = new Set();
 const todo = (t, s) => s.phase === 'foes' && t.k === 'foe' && !t.hid && t.act !== s.round;
 const left = (s, but) => R.toks(s).filter(t => t.k === 'foe' && !t.hid && t.act !== s.round && t.id !== but && t.m === here() && !(t.m === 'machine' && t.t === 'guard' && !R.toks(s).some(h => h.k === 'hero' && h.m === 'machine')));
 const look = () => { const t = sel && T(sel), w = $('mw'); if (t) w.scrollTo({ left: (t.x + 1) / R.W * svg.clientWidth - w.clientWidth / 2, behavior: 'smooth' }); };
 const aim = () => { if (S().phase === 'foes' && S().cur !== sel && (!sel || T(sel)?.k === 'foe')) store.update({ cur: sel }); };
 function finish(id, log, up) { const q = left(S(), id)[0]; lastLog = log; mode = 0; verb = ''; sel = q?.id || null; if (!q && !log.length) lastLog = ['Every enemy here has gone. Tap Next round.']; act({ ...up, [`tok/${id}/act`]: S().round, cur: sel }); look(); }
-function swing(f, line, hits, up) {
-  const s = S(), n = (f.used?.r === s.round ? f.used.n : 0) + 1; up = { ...up, fx: { n: uid(), hits } };
-  if (n >= R.attacks(s, f)) finish(f.id, [line], up); else { lastLog = [`${line}. One more attack.`]; act({ ...up, [`tok/${f.id}/used`]: { r: s.round, n } }); }
+// what the table sees: the roll line at the foot of the TV, unless the GM turned that off
+const tv = lines => S().hideRolls ? {} : { roll: { n: uid(), t: [].concat(lines).map(e => e.t || e) } };
+function swing(f, e, hits, up, miss = {}) {
+  const s = S(), n = (f.used?.r === s.round ? f.used.n : 0) + 1; up = { ...up, fx: { n: uid(), hits, miss }, ...tv(e) };
+  if (n >= R.attacks(s, f)) finish(f.id, [e], up); else { lastLog = [e, 'One more attack.']; act({ ...up, [`tok/${f.id}/used`]: { r: s.round, n } }); }
 }
 function play(ids) {
-  const s = S(), a = R.foeTurn(s, 'sleigh', ids), q = R.toks(s).some(t => t.k === 'hero' && t.m === 'machine') ? R.foeTurn(s, 'machine', ids) : { up: {}, log: [], fx: {} }, up = { ...a.up, ...q.up, fx: { n: uid(), hits: { ...a.fx, ...q.fx } }, ...(a.up['clone/hp'] === 0 ? splash('The tank is broken!', 'Santa Clone needs help') : {}) }, log = [...a.log, ...q.log];
+  const s = S(), a = R.foeTurn(s, 'sleigh', ids), q = R.toks(s).some(t => t.k === 'hero' && t.m === 'machine') ? R.foeTurn(s, 'machine', ids) : { up: {}, log: [], fx: {}, miss: {} }, log = [...a.log, ...q.log], up = { ...a.up, ...q.up, fx: { n: uid(), hits: { ...a.fx, ...q.fx }, miss: { ...a.miss, ...q.miss } }, ...(log.length ? tv(log) : {}), ...(a.up['clone/hp'] === 0 ? splash('The tank is broken!', 'Santa Clone needs help') : {}) };
   if (ids.length === 1) return finish(ids[0], log.length ? log : ['It moves.'], up);
   for (const i of ids) up[`tok/${i}/act`] = s.round; sel = null; lastLog = log.length ? log : ['The enemies move.']; act({ ...up, cur: null });
 }
@@ -72,7 +74,7 @@ const A = {
   phase() { const f = S().phase === 'foes'; lastLog = []; if (!f) { const e = R.machineEnd(S()); lastLog = e.log; sel = null; const q = left(S())[0];
       if (q) sel = q.id; const from = {}; R.toks(S()).filter(t => t.k === 'foe').forEach(t => from[t.id] = [t.x, t.y]); act({ phase: 'foes', from, cur: sel, fx: { n: uid(), hits: e.fx } }); return look(); }
     sel = null; const up = { phase: 'heroes', round: S().round + 1, cur: null, from: null }, elf = S().tok?.elf, p = S().repair?.p || 0;
-    if (p < 100 && elf && !elf.down) { const r = R.repair(S().repair?.help); lastLog = [`The engineer elf rolls ${r.t}: repair +${r.add}%.`]; Object.assign(up, fix(p + r.add), { 'repair/help': null }); }
+    if (p < 100 && elf && !elf.down) { const r = R.repair(S().repair?.help); lastLog = [`The engineer elf rolls ${r.t}: repair +${r.add}%.`]; Object.assign(up, tv(`Engineer elf: ${r.t}. Repair +${r.add}%.`)); Object.assign(up, fix(p + r.add), { 'repair/help': null }); }
     else if (p < 100) lastLog = ['The engineer elf is down, so no repair this round.'];
     if (p < 75 && (up['repair/p'] || 0) >= 75 && (S().wave || 0) < 5) lastLog.push('Repair passed 75%. Launch the boss wave now, so it arrives before takeoff.');
     // waves come by themselves, except where the heroes get a short rest
@@ -90,18 +92,27 @@ const A = {
     }
     act(up); },
   auto() { act({ auto: S().auto === false }); }, surprise() { act({ ...R.spawnWave(S(), Math.floor(Math.random() * 2), R.surprise(S())), scene: 'sleigh', ...splash('More of them!', '') }); },
-  save(v) { const [id, i] = v.split(','), t = T(id), r = R.die(20); lastLog = [`${R.name(t, S())} ${R.SAVES[i]} save: ${r + R.save(t, +i)}`]; render(); },
+  save(v) { const [id, i] = v.split(','), t = T(id), q = R.d20(), m = R.save(t, +i), e = `${R.name(t, S())} ${R.SAVES[i]} save: ${q.t} ${m < 0 ? '- ' + -m : '+ ' + m} = ${q.r + m}`; lastLog = [e]; act(tv(e)); },
+  pass(id) { const n = (T(id).pass || 0) + 1; if (n > 2) return; lastLog = [`${R.name(T(id), S())} shrugs it off and passes the save. ${2 - n} left.`]; act({ [`tok/${id}/pass`]: n, ...tv(lastLog) }); },
+  tag(v) { const [id, k] = v.split(','); act({ [`tok/${id}/tag/${k}`]: T(id).tag?.[k] ? null : true }); },
+  dice(n) { const r = R.die(+n); lastLog = [`d${n}: ${r}`, ...(lastLog[0]?.startsWith?.('d') ? lastLog.slice(0, 5) : [])]; render(); },
+  rolls() { act({ hideRolls: S().hideRolls ? null : true }); },
+  nohit(v) { const [h, d] = v.split(','); lastLog.push(`Changed to a miss. ${R.name(T(h))} gets those ${d} back.`); act({ fx: { n: uid(), hits: {}, miss: { [h]: 1 } }, ...tv(`Blocked! ${R.name(T(h))} takes nothing.`) }); },
+  yeshit(v) { const [f, h] = v.split(','), t = T(f); if (!t || !T(h)) return; const D = R.FOES[t.t].dmg[t.l], d = R.roll(D), e = `Changed to a hit: ${R.name(T(h))} takes ${d} (${R.mod(D)}).`; lastLog.push(e); act({ fx: { n: uid(), hits: { [h]: d } }, ...tv(e) }); },
+  opp(v) { const [id, h] = v.split(','), f = T(id); if (!f || !T(h)) return; const r = R.strike(S(), f, T(h), mode); mode = 0; verb = ''; lastLog = [r]; act({ fx: { n: uid(), hits: r.d ? { [h]: r.d } : {}, miss: r.d ? {} : { [h]: 1 } }, ...tv(r) }); },
+
   rep(d) { act(fix((S().repair?.p || 0) + +d)); }, help() { act({ 'repair/help': S().repair?.help ? null : true }); },
   run() { play(R.toks(S()).filter(t => todo(t, S())).map(t => t.id)); }, auto1(id) { play([id]); },
   hero(v) {
     const [id, h] = v.split(','), f = T(id), t = T(h), s = S(); if (!f || !t) return;
-    if (verb === 'chain') { verb = ''; lastLog = [R.chain(s, f, t)]; return act({ [`tok/${id}/ch`]: s.round }); }
-    const r = R.strike(s, f, t, mode); mode = 0; swing(f, r.t, r.d ? { [h]: r.d } : {}, {});
+    if (verb === 'fire') { fire.has(h) ? fire.delete(h) : fire.add(h); return render(); }
+    if (verb === 'chain') { verb = ''; const e = R.chain(s, f, t); lastLog = [e]; return act({ [`tok/${id}/ch`]: s.round, ...tv(e) }); }
+    const r = R.strike(s, f, t, mode); mode = 0; swing(f, r, r.d ? { [h]: r.d } : {}, {}, r.d ? {} : { [h]: 1 });
   },
-  tank(id) { const f = T(id), d = R.tankHit(f), hp = Math.max(0, S().clone.hp - d); swing(f, `${R.name(f, S())} hits the clone's tank for ${d}`, { clone: d }, { 'clone/hp': hp, ...(hp ? {} : splash('The tank is broken!', 'Santa Clone needs help')) }); },
-  breath(id) { const t = R.breathe(S(), T(id)); if (!t) { lastLog = ['No hero within 30 ft.']; return render(); } finish(id, [t], {}); },
+  tank(id) { const f = T(id), r = R.tankStrike(S(), f, mode), hp = Math.max(0, S().clone.hp - r.d); mode = 0; swing(f, r.t, r.d ? { clone: r.d } : {}, r.d ? { 'clone/hp': hp, ...(hp ? {} : splash('The tank is broken!', 'Santa Clone needs help')) } : {}, r.d ? {} : { clone: 1 }); },
+  breath(id) { if (!fire.size) { lastLog = ['Tap who is caught in the fire first.']; return render(); } const t = R.breathe(S(), T(id), [...fire]); finish(id, [t], tv(t)); },
   sprout(id) { const g = R.sprout(S(), T(id)); lastLog = [g.t]; act(g.up); },
-  mode() { mode = mode === 0 ? 1 : mode > 0 ? -1 : 0; render(); }, verb() { verb = verb ? '' : 'chain'; render(); }, done(id) { finish(id, [], {}); },
+  mode() { mode = mode === 0 ? 1 : mode > 0 ? -1 : 0; render(); }, verb(v) { verb = verb === v ? '' : v; if (verb === 'fire') fire = new Set(R.cone(S(), T(sel))); render(); }, done(id) { finish(id, [], {}); },
   wave(i) { i = +i; if (S().off?.core && i < 4) return; act({ ...R.spawnWave(S(), i), scene: 'sleigh', ...splash(`Wave ${i + 1}`, R.WAVES[i][0]) }); },
   spawn(t) { const m = here(), [x, y] = R.place(S(), m, m === 'machine' ? 21 : 22, m === 'machine' ? 8 : 5, R.FOES[t].size), q = (S().seq || 0) + 1, o = R.newFoe(t, l(), Object.keys(S().tok || {}).filter(k => R.HEROES.some(h => h.id === k)).length || 1, x, y, m, q, R.nextNo(S(), t)); act({ [`tok/${o.id}`]: o, seq: q }); sel = o.id; },
   gift() { const [x, y] = R.place(S(), here(), 12, 8); act({ ['tok/g' + uid()]: { k: 'gift', m: here(), x, y } }); },
@@ -115,7 +126,7 @@ const A = {
   close() { sel = null; render(); }, del(id) { sel = null; act({ [`tok/${id}`]: null }); }, hide(id) { act({ [`tok/${id}/hid`]: T(id).hid ? null : true }); },
   down(id) { act({ [`tok/${id}/down`]: T(id).down ? null : true }); },
   go(id) { const t = T(id), m = t.m === 'machine' ? 'sleigh' : 'machine', [a, b] = R.START[m][0], [x, y] = R.place(S(), m, a, b); act({ [`tok/${id}/m`]: m, [`tok/${id}/x`]: x, [`tok/${id}/y`]: y }); },
-  hit(id) { const F = R.FOES[T(id).t], q = T(id).l, r = R.die(20), d = R.roll(F.dmg[q]) + (r === 20 ? R.roll([F.dmg[q][0], F.dmg[q][1], 0]) : 0); lastLog = [`${R.name(T(id), S())} attacks: ${r + F.hit[q]} to hit, ${d} damage${r === 20 ? '. Critical hit!' : r === 1 ? '. Natural 1, a miss.' : ''}`]; render(); },
+
   sl(d) { const q = S().clone, hp = Math.max(0, Math.min(q.max, q.hp + +d)); act({ 'clone/hp': hp, ...(+d < 0 ? { fx: { n: uid(), hits: { clone: -d } } } : {}), ...(hp ? {} : splash('The tank is broken!', 'Santa Clone needs help')) }); },
   off(id) { const on = !S().off?.[id], q = R.STATIONS.find(k => k.id === id); if (on && id === 'core') lastLog = ['The machine is dying. Heroes inside have until the end of next round to reach the hatch. Then launch the boss.']; act({ [`off/${id}`]: on ? true : null, ...(id === 'core' ? { blow: on ? S().round : null } : {}), ...(on ? splash(`${q.n} off!`, id === 'core' ? 'Run for the hatch!' : q.fx) : {}) }); },
   alarm(d) { const v = Math.max(0, Math.min(3, (S().alarm || 0) + +d)); act({ alarm: v, ...(v === 3 && +d > 0 ? splash('Alarm!', 'The Tin Guards are hunting') : {}) }); },
@@ -136,25 +147,29 @@ svg.addEventListener('click', e => { if (Date.now() - justDragged < 80 || !sel |
 
 const stat = t => { const F = R.FOES[t.t]; return `AC ${F.ac[t.l]}, speed ${F.sp} ft, ${`+${F.hit[t.l]} to hit, ${R.mod(F.dmg[t.l])}`}`; };
 const quick = (id, a) => a.map(d => btn(d < 0 ? '+' + -d : '-' + d, `hurt:${id},${d}`)).join('');
+const heroesBy = t => R.toks(S()).filter(h => h.k === 'hero' && h.m === t.m && !h.down).map(h => [h, R.feet(t, h)]).sort((x, y) => x[1] - y[1]);
+const adv = (f, h) => mode ? '' : ['', ', advantage', ', disadvantage'].at(R.hint(f, h));
+const tags = t => `<p class="s" style="margin:8px 0 4px">Conditions show on the TV. Prone, stunned, held or blind heroes are hit with advantage. Prone, held, scared or blind enemies attack with disadvantage.</p><div class="r wrap t">${R.TAGS.map(k => btn(k, `tag:${t.id},${k}`, '', `aria-pressed="${!!t.tag?.[k]}"`)).join('')}</div>`;
+const passB = t => `<div class="r" style="margin-top:6px">${btn(`Pass a failed save: ${2 - (t.pass || 0)} left`, 'pass:' + t.id, '', (t.pass || 0) >= 2 ? 'disabled' : '')}</div>`;
 function selPanel() {
   const t = sel && T(sel), s = S(); $('sel').hidden = !t; if (!t) { $('sel').innerHTML = ''; return; }
   const other = t.m === 'machine' ? 'the sleigh' : 'the machine', head = `<div class="r"><h2 style="flex:1">${esc(t.t === 'boss' ? s.bossName || 'Boss' : R.name(t, s))}</h2>${t.k === 'foe' ? `<span class="hp">${t.hp}<span class="s"> / ${t.max}</span></span>` : ''}${btn('Close', 'close', '', 'style="flex:none"')}</div>`;
   if (t.k === 'elf') { $('sel').innerHTML = head + `<div class="r" style="margin-top:8px">${btn(t.down ? 'Back up' : 'Mark down', 'down:elf')}${btn(s.repair?.help ? 'Helped' : 'A hero helps', 'help', '', `aria-pressed="${!!s.repair?.help}"`)}</div><p class="s">Rolls a repair check by itself each round. No check while it is down.</p>`; return; }
-  if (t.k !== 'foe') { $('sel').innerHTML = head + `<div class="r" style="margin-top:8px">${t.k === 'hero' ? btn(t.down ? 'Back up' : 'Mark down', 'down:' + t.id) + btn('Send to ' + other, 'go:' + t.id) : btn('Open it', 'open:' + t.id, 'go')}</div>${t.k === 'gift' ? '<p class="s">When a hero reaches it, open it. The phone rolls what is inside and shows it on the TV.</p>' : `<p class="s">AC ${R.HEROES.find(h => h.id === t.id).ac[l()]}. Players track their own HP.</p>`}`; return; }
+  if (t.k !== 'foe') { $('sel').innerHTML = head + `<div class="r" style="margin-top:8px">${t.k === 'hero' ? btn(t.down ? 'Back up' : 'Mark down', 'down:' + t.id) + btn('Send to ' + other, 'go:' + t.id) : btn('Open it', 'open:' + t.id, 'go')}</div>${t.k === 'gift' ? '<p class="s">When a hero reaches it, open it. The phone rolls what is inside and shows it on the TV.</p>' : `<p class="s">AC ${R.HEROES.find(h => h.id === t.id).ac[l()]}. Players track their own HP.</p>${tags(t)}`}`; return; }
   const F = R.FOES[t.t], B = F.breath?.[t.l];
   if (todo(t, s)) {
-    const hs = R.toks(s).filter(h => h.k === 'hero' && h.m === t.m && !h.down).map(h => [h, R.feet(t, h)]).sort((x, y) => x[1] - y[1]), far = verb ? 30 : 5, boss = t.t === 'boss';
-    $('sel').innerHTML = head + `<p class="s">Drag it anywhere. Blue squares are within its ${F.sp} ft. ${boss ? `${R.attacks(s, t) - (t.used?.r === s.round ? t.used.n : 0)} attacks left. ` : ''}Then tap ${verb ? 'who to chain' : 'who it attacks'}:</p>
-    <div class="r wrap t">${!verb && R.byTank(t) ? btn(`Santa Clone<small>hits for ${R.tankHit(t)}</small>`, 'tank:' + t.id, 'go') : ''}${hs.map(([h, d]) => btn(`${R.name(h)}<small>${d <= 5 ? 'in reach' : d + ' ft'}</small>`, `hero:${t.id},${h.id}`, d <= far ? 'go' : '')).join('')}</div>
-    ${boss ? `<div class="r" style="margin-top:6px">${btn(`Breathe fire`, 'breath:' + t.id)}${t.ch === s.round ? '' : btn(verb ? 'Cancel chain' : 'Throw a chain', 'verb', '', `aria-pressed="${!!verb}"`)}</div><p class="s">Fire uses the whole turn. Best every other round. The chain is extra.</p>` : ''}
+    const far = verb ? 30 : 5, boss = t.t === 'boss', hs = heroesBy(t), fr = verb === 'fire';
+    $('sel').innerHTML = head + `<p class="s">Drag it anywhere. Blue squares are within its ${F.sp} ft. ${boss ? `${R.attacks(s, t) - (t.used?.r === s.round ? t.used.n : 0)} attacks left. ` : ''}Then tap ${fr ? 'everyone caught in the fire' : verb ? 'who to chain' : 'who it attacks'}:</p>
+    <div class="r wrap t">${!verb && R.byTank(t) ? btn(`Santa Clone<small>tank, AC ${R.TANK_AC}</small>`, 'tank:' + t.id, 'go') : ''}${hs.map(([h, d]) => btn(`${R.name(h)}<small>${(d <= 5 ? 'in reach' : d + ' ft') + adv(t, h)}</small>`, `hero:${t.id},${h.id}`, fr ? '' : d <= far ? 'go' : '', fr ? `aria-pressed="${fire.has(h.id)}"` : '')).join('')}</div>
+    ${boss ? `<div class="r" style="margin-top:6px">${fr ? btn(`Roll the fire at ${fire.size}`, 'breath:' + t.id, 'go') + btn('Cancel', 'verb:fire') : btn('Breathe fire', 'verb:fire') + (t.ch === s.round ? '' : btn(verb ? 'Cancel chain' : 'Throw a chain', 'verb:chain', '', `aria-pressed="${!!verb}"`))}</div><p class="s">Fire is a 30 ft cone and uses the whole turn. The phone picks the best cone, and you can change who is in it. Best every other round. The chain is extra.</p>${passB(t)}` : ''}
     <div class="r" style="margin-top:6px">${btn(['Disadvantage', 'Normal roll', 'Advantage'][mode + 1], 'mode', '', `aria-pressed="${!!mode}"`)}${F.sprout && !t.did ? btn('Sprout', 'sprout:' + t.id) : ''}${btn('Play it for me', 'auto1:' + t.id)}${btn('Done', 'done:' + t.id)}</div>
-    <div class="r" style="margin-top:6px">${quick(t.id, [1, 5, 10, -5])}</div>`; return;
+    <div class="r" style="margin-top:6px">${quick(t.id, [1, 5, 10, -5])}</div>${tags(t)}`; return;
   }
   $('sel').innerHTML = head + `<p class="s">${stat(t)}. ${F.note}${F.spine ? ` Spines: hitting it from the next square costs the hero ${F.spine[t.l]} damage.` : ''} ${F.tr.join(' ')}</p>${B ? `<p class="s"><b>Even rounds:</b> fire breath, 30 ft cone, ${B[0]}, DC ${B[1]} Dexterity for half. <b>Odd rounds:</b> attacks, then a chain that drags one hero 10 ft, DC ${B[1]} Strength. You choose, or let it play itself. ${s.off?.gears ? 'The shield is off.' : '<b>The shield is on. Enter full damage and the phone halves it.</b>'}</p>` : ''}
-  <div class="r">${quick(t.id, [1, 5, 10, -1, -5])}</div><form class="r" style="margin-top:6px" id="df"><input id="dn" type="number" inputmode="numeric" aria-label="Damage" placeholder="Damage"><button class="go" style="flex:none">Hit it</button>${Object.entries(F.el || {}).map(([k, v]) => `<button style="flex:none" value="${v}">${k} ${v === 2 ? 'x2' : 'half'}</button>`).join('')}</form>
+  <div class="r">${quick(t.id, [1, 5, 10, -1, -5])}</div><form class="r" style="margin-top:6px" id="df"><input id="dn" type="number" inputmode="numeric" aria-label="Damage" placeholder="Damage"><button class="go" style="flex:none">Hit it</button><button style="flex:none" value="-1">Heal</button>${Object.entries(F.el || {}).map(([k, v]) => `<button style="flex:none" value="${v}">${k} ${v === 2 ? 'x2' : 'half'}</button>`).join('')}</form>
   <div class="r" style="margin-top:6px">${R.SAVES.map((q, i) => btn(`${q} save`, `save:${t.id},${i}`, '', 'style="font-size:14px;padding-inline:2px"')).join('')}</div>
-  <div class="r" style="margin-top:6px">${btn('Roll attack', 'hit:' + t.id)}${btn(t.hid ? 'Show on TV' : 'Hide', 'hide:' + t.id)}${btn('Remove', 'del:' + t.id)}</div>`;
-  $('df').onsubmit = e => { e.preventDefault(); const v = Math.floor(+$('dn').value * (+e.submitter?.value || 1)); if (v > 0) hurt(t.id, v); else if (+$('dn').value > 0) hurt(t.id, 1); };
+  <div class="r" style="margin-top:6px">${btn(verb === 'opp' ? 'Cancel attack' : 'Attack a hero', 'verb:opp', '', `aria-pressed="${verb === 'opp'}"`)}${btn(t.hid ? 'Show on TV' : 'Hide', 'hide:' + t.id)}${btn('Remove', 'del:' + t.id)}</div>${verb === 'opp' ? `<div class="r wrap t" style="margin-top:6px">${heroesBy(t).map(([h, d]) => btn(`${R.name(h)}<small>${(d <= 5 ? 'in reach' : d + ' ft') + adv(t, h)}</small>`, `opp:${t.id},${h.id}`, d <= 5 ? 'go' : '')).join('')}</div><div class="r" style="margin-top:6px">${btn(['Disadvantage', 'Normal roll', 'Advantage'][mode + 1], 'mode', '', `aria-pressed="${!!mode}"`)}</div>` : ''}${t.t === 'boss' ? passB(t) : ''}${tags(t)}`;
+  $('df').onsubmit = e => { e.preventDefault(); const v = Math.floor(+$('dn').value * (+e.submitter?.value || 1)); if (v < 0) hurt(t.id, v); else if (v > 0) hurt(t.id, v); else if (+$('dn').value > 0) hurt(t.id, 1); };
 }
 const TABS = {
   Waves(s) {
@@ -173,11 +188,12 @@ const TABS = {
     <h3>Machine: DC ${R.DC[l()]} to switch off</h3><div class="g">${R.STATIONS.map(q => `<div class="r"><div style="flex:1"><b>${q.n}</b><div class="s">${q.fx}</div></div>${btn(s.off?.[q.id] ? 'Off' : 'Switch off', 'off:' + q.id, '', `style="flex:none" aria-pressed="${!!s.off?.[q.id]}"`)}${s.off?.[q.id] ? '' : btn('Failed', 'alarm:1', '', 'style="flex:none"')}</div>`).join('')}</div>
     <h3>Alarm: ${s.alarm || 0} of 3</h3><div class="r">${btn('-1', 'alarm:-1')}${btn('+1', 'alarm:1', 'go')}</div>`;
   },
+  Dice() { return `<h2>Roll a die</h2><div class="r wrap t">${[4, 6, 8, 10, 12, 20, 100].map(n => btn('d' + n, 'dice:' + n)).join('')}</div><p class="s">Only you see these. The result shows above, newest first.</p>`; },
   Setup(s) {
-    return `<h2>Level</h2><div class="r">${LVL.map(v => btn(v, 'level:' + v, '', `aria-pressed="${s.level === v}"`)).join('')}</div><p class="s">New enemies use this level. Ones already on the map stay as they are.</p><h3>Boss name on the TV</h3><div class="r"><input id="bn2" aria-label="Boss name" value="${esc(s.bossName || '')}">${btn('Save', 'name', '', 'style="flex:none"')}</div><h3>Big message on the TV</h3><div class="r"><input id="say" aria-label="Message">${btn('Show', 'say', '', 'style="flex:none"')}</div><h3>Start over</h3><button data-a="setup">New battle</button><p class="s">Maps and tokens by <a href="https://2minutetabletop.com/" style="color:inherit">2-Minute Tabletop</a> (https://2minutetabletop.com/)</p>`;
+    return `<h2>Level</h2><div class="r">${LVL.map(v => btn(v, 'level:' + v, '', `aria-pressed="${s.level === v}"`)).join('')}</div><p class="s">New enemies use this level. Ones already on the map stay as they are.</p><h3>Enemy rolls on the TV</h3><div class="r">${btn(s.hideRolls ? 'Hidden: only you see them' : 'Shown to everyone', 'rolls', '', `aria-pressed="${!s.hideRolls}"`)}</div><p class="s">Each roll shows the d20, the bonus and the armor class it had to beat.</p><h3>Boss name on the TV</h3><div class="r"><input id="bn2" aria-label="Boss name" value="${esc(s.bossName || '')}">${btn('Save', 'name', '', 'style="flex:none"')}</div><h3>Big message on the TV</h3><div class="r"><input id="say" aria-label="Message">${btn('Show', 'say', '', 'style="flex:none"')}</div><h3>Start over</h3><button data-a="setup">New battle</button><p class="s">Maps and tokens by <a href="https://2minutetabletop.com/" style="color:inherit">2-Minute Tabletop</a> (https://2minutetabletop.com/)</p>`;
   },
-  Help: () => `<h2>Each round</h2><ul><li>All heroes go, in any order. Move their pieces and enter damage.</li><li>Tap End heroes' turn. Now you play the enemies, one at a time: drag it, then tap who it attacks. The phone rolls against their AC and moves on to the next one. Read out the hit and players lower their own HP.</li><li>Tap any enemy to change the order. Play it for me and Play the rest for me are there if you want a quick turn.</li><li>Tap Next round.</li></ul>
-  <h2>Sleigh</h2><ul><li>Enemies walk to the sleigh. Standing next to one stops it, except Dust Imps.</li><li>Loose stones are half speed for heroes. Rocks block movement.</li><li>Enemies at the sleigh hurt the Santa Clone's tank. They lose if it hits 0.</li><li>The engineer elf rolls a repair check each round: 10, 6 or 3 percent. Expect about 7 rounds to reach 50% and 15 to finish. Launch the boss at about 75%, whatever wave you are on.</li><li>At 50% the heroes jump to level 5. At 100% the sleigh can take off, and they win.</li></ul>
+  Help: () => `<h2>Each round</h2><ul><li>All heroes go, in any order. Move their pieces and enter damage.</li><li>Tap End heroes' turn. Now you play the enemies, one at a time: drag it, then tap who it attacks. The phone rolls a real d20, adds the enemy's bonus and compares it to the hero's AC. The roll shows on your phone and on the TV. Players lower their own HP.</li><li>You have the last word. If a hero blocks or you just disagree, tap Make it a miss or Make it a hit under the roll. Undo takes back anything.</li><li>Any time, even on the heroes' turn: tap an enemy, then Attack a hero. That covers a hero walking away from it.</li><li>Tap any enemy to change the order. Play it for me and Play the rest for me are there if you want a quick turn.</li><li>Tap Next round.</li></ul>
+  <h2>Sleigh</h2><ul><li>Enemies walk to the sleigh. Standing next to one stops it, except Dust Imps.</li><li>Loose stones are half speed for heroes. Rocks block movement.</li><li>Enemies at the sleigh attack the Santa Clone's tank, AC ${R.TANK_AC}. The heroes lose if it hits 0.</li><li>The engineer elf rolls a repair check each round: 10, 6 or 3 percent. Expect about 7 rounds to reach 50% and 15 to finish. Launch the boss at about 75%, whatever wave you are on.</li><li>At 50% the heroes jump to level 5. At 100% the sleigh can take off, and they win.</li></ul>
   <h2>Machine</h2><ul><li>After wave 2 the ground opens near the sleigh. Send 2 or 3 heroes: tap a hero, then Send to the machine.</li><li>Both maps play in the same round. Switch the TV between them with the buttons at the top.</li><li>Next to a station, use an action and beat DC ${R.DC[l()]} with any skill that makes sense. Tap Switch off or Failed in Goals. A fail adds 1 alarm, and they can try again.</li><li>The phone tells you when a hero is in a guard's light or on a hot vent. At 3 alarm the guards hunt by themselves.</li><li>The big clock turns after every round and carries everyone on it.</li><li>To jump a gap between walkways: DC ${R.DC[l()]} Athletics or Acrobatics. A fail costs 1d6 and they stay put.</li><li>When the Core is off, everyone inside has until the end of the next round to reach the hatch.</li></ul>
   <h2>What players do</h2><ul><li>Roll their own attacks, saves and checks.</li><li>Lower their own HP when you read out a hit.</li><li>Tell you their damage. The phone handles the boss's shield. For fire or cold, use the button next to Hit it.</li></ul>`
 };
@@ -187,7 +203,7 @@ function render() {
   if (!has || setup) { $('who').innerHTML = R.HEROES.map(h => `<button data-w="${h.id}" aria-pressed="${pick.who.has(h.id)}"><i class="sw" style="background:${h.c}"></i>${h.n}</button>`).join(''); $('lvl').innerHTML = LVL.map(v => `<button data-l="${v}" aria-pressed="${pick.lv === v}">${v}</button>`).join(''); $('start').disabled = !pick.who.size; return; }
   if (sel && T(sel)?.m !== here()) sel = null;
   $('scenes').innerHTML = [['title', 'Title'], ['sleigh', 'Sleigh'], ['machine', 'Machine']].map(([k, n]) => btn(n, 'scene:' + k, '', `aria-pressed="${s.scene === k}"`)).join('');
-  $('turn').innerHTML = s.phase === 'foes' ? (n => n ? btn(`Next round`, 'phase') + btn(`Play the rest for me`, 'run') : btn('Next round', 'phase', 'go'))(R.toks(s).filter(t => todo(t, s)).length) : btn(`Round ${s.round}: end heroes' turn`, 'phase', 'go');
+  $('turn').innerHTML = s.phase === 'foes' ? (n => n ? btn(`Next round<small>${n} not played</small>`, 'phase') + btn(`Play the rest for me`, 'run') : btn('Next round', 'phase', 'go'))(R.toks(s).filter(t => todo(t, s)).length) : btn(`Round ${s.round}: end heroes' turn`, 'phase', 'go');
   if (!drag) { draw(s, here(), sel); const f = sel && T(sel); draw.reach(f && todo(f, s) ? R.reach(s, f, s.from?.[sel] || [f.x, f.y]) : []); } $('un').disabled = !undo.length;
   if (document.activeElement?.id !== 'dn' || $('sel').dataset.id !== sel) { selPanel(); $('sel').dataset.id = sel || ''; }
   $('log').hidden = !lastLog.length; $('log').innerHTML = lastLog.map((e, i) => `<div class="r"><p style="flex:1">${esc(e.t || e)}</p>${e.b ? btn(e.b[0], 'lg:' + i, 'go', 'style="flex:none"') : ''}</div>`).join('');
