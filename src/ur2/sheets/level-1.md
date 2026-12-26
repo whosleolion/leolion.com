@@ -21,7 +21,7 @@ Speed: 30 ft
 Skills: Investigation +5, History +5, Insight +3
 
 # Quick Fix (Action)
-Fix one broken thing with whatever is in your pockets, or jam something that works. It holds for about 10 minutes.
+Fix one broken thing with whatever is in your pockets, or jam something that works. Roll Investigation with advantage. It holds for about 10 minutes.
 
 ## Whatever's handy (Action)
 Swing it, or throw it up to 20 ft. Roll +4 to hit. Damage is 1d6.
@@ -75,7 +75,7 @@ Speed: 30 ft
 Skills: Stealth +5, Sleight of Hand +5, Acrobatics +5
 
 # Sticky Fingers (Any time)
-Swipe something small enough to fit in your pocket. It just works, as long as nobody is looking right at you. If someone is, roll for it.
+Swipe something small enough to fit in your pocket. Roll Sleight of Hand with advantage.
 
 ## Whatever's handy (Action)
 Swing it, or throw it up to 20 ft. Roll +4 to hit. Damage is 1d6.
@@ -90,7 +90,7 @@ Speed: 30 ft
 Skills: Insight +5, Medicine +5, Persuasion +4
 
 # Cookie (Action) [3]
-You always have a few in your bag. A friend who eats one regains 1d4+1 HP. A stranger who eats one likes you, and will answer one question honestly.
+You always have a few in your bag. A friend who eats one regains 1d4+1 HP. If a stranger eats one, you have advantage on your next roll to talk to them.
 
 ## Whatever's handy (Action)
 Swing it, or throw it up to 20 ft. Roll +4 to hit. Damage is 1d6.
@@ -105,7 +105,7 @@ Speed: 30 ft
 Skills: Performance +5, Persuasion +5, Insight +3
 
 # Make a Scene (Action)
-Sing, cry, or start an argument. Everyone who can hear you looks at you for as long as you keep it up, so your friends can slip by.
+Sing, cry, or start an argument. For as long as you keep it up, your friends have advantage on sneaking, swiping and anything else they do behind people's backs.
 
 ## Whatever's handy (Action)
 Swing it, or throw it up to 20 ft. Roll +4 to hit. Damage is 1d6.
