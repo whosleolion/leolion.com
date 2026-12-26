@@ -25,11 +25,12 @@ dialog{border:0;padding:18px;width:min(400px,calc(100vw - 28px));border-radius:1
 [data-role=play]{grid-template:"main dice" minmax(0,1fr)/minmax(0,1fr) 264px}
 [data-role=tv]{display:block;background:#15171b;color:#fff;cursor:default}[data-role=tv] main{position:fixed;inset:0}[data-role=tv] #bd{cursor:default}
 #title{position:fixed;inset:0;background:#1f45b5;display:grid;place-content:center;text-align:center;gap:3vh}#title h1{font-size:18vh}#title p{font-size:4.4vh;margin:0}#cr{position:fixed;right:2vw;bottom:2vh;margin:0;font-size:1.9vh}
+#say{position:fixed;inset:0;background:rgba(21,23,27,.8);display:grid;place-content:center;text-align:center;padding:0 5vw;font:800 13vh/1.05 Anybody,sans-serif;overflow-wrap:anywhere;text-wrap:balance;transition:opacity .25s}#say:has(~#throw.on){opacity:0}
 #throw{position:fixed;inset:0;background:rgba(21,23,27,.74);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}#throw.on{opacity:1;visibility:visible}#throw canvas{position:absolute;inset:0;width:100%;height:100%}#sum{position:absolute;inset:auto 0 0;padding:0 4vw 4vh;text-align:center;opacity:0}#sum.on{opacity:1;transition:opacity .2s}#sum b{display:block;font:800 24vh/.95 Anybody,sans-serif}#sum p{margin:0;font-size:3.6vh;font-weight:600}
 @media(max-width:899px){
 body,[data-role=play]{grid-template:"top" auto "main" minmax(0,1fr) "nav" auto/minmax(0,1fr)}#nav{grid-area:nav;display:flex;gap:6px;padding:6px 10px max(6px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}#nav button{flex:1}
 #lib,#dice{position:fixed;inset:auto 0 calc(58px + env(safe-area-inset-bottom));z-index:3;border:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;background:var(--bg);max-height:74dvh;display:none}#lib{height:58dvh}#lib.open,#dice.open{display:flex}#log{max-height:22dvh}#pics{grid-template-columns:repeat(4,1fr)}#pics.maps{grid-template-columns:1fr 1fr}
-#top{padding:4px 8px}#top .lbl{display:none}#bar{width:calc(100% - 16px)}#bar input{width:108px}
+#top{padding:4px 8px;gap:4px}#top .lbl,#top .far{display:none}#bar{width:calc(100% - 16px)}#bar input{width:108px}
 }
 @media(prefers-reduced-motion:reduce){.pc{transition:none}}
 #qr{position:fixed;inset:0;z-index:3;background:#15171b;color:#fff;display:grid;place-content:center;justify-items:center;gap:2.4vh;text-align:center}#qr h1{font-size:7vh}#qr svg{height:60vh;border-radius:2vh}#qr p{margin:0;font-size:3.4vh}
