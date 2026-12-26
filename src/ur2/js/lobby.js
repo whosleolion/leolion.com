@@ -3,7 +3,7 @@
 // Two lobbies come as files in /ur2/sheets/. Anything edited is kept in the database under 'ur2-sheets' and wins over the file:
 //   lb/<lobby> {n, o, x}            name, order, x is deleted
 //   sh/<lobby>/<sheet> {t, p, o, x}     the text, the text before the last edit, order, x is deleted
-//   use/<lobby>/<sheet> {hp, <pool>}    HP now, and how many of each pool are used
+//   use/<lobby>/<sheet> {hp, tmp, <pool>}    HP now, temporary HP, and how many of each pool are used
 import { openStore } from './store.js'; import { pic, upload } from '/ur/js/data.js'; import { parse, key, fact, num, split } from './sheet.js';
 const $ = i => document.getElementById(i), GM = document.body.dataset.role === 'gm', app = $('app'), pop = $('pop'), store = openStore('ur2-sheets'), S = () => store.state || {}, Q = location.search;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), lab = t => `aria-label="${esc(t)}" title="${esc(t)}"`, btn = (t, a, c = '', x = '') => `<button type="button" class="${c}" data-a="${esc(a)}" ${x}>${t}</button>`;
@@ -17,7 +17,7 @@ const at = () => location.hash.slice(1).split('/').map(s => key(s)).filter(s => 
 const lobbies = () => [...new Set([...Object.keys(FILES), ...Object.keys(S().lb || {})])].map((id, i) => ({ id, n: FILES[id] || id, o: i, ...S().lb?.[id] })).filter(l => !l.x).sort((a, b) => a.o - b.o || a.id.localeCompare(b.id));
 function sheets(l) { const m = {}; (file[l] || []).forEach((t, i) => { m[key(parse(t).n)] = { t, o: i, file: t }; }); for (const [k, v] of Object.entries(S().sh?.[l] || {})) m[k] = { ...m[k], ...v }; return Object.entries(m).filter(([, v]) => !v.x && v.t != null).map(([id, v]) => ({ id, ...v, s: parse(v.t) })).sort((a, b) => (a.o || 0) - (b.o || 0) || a.id.localeCompare(b.id)); }
 const one = (l, id) => sheets(l).find(h => h.id === id), used = (l, id) => S().use?.[l]?.[id] || {}, left = (l, h, k) => { const p = h.s.pools[k]; return Math.max(0, p.max - (used(l, h.id)['u-' + k] || 0)); };
-const maxHp = s => num(fact(s, 'HP')), hpNow = (l, h) => Math.min(maxHp(h.s) ?? 0, used(l, h.id).hp ?? maxHp(h.s) ?? 0);
+const maxHp = s => num(fact(s, 'HP')), hpNow = (l, h) => Math.min(maxHp(h.s) ?? 0, used(l, h.id).hp ?? maxHp(h.s) ?? 0), tmpHp = (l, h) => used(l, h.id).tmp || 0;
 const color = s => { const c = fact(s, 'Color') || ''; return /^(#[0-9a-f]{3}|#[0-9a-f]{6}|[a-z]{3,20})$/i.test(c) ? c : '#4b5563'; };
 const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), lit = {}; function onto(c) { if (lit[c]) return lit[c]; ctx.fillStyle = '#4b5563'; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data; return lit[c] = r * .299 + g * .587 + b * .114 > 150 ? '#17191d' : '#fff'; }
 const paint = s => { const c = color(s); return `style="--c:${esc(c)};--on:${onto(c)}"`; }, rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -38,7 +38,7 @@ function card(l, h, p, i) { const n = p.pool ? left(l, h, p.pool) : null, own = 
 function sheetBody(l, h) {
   const s = h.s, max = maxHp(s), stats = list(fact(s, 'Stats')), sv = Object.fromEntries(list(fact(s, 'Saves')).map(([k, v]) => [k.toLowerCase(), v])), ix = s.pw.map((p, i) => [p, i]), pools = Object.entries(s.pools).filter(([, p]) => p.shared), mine = f => ix.filter(([p]) => f(p)).map(([p, i]) => card(l, h, p, i)).join('');
   const box = ['AC', 'Speed'].filter(k => fact(s, k) != null).map(k => `<div><b class="dis">${esc(fact(s, k))}</b><small>${k}</small></div>`).join('');
-  return `<div class="w body">${max != null || box ? `<div class="vit">${max != null ? `<button type="button" class="hp" data-a="hpbox" aria-label="HP, ${hpNow(l, h)} of ${max}. Tap to change"><b class="dis" id="now">${hpNow(l, h)}</b><small>of ${max} HP</small></button>` : ''}${box}</div>` : ''}
+  return `<div class="w body">${max != null || box ? `<div class="vit">${max != null ? `<button type="button" class="hp" data-a="hpbox" aria-label="HP, ${hpNow(l, h)} of ${max}${tmpHp(l, h) ? `, and ${tmpHp(l, h)} temporary` : ''}. Tap to change"><span><b class="dis" id="now">${hpNow(l, h)}</b>${tmpHp(l, h) ? `<b class="dis tmp">+${tmpHp(l, h)}</b>` : ''}</span><small>of ${max} HP${tmpHp(l, h) ? ', + temp' : ''}</small></button>` : ''}${box}</div>` : ''}
     ${stats.length ? `<div class="stats">${stats.map(([k, v]) => `<div><small>${esc(k)}</small><b>${AB.includes(k.toLowerCase()) ? sg(Math.floor((v - 10) / 2)) : esc(v)}</b>${sv[k.toLowerCase()] ? `<small>save ${esc(sv[k.toLowerCase()])}</small>` : ''}</div>`).join('')}</div>` : ''}
     ${s.facts.filter(([k]) => !HIDE.includes(k.toLowerCase()) || (k.toLowerCase() === 'saves' && !stats.length)).map(([k, v]) => `<p class="f"><b>${esc(k)}</b> ${rich(v)}</p>`).join('')}${s.tx.map(t => `<p class="f">${rich(t)}</p>`).join('')}
     ${mine(p => p.big)}<div class="grid">${mine(p => !p.big && !s.pools[p.pool]?.shared)}</div>
@@ -92,8 +92,10 @@ function powerUI() {
 const close = () => { open = null; if (pop.open) pop.close(); }; pop.addEventListener('close', () => { open = null; }); pop.addEventListener('click', e => { if (e.target === pop) close(); });
 const ask = (t, yes, a) => { open = null; pop.innerHTML = `<div class="in"><h2>${esc(t)}</h2>${btn(yes, a, 'go')}${btn('Cancel', 'close')}</div>`; pop.showModal(); };
 // tap HP: a box for the number, gone again once it is used
-const hpBox = () => { const [l, id] = at(), h = one(l, id); open = null; pop.innerHTML = `<div class="in"><h2 id="was">${hpNow(l, h)} of ${maxHp(h.s)} HP</h2><input id="hp" inputmode="${matchMedia('(hover:none)').matches ? 'numeric' : 'text'}" autocomplete="off" maxlength="5" placeholder="0" aria-label="How much"><div class="dmg">${btn('Damage', 'hp:-1', 'hurt')}${btn('Heal', 'hp:1')}</div>${btn('Close', 'close')}</div>`; pop.showModal(); $('hp').focus(); };
-const hit = d => { const [l, id] = at(), h = one(l, id), e = $('hp'), m = /^([-+]?)(\d+)$/.exec(e.value.replace(/\s/g, '').replace(/[\u2212\u2013]/g, '-')), max = maxHp(h.s), now = hpNow(l, h); if (!m) { e.focus(); e.select(); return; } const by = d || (m[1] === '+' ? 1 : -1); close(); put({ [`use/${l}/${id}/hp`]: Math.max(0, Math.min(max, now + by * m[2])) }); render(); };
+const hpBox = () => { const [l, id] = at(), h = one(l, id); open = null; pop.innerHTML = `<div class="in"><h2 id="was">${hpNow(l, h)} of ${maxHp(h.s)} HP${tmpHp(l, h) ? `, +${tmpHp(l, h)} temp` : ''}</h2><input id="hp" inputmode="${matchMedia('(hover:none)').matches ? 'numeric' : 'text'}" autocomplete="off" maxlength="5" placeholder="0" aria-label="How much"><div class="dmg">${btn('Damage', 'hp:-1', 'hurt')}${btn('Heal', 'hp:1')}${btn('Temp HP', 'hp:0')}</div>${btn('Close', 'close')}</div>`; pop.showModal(); $('hp').focus(); };
+const hit = d => { const [l, id] = at(), h = one(l, id), e = $('hp'), m = /^([-+]?)(\d+)$/.exec(e.value.replace(/\s/g, '').replace(/[\u2212\u2013]/g, '-')), max = maxHp(h.s), now = hpNow(l, h); if (!m) { e.focus(); e.select(); return; } const U = `use/${l}/${id}/`, n = +m[2], tmp = tmpHp(l, h); close();
+  // temporary HP goes first when damage lands, healing never adds to it, and it does not stack: the bigger one stays. 0 takes it away
+  if (d === 0) put({ [U + 'tmp']: n ? Math.max(tmp, n) : null }); else if (d === 1 || (d == null && m[1] === '+')) put({ [U + 'hp']: Math.min(max, now + n) }); else { const soak = Math.min(tmp, n); put({ [U + 'hp']: Math.max(0, now - n + soak), [U + 'tmp']: tmp - soak || null }); } render(); };
 const spend = (k, d) => { const [l, id] = at(), h = one(l, id), n = h.s.pools[k].max - left(l, h, k); put({ [`use/${l}/${id}/u-${k}`]: Math.max(0, Math.min(h.s.pools[k].max, n + d)) || null }); render(); };
 const start = (l, id, t) => { draft = { l, id, t }; diceUI(); was = ''; app.innerHTML = ''; if (at()[1] === id) render(); else go(l, id); scrollTo(0, 0); };
 const setText = t => { draft.t = $('tx').value = t; preview(); };
@@ -116,7 +118,7 @@ const A = {
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { const [k, ...v] = b.dataset.a.split(':'); A[k]?.(v.join(':')); } });
 document.addEventListener('change', e => { const l = e.target.dataset.n; if (l && e.target.value.trim()) put({ [`lb/${l}/n`]: e.target.value.trim() }); });
-document.addEventListener('focusout', () => setTimeout(render)); document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'hp') { e.preventDefault(); hit(0); } else if (e.target.dataset?.n) e.target.blur(); });
+document.addEventListener('focusout', () => setTimeout(render)); document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'hp') { e.preventDefault(); hit(); } else if (e.target.dataset?.n) e.target.blur(); });
 $('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f || !draft) return; toast('Adding the picture...', 60000); try { const r = await upload(f, 500), t = draft.t, line = 'Picture: ' + r.ref; setText(/^Picture:.*$/mi.test(t) ? t.replace(/^Picture:.*$/mi, line) : t.replace(/^(#[^\n]*)/, `$1\n${line}`)); toast('Added. Press Save to keep it.'); } catch (err) { toast(err.message || 'That picture did not work.'); } };
 window.addEventListener('hashchange', () => { close(); render(); if (!draft) scrollTo(0, 0); }); window.addEventListener('beforeunload', e => { const h = draft && one(draft.l, draft.id); if (draft && draft.t !== h?.t) e.preventDefault(); });
 if (GM) { live = openStore('ur2-live'); live.onChange(render); for (const l of Object.keys(FILES)) load(l); import('./qr.js').then(m => { code = m.code; render(); }); }
