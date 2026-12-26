@@ -11,6 +11,7 @@
 //   area {b, k, x, y, d, r, n}            the breath or blast on the board: k is cone, ball, box or beam, d its direction, r its length in squares
 //   qr {l, n}                             the lobby whose QR code is on the TV. The sheets themselves are in lobby.js
 //   say                                   the announcement on the TV, until it is taken down
+//   dice/x                                the GM put the last roll away early
 //   scene, view, dice, ping, rule, log   what the room sees. A private roll is never written anywhere.
 import { openStore } from './store.js'; import { pic, upload } from '/ur/js/data.js'; import { parse, fact, num, split } from './sheet.js';
 const role = document.body.dataset.role, GM = role === 'gm', TV = role === 'tv', $ = i => document.getElementById(i), U = 100, NS = 'http://www.w3.org/2000/svg';
@@ -317,18 +318,22 @@ function saveInside(f, el) { const o = inLib(ins), h = home(o), n = +el.value; i
 /* ---------- news from the others: a ruler, a ping, a roll ---------- */
 function news() {
   const s = S(); if (!first) { if (s.ping && s.ping.n !== seen.ping && s.ping.b === at()) pinged(s.ping.x, s.ping.y); if (s.rule && s.rule.n !== seen.rule && s.rule.b === at() && s.rule.by !== tab) fade(ruler(s.rule.p, s.rule.x)); if (s.dice && s.dice.n !== seen.dice) TV || GM ? show3d(s.dice) : s.dice.by !== (GM ? 'GM' : me || 'Player') && toast(`<b>${s.dice.tot}</b>${esc(s.dice.by)}: ${esc(s.dice.t)}`); }
-  seen = { ping: s.ping?.n, rule: s.rule?.n, dice: s.dice?.n }; first = false;
+  if (TV && s.dice?.x) away(); seen = { ping: s.ping?.n, rule: s.rule?.n, dice: s.dice?.n }; first = false;
 }
 let code; function qrUI() { const q = S().qr; $('qr').hidden = !q; if (!q) return; if (!code) return void import('./qr.js').then(m => { code = m.code; qrUI(); }); const u = `${location.host}/ur2/lobby/#${q.l}`, h = `<h1>${esc(q.n)}</h1>${code(`${location.protocol}//${u}`)}<p>${esc(u)}</p>`; if ($('qr')._h !== h) $('qr').innerHTML = $('qr')._h = h; }
 function tvUI() { qrUI(); const q = S().say; $('say').hidden = !q; if (q) { $('say').textContent = q; $('say').style.fontSize = q.length < 16 ? '20vh' : q.length < 45 ? '13vh' : '8.5vh'; } $('title').hidden = !!B(); const l = pieces(); $('cr').textContent = !B() ? 'Built-in maps and tokens by 2-Minute Tabletop (https://2minutetabletop.com/). Some tokens adapted from OpenMoji (https://openmoji.org/, CC BY-SA 4.0). Eldritch Cannon by Lorc (https://game-icons.net/, CC BY 3.0)' : ''; news(l); }
 let box, d1, d2; const load = () => box ??= import('/ur/js/dice3d.js').then(m => document.fonts.load('800 60px Anybody').catch(() => {}).then(() => m.dicebox(document.querySelector('#throw canvas')))).catch(() => null);
 async function show3d(D) {
-  const el = $('throw'), sum = $('sum'); hold = GM ? D.n : null; logUI(); if (GM) $('toast').hidden = true; clearTimeout(d1); // the GM's list waits for the dice to land
-  clearTimeout(d2); sum.classList.remove('on'); sum.replaceChildren(); const b = await Promise.race([load(), new Promise(r => setTimeout(r, 2500, null))]); if (S().dice?.n !== D.n) return; el.classList.add('on'); let r = { ms: 0 }; try { r = b?.roll(D.g || [], matchMedia('(prefers-reduced-motion:reduce)').matches) || r; } catch { /* the total still shows */ }
-  if (GM && hold !== D.n) return; d1 = setTimeout(() => { hold = null; logUI(); sum.innerHTML = `<p>${esc(D.by)} rolls ${esc(D.t)}</p><b>${D.tot}</b><p>${esc(D.d)}</p>`; sum.classList.add('on'); d2 = setTimeout(() => { el.classList.remove('on'); setTimeout(() => { if (!el.classList.contains('on')) b?.clear(); }, 300); }, GM ? 3000 : 6000); }, r.ms + 100);
+  const el = $('throw'), sum = $('sum'); if (D.x) return; onTV(9000); hold = GM ? D.n : null; logUI(); if (GM) $('toast').hidden = true; clearTimeout(d1); // the GM's list waits for the dice to land
+  clearTimeout(d2); sum.classList.remove('on'); sum.replaceChildren(); const b = await Promise.race([load(), new Promise(r => setTimeout(r, 2500, null))]); if (S().dice?.n !== D.n || S().dice.x) return; el.classList.add('on'); let r = { ms: 0 }; try { r = b?.roll(D.g || [], matchMedia('(prefers-reduced-motion:reduce)').matches) || r; } catch { /* the total still shows */ }
+  onTV(r.ms + 6400); if (GM && hold !== D.n) return; d1 = setTimeout(() => { hold = null; logUI(); sum.innerHTML = `<p>${esc(D.by)} rolls ${esc(D.t)}</p><b>${D.tot}</b><p>${esc(D.d)}</p>`; sum.classList.add('on'); d2 = setTimeout(() => { el.classList.remove('on'); setTimeout(() => { if (!el.classList.contains('on')) b?.clear(); }, 300); }, GM ? 3000 : 6000); }, r.ms + 100);
 }
 // the dice never get in the GM's way: they let clicks through, and the next click or key puts them away
-if (GM) { setTimeout(load, 1500); const away = () => { const el = $('throw'); if (!el.classList.contains('on')) return; clearTimeout(d1); clearTimeout(d2); el.classList.remove('on'); if (hold) { hold = null; logUI(); } }; addEventListener('pointerdown', away, true); addEventListener('keydown', away, true); }
+function away() { const el = $('throw'); if (!el?.classList.contains('on')) return; clearTimeout(d1); clearTimeout(d2); el.classList.remove('on'); if (hold) { hold = null; logUI(); } }
+// a button for as long as the dice are up on the TV, to put them away there too. Esc does the same
+let d3; function onTV(ms) { const e = $('undice'); if (!e) return; clearTimeout(d3); e.hidden = !ms; if (ms) d3 = setTimeout(() => { e.hidden = true; }, ms); }
+if (GM) A.undice = () => { onTV(0); away(); put({ 'dice/x': 1 }, false); };
+if (GM) { setTimeout(load, 1500); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('undice').hidden && !$('pop').open) A.undice(); }, true); addEventListener('pointerdown', away, true); addEventListener('keydown', away, true); }
 if (GM) fetch('/ur2/sheets/monsters.md').then(q => q.text()).then(t => { pack = Object.fromEntries(split(t).map(m => [parse(m).n, m])); render(); }).catch(() => {}); // without it the pictures still work
 store.onChange(render); render(); new ResizeObserver(() => { if (TV) fit(); else if (!cam) fit(B(), true); overlay(); }).observe(svg); wide.addEventListener('change', () => { sheet = ''; open(''); render(); });
 if (TV) { setTimeout(load, 1500); const wake = () => document.visibilityState === 'visible' && navigator.wakeLock?.request('screen').catch(() => {}); wake(); document.addEventListener('visibilitychange', wake); document.addEventListener('dblclick', () => document.documentElement.requestFullscreen?.()); }
