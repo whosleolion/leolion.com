@@ -1,0 +1,637 @@
+# Subclasses beyond the free rules, levels 1 to 10, each rule in our own short words. Not SRD content.
+# = Class/Name    level|power|when|text|uses    no "when" means always on    + is an option of the !pick above it
+# {L} level {pb} {hf} half level {uh} half rounded up {xN} level times N {n:cha} bonus, at least 1 {+:cha} signed {dc:wis} {a:wis} {s:3=1d6;10=1d8} by level
+= Barbarian/Totem Warrior
+3|Spirit Seeker||Cast Beast Sense or Speak with Animals for free if you take 10 more minutes.
+!pick totem|Totem spirit|3=1
++Bear||While you rage, you take half of all damage except psychic.
++Eagle||While you rage without heavy armor, you can Dash as a bonus action, and attacks you provoke by moving away have disadvantage.
++Wolf||While you rage, friends have advantage on melee attacks against enemies next to you.
++Elk||While you rage without heavy armor, you are 15 ft faster.
++Tiger||While you rage, you jump 10 ft farther and 3 ft higher.
+!pick aspect|Totem aspect|6=1
++Bear Aspect||You carry twice as much. Advantage on Strength checks to push, pull, lift or break.
++Eagle Aspect||You see up to 1 mile clearly, and dim light does not hurt your Perception.
++Wolf Aspect||You track at a fast pace and sneak at a normal pace.
++Elk Aspect||You and up to 10 friends travel twice as fast.
++Tiger Aspect||You are good at two more of these: Athletics, Acrobatics, Stealth, Survival. Add them by hand.
+10|Spirit Walker||Cast Commune With Nature for free if you take 10 more minutes.
+= Barbarian/Ancestral Guardian
+3|Ancestral Protectors||While you rage, the first enemy you hit each turn has disadvantage to attack anyone but you until your next turn, and others take half damage from its attacks.
+6|Spirit Shield|Reaction|While you rage, when someone within 30 ft takes damage, reduce it by {s:6=2d6;10=3d6}.
+10|Consult the Spirits|Action|Cast Augury or Clairvoyance without a spell. Back after a short rest.|1
+= Barbarian/Storm Herald
+!pick storm|Your storm|3=1
++Desert|When you rage, then a bonus action|Everyone else within 10 ft of you takes {s:3=2;5=3;10=4} fire damage. You take half fire damage from level 6, and so do friends within 10 ft at level 10.
++Sea|When you rage, then a bonus action|One creature within 10 ft makes a {dc:con} Dexterity save. Fail: {s:3=1d6;10=2d6} lightning damage. Pass: half. You take half lightning damage and breathe underwater from level 6, and friends within 10 ft take half too at level 10.
++Tundra|When you rage, then a bonus action|People you choose within 10 ft each get {s:3=2;5=3;10=4} temporary HP. You take half cold damage from level 6, and so do friends within 10 ft at level 10.
+= Barbarian/Zealot
+3|Divine Fury||While you rage, your first weapon hit each turn deals 1d6{+hf} more radiant or necrotic damage.
+3|Warrior of the Gods||Magic that brings you back to life needs no costly parts.
+6|Fanatical Focus|When you fail a save|Once each time you rage, roll it again and use the new roll.
+10|Zealous Presence|Bonus action|Up to 10 friends within 60 ft have advantage on attacks and saves until your next turn.|1
+= Barbarian/Battlerager
+3|Spiked Armor|Bonus action|While you rage in spiked armor, attack with it: roll {a:str} to hit, damage is 1d4{+:str}. When you grapple someone, they take 3 damage.
+6|Reckless Abandon||When you use Reckless Attack while raging, get {n:con} temporary HP.
+10|Battlerager Charge|Bonus action|Dash while you rage.
+= Barbarian/Beast
+!pick beast|Beast form, chosen each rage|3=3
++Bite|Action, while you rage|Roll {a:str} to hit. Damage is 1d8{+:str}. Once a turn, if you are under half HP, a hit heals you {pb} HP.
++Claws|Action, while you rage|Roll {a:str} to hit. Damage is 1d6{+:str}. Once a turn when you attack with a claw, attack with a claw again.
++Tail|Action, while you rage|Reach 10 ft. Roll {a:str} to hit. Damage is 1d8{+:str}. When you are hit, use your reaction to add 1d8 to your AC against it.
+6|Bestial Soul||Your beast attacks count as magic. After each rest pick one: swim and breathe water, climb walls and ceilings, or jump farther with an Athletics check.
+10|Infectious Fury|When you hit with your beast attack|The target makes a {dc:con} Wisdom save, or takes 2d12 psychic damage or must use its reaction to attack someone you pick.|pb
+= Barbarian/Wild Magic
+3|Magic Awareness|Action|Until the end of your next turn, know where any spell or magic item within 60 ft is.|pb
+3|Wild Surge|When you rage|Roll a d8. Saves are {dc:con}.\n**1:** everyone you choose within 30 ft makes a Constitution save or takes 1d12 necrotic, and you get 1d12 temporary HP.\n**2:** teleport 30 ft now, and as a bonus action each turn.\n**3:** a spirit explodes within 30 ft: Dexterity save or 1d6 force to everyone within 5 ft. Again as a bonus action each turn.\n**4:** your weapon deals force damage, can be thrown 20 ft and comes back.\n**5:** anyone who hits you takes 1d6 force.\n**6:** you and friends within 10 ft get +1 AC.\n**7:** the ground within 15 ft of you is slow for enemies.\n**8:** a bolt at someone within 30 ft: Constitution save or 1d6 radiant and blinded until your next turn. Again as a bonus action each turn.
+6|Bolstering Magic|Action|Touch someone. For 10 minutes they add 1d3 to attacks and checks. Or they get back one spell of a level up to 1d3.|pb
+10|Unstable Backlash|Reaction|While you rage, when you are hurt or fail a save, roll a new Wild Surge.
+= Barbarian/Giant
+3|Giant's Havoc||While you rage, you grow to Large if there is room and reach 5 ft farther, and your rage damage also counts for weapons you throw with Strength.
+!always Druidcraft@3
+6|Elemental Cleaver|When you rage|One weapon you hold deals 1d6 more acid, cold, fire, lightning or thunder damage. You can throw it 20 ft and it comes back. Swap the kind as a bonus action.
+10|Mighty Impel|Bonus action|While you rage, throw a Medium or smaller creature in your reach up to 30 ft. If it does not want to go, it makes a {dc:str} Strength save.
+= Bard/College of Valor
+!ar MS
+!we m
+!attacks 6
+3|Combat Inspiration||Your Bardic Inspiration die can also be added to weapon damage, or to AC against one attack as a reaction.
+= Bard/College of Glamour
+3|Mantle of Inspiration|Bonus action|Up to {n:cha} friends within 60 ft each get {s:3=5;5=8;10=11} temporary HP and can move their speed right away without being attacked for it.|Bardic Inspiration
+3|Enthralling Performance|After 1 minute of performing|Up to {n:cha} people within 60 ft make a {dc:cha} Wisdom save or adore you for 1 hour. Back after a short rest.|1
+6|Mantle of Majesty|Bonus action|For 1 minute, cast Command for free now and as a bonus action each turn. Anyone you have charmed fails the save.|1
+= Bard/College of Swords
+!ar M
+!wx Scimitar
+!attacks 6
+!pick style|Fighting style|3=1
++Dueling
++Two-Weapon Fighting
+3|Blade Flourish|When you attack|You are 10 ft faster this turn. Once a turn on a hit, spend an inspiration for {bi} more damage and one of these.\n**Defensive:** add the roll to your AC until your next turn.\n**Slashing:** someone else within 5 ft of you takes the roll as damage.\n**Mobile:** push the target 5 ft plus the roll, then follow it with your reaction.|Bardic Inspiration
+= Bard/College of Whispers
+3|Psychic Blades|When you hit|Deal {s:3=2d6;5=3d6;10=5d6} more psychic damage with a weapon hit, once a turn.|Bardic Inspiration
+3|Words of Terror|After 1 minute alone with someone|They make a {dc:cha} Wisdom save or are frightened of you or someone you name for 1 hour. Back after a short rest.|1
+6|Mantle of Whispers|Reaction|When a person dies within 30 ft, catch their shadow. Wear it later with an action to look like them for 1 hour, knowing what they would tell a friend. Back after a short rest.|1
+= Bard/College of Eloquence
+3|Silver Tongue||On Persuasion and Deception, a roll of 9 or lower counts as 10.
+3|Unsettling Words|Bonus action|Someone within 60 ft takes {bi} off the next save they make before your next turn.|Bardic Inspiration
+6|Unfailing Inspiration||If your Bardic Inspiration die does not help, the friend keeps it.
+6|Universal Speech|Action|Up to {n:cha} creatures within 60 ft understand you for 1 hour, whatever they speak.|1
+= Bard/College of Creation
+3|Mote of Potential||Your Bardic Inspiration does more. On a check, roll the die twice and use the higher. On an attack, the target and those next to it make a {dc:cha} Constitution save or take the roll as thunder damage. On a save, they also get the roll{+:cha} temporary HP.
+3|Performance of Creation|Action|Make one nonmagical item, up to {s:3=Medium;6=Large} size, within 10 ft. It lasts {pb} hours.|1
+6|Animating Performance|Action|A Large or smaller item within 30 ft comes alive for 1 hour: AC 16, {x5p10} HP, fly 30 ft. It attacks as a bonus action: {a:cha} to hit, 1d10{+pb} force.|1
+= Bard/College of Spirits
+!always Guidance@3
+3|Spiritual Focus||You can cast Guidance from 60 ft away. From level 6, holding a candle, skull or cards adds 1d6 to one damage or healing roll of each bard spell.
+3|Tales from Beyond|Bonus action, then an action|Spend an inspiration and roll {bi} to learn a tale. Tell it later to someone within 30 ft. Saves are {dc:cha}.\n**1 Clever Animal:** for 10 minutes add your die to Int, Wis and Cha checks.\n**2 Renowned Duelist:** melee spell attack for two dice{+:cha} force.\n**3 Beloved Friends:** you and they get the roll{+:cha} temporary HP.\n**4 Runaway:** they teleport 30 ft with a reaction, and can bring friends.\n**5 Avenger:** for 1 minute, anyone who hits them in melee takes the roll in force.\n**6 Traveler:** the roll{+L} temporary HP, 10 ft faster and +1 AC.\n**7 Beguiler:** Wisdom save or two dice psychic and they cannot act.\n**8 Phantom:** invisible until their next turn or hit, then the die in necrotic damage and fear.\n**9 Brute:** those near them make a Strength save or take three dice thunder and fall.\n**10 Dragon:** a 30 ft cone, Dexterity save or four dice fire, half if they pass.|Bardic Inspiration
+6|Spirit Session|During a rest|With up to {pb} friends and 1 hour, learn one spell from any class until your next long rest: divination or necromancy, of a level up to the number of people.|1
+= Cleric/Knowledge Domain
+!spells Command,Identify;Augury,Suggestion;Nondetection,Speak with Dead;Arcane Eye,Confusion;Legend Lore,Scrying
+!pick skDom|Best skills, double bonus|1=2
++Arcana
++History
++Nature
++Religion
+2|Knowledge of the Ages|Action|For 10 minutes you are good at any one skill or tool.|Channel Divinity
+6|Read Thoughts|Action|Someone within 60 ft makes a {dc:wis} Wisdom save or you read their thoughts for 1 minute. Use an action to end it and cast Suggestion on them for free, and they fail the save.|Channel Divinity
+8|Potent Spellcasting||Your cleric cantrips deal {n:wis} more damage.
+= Cleric/Light Domain
+!spells Burning Hands,Faerie Fire;Flaming Sphere,Scorching Ray;Daylight,Fireball;Guardian of Faith,Wall of Fire;Flame Strike,Scrying
+!always Light@1
+1|Warding Flare|Reaction|When someone within 30 ft attacks you, or a friend from level 6, their attack has disadvantage.|wis
+2|Radiance of the Dawn|Action|End magic darkness within 30 ft. Enemies there make a {dc:wis} Constitution save. Fail: 2d10{+L} radiant damage. Pass: half.|Channel Divinity
+8|Potent Spellcasting||Your cleric cantrips deal {n:wis} more damage.
+= Cleric/Nature Domain
+!spells Animal Friendship,Speak with Animals;Barkskin,Spike Growth;Plant Growth,Wind Wall;Dominate Beast,Grasping Vine;Insect Plague,Tree Stride
+!ar H
+!pick skDom1|A nature skill|1=1
++Animal Handling
++Nature
++Survival
+1|Acolyte of Nature||You know one druid cantrip too. Add it by hand.
+2|Charm Animals and Plants|Action|Animals and plants within 30 ft make a {dc:wis} Wisdom save or are your friends for 1 minute, or until they are hurt.|Channel Divinity
+6|Dampen Elements|Reaction|When you or someone within 30 ft takes acid, cold, fire, lightning or thunder damage, halve it.
+8|Divine Strike||Once a turn, your weapon hit deals 1d8 more cold, fire or lightning damage.
+= Cleric/Tempest Domain
+!spells Fog Cloud,Thunderwave;Gust of Wind,Shatter;Call Lightning,Sleet Storm;Control Water,Ice Storm;Destructive Wave,Insect Plague
+!ar H
+!we m
+1|Wrath of the Storm|Reaction|When someone within 5 ft hits you, they make a {dc:wis} Dexterity save. Fail: 2d8 lightning or thunder damage. Pass: half.|wis
+2|Destructive Wrath|When you roll lightning or thunder damage|Deal the most it can instead of rolling.|Channel Divinity
+6|Thunderbolt Strike||When you deal lightning damage to something Large or smaller, push it up to 10 ft.
+8|Divine Strike||Once a turn, your weapon hit deals 1d8 more thunder damage.
+= Cleric/Trickery Domain
+!spells Charm Person,Disguise Self;Mirror Image,Pass Without Trace;Blink,Dispel Magic;Dimension Door,Polymorph;Dominate Person,Modify Memory
+1|Blessing of the Trickster|Action|Touch a friend. They have advantage on Stealth for 1 hour.
+2|Invoke Duplicity|Action|A copy of you appears within 30 ft for up to 1 minute. Move it 30 ft as a bonus action. Cast from its spot. If you are both next to someone, you have advantage against them. Needs concentration.|Channel Divinity
+6|Cloak of Shadows|Action|Turn invisible until the end of your next turn, or until you attack or cast.|Channel Divinity
+8|Divine Strike||Once a turn, your weapon hit deals 1d8 more poison damage.
+= Cleric/War Domain
+!spells Divine Favor,Shield of Faith;Magic Weapon,Spiritual Weapon;Crusader's Mantle,Spirit Guardians;Freedom of Movement,Stoneskin;Flame Strike,Hold Monster
+!ar H
+!we m
+1|War Priest|Bonus action|After you attack, make one more weapon attack.|wis
+2|Guided Strike|When you attack|Add 10 to the roll, after you see it.|Channel Divinity
+6|War God's Blessing|Reaction|When someone within 30 ft attacks, add 10 to their roll.|Channel Divinity
+8|Divine Strike||Once a turn, your weapon hit deals 1d8 more damage.
+= Cleric/Death Domain
+!spells False Life,Ray of Sickness;Blindness/Deafness,Ray of Enfeeblement;Animate Dead,Vampiric Touch;Blight,Death Ward;Antilife Shell,Cloudkill
+!we m
+1|Reaper||You know one more necromancy cantrip, like Chill Touch. When such a cantrip hits one target, it can hit two that are next to each other.
+2|Touch of Death|When you hit in melee|Deal {x2p5} more necrotic damage.|Channel Divinity
+6|Inescapable Destruction||Your necrotic damage ignores resistance.
+8|Divine Strike||Once a turn, your weapon hit deals 1d8 more necrotic damage.
+= Cleric/Forge Domain
+!spells Identify,Searing Smite;Heat Metal,Magic Weapon;Elemental Weapon,Protection From Energy;Fabricate,Wall of Fire;Animate Objects,Creation
+!ar H
+1|Blessing of the Forge|After a long rest|Touch a nonmagical weapon or armor. Until your next long rest it is magic: +1 AC, or +1 to hit and damage.|1
+2|Artisan's Blessing|Over 1 hour|Make a metal item worth up to 100 gold from the same worth of metal.|Channel Divinity
+6|Soul of the Forge||You take half fire damage. +1 AC in heavy armor.
+8|Divine Strike||Once a turn, your weapon hit deals 1d8 more fire damage.
+= Cleric/Grave Domain
+!spells Bane,False Life;Gentle Repose,Ray of Enfeeblement;Revivify,Vampiric Touch;Blight,Death Ward;Antilife Shell,Raise Dead
+!always Spare the Dying@1
+1|Circle of Mortality||When you heal someone at 0 HP, they get the most the dice can give. You can cast Spare the Dying from 30 ft as a bonus action.
+1|Eyes of the Grave|Action|Until the end of your next turn, know where any undead within 60 ft is.|wis
+2|Path to the Grave|Action|Curse someone within 30 ft. The next attack that hits them before the end of your next turn deals double damage.|Channel Divinity
+6|Sentinel at Death's Door|Reaction|Turn a critical hit on you or someone within 30 ft into a normal hit.|wis
+8|Potent Spellcasting||Your cleric cantrips deal {n:wis} more damage.
+= Cleric/Order Domain
+!spells Command,Heroism;Hold Person,Zone of Truth;Mass Healing Word,Slow;Compulsion,Locate Creature;Commune,Dominate Person
+!ar H
+!pick skDom1|An order skill|1=1
++Intimidation
++Persuasion
+1|Voice of Authority||When you cast a leveled spell on a friend, they can use their reaction to make one weapon attack against someone you pick.
+2|Order's Demand|Action|People you choose within 30 ft make a {dc:wis} Wisdom save or are charmed until the end of your next turn or until hurt. You can make them drop what they hold.|Channel Divinity
+6|Embodiment of the Law|When you cast an enchantment spell|Cast an action one as a bonus action.|wis
+8|Divine Strike||Once a turn, your weapon hit deals 1d8 more psychic damage.
+= Cleric/Peace Domain
+!spells Heroism,Sanctuary;Aid,Warding Bond;Beacon of Hope,Sending;Aura of Purity,Resilient Sphere;Greater Restoration,Telepathic Bond
+!pick skDom1|A peace skill|1=1
++Insight
++Performance
++Persuasion
+1|Emboldening Bond|Action|Link up to {pb} people within 30 ft for 10 minutes. Once a turn, while within 30 ft of each other, they add 1d4 to an attack, check or save.|pb
+2|Balm of Peace|Action|Move your speed without being attacked for it. Each person you pass within 5 ft of regains 2d6{+:wis} HP.|Channel Divinity
+6|Protective Bond||When someone in your bond is about to be hurt, another one within 30 ft can use a reaction to teleport next to them and take the damage instead.
+8|Potent Spellcasting||Your cleric cantrips deal {n:wis} more damage.
+= Cleric/Twilight Domain
+!spells Faerie Fire,Sleep;Moonbeam,See Invisibility;Aura of Vitality,Tiny Hut;Aura of Life,Greater Invisibility;Circle of Power,Mislead
+!ar H
+!we m
+1|Eyes of Night|Action|You see 300 ft in the dark. Share it with up to {n:wis} people within 10 ft for 1 hour.|1
+1|Vigilant Blessing|Action|Touch someone. They have advantage on their next initiative roll.
+2|Twilight Sanctuary|Action|A dim glow fills 30 ft around you for 1 minute. Anyone who ends their turn in it gets 1d6{+L} temporary HP, or stops being charmed or frightened.|Channel Divinity
+6|Steps of Night|Bonus action|In dim light or darkness, fly at your walking speed for 1 minute.|pb
+8|Divine Strike||Once a turn, your weapon hit deals 1d8 more radiant damage.
+= Cleric/Arcana Domain
+!spells Detect Magic,Magic Missile;Magic Weapon,Arcanist's Magic Aura;Dispel Magic,Magic Circle;Arcane Eye,Secret Chest;Planar Binding,Teleportation Circle
+!sk Arcana
+!ctx 2|W|Two wizard cantrips
+2|Arcane Abjuration|Action|A celestial, elemental, fey or fiend within 30 ft makes a {dc:wis} Wisdom save or runs from you for 1 minute, or until hurt. From level 5, weak ones are sent home.|Channel Divinity
+6|Spell Breaker||When you heal a friend with a leveled spell, also end one spell on them of that level or lower.
+8|Potent Spellcasting||Your cleric cantrips deal {n:wis} more damage.
+= Druid/Circle of the Moon
+2|Combat Wild Shape||Use Wild Shape as a bonus action. In animal form, use a bonus action and a spell to regain 1d8 HP for each of its levels.
+2|Circle Forms||You can turn into animals up to challenge {s:2=1;6=2;9=3}.
+6|Primal Strike||Your attacks in animal form count as magic.
+10|Elemental Wild Shape|Bonus action|Spend both uses of Wild Shape to become an air, earth, fire or water elemental.
+= Druid/Circle of Dreams
+!pool Balm dice|2=L
+2|Balm of the Summer Court|Bonus action|Someone within 120 ft regains 1d6 HP and gets 1 temporary HP for each die you spend. Up to {hf} at once.|Balm dice
+6|Hearth of Moonlight and Shadow|During a rest|Hide a 30 ft radius: +5 to Stealth and Perception for friends inside, and no light shows outside.
+10|Hidden Paths|Bonus action|Teleport up to 60 ft. Or use an action to send a friend you touch up to 30 ft.|wis
+= Druid/Circle of the Shepherd
+2|Speech of the Woods||Animals understand you, and you understand them. You also speak Sylvan.
+2|Spirit Totem|Bonus action|A spirit fills 30 ft around a point within 60 ft for 1 minute. Pick one. Back after a short rest.\n**Bear:** friends get {x1p5} temporary HP, and advantage on Strength checks and saves.\n**Hawk:** use your reaction to give a friend's attack in it advantage. Advantage on Perception.\n**Unicorn:** when you heal with a spell, friends in it regain {L} HP. Advantage to find creatures there.|1
+6|Mighty Summoner||Animals and fey you summon have 2 more HP for each of their hit dice, and their attacks count as magic.
+10|Guardian Spirit||A summoned animal or fey that ends its turn in your totem regains {hf} HP.
+= Druid/Circle of Spores
+!spells ;Blindness/Deafness,Gentle Repose;Animate Dead,Gaseous Form;Blight,Confusion;Cloudkill,Contagion
+!always Chill Touch@2
+2|Halo of Spores|Reaction|Someone who moves within 10 ft of you or starts their turn there makes a {dc:wis} Constitution save or takes 1d{s:2=4;6=6;10=8} necrotic damage.
+2|Symbiotic Entity|Action|Spend a use of Wild Shape: get {x4} temporary HP for 10 minutes. While they last, roll Halo of Spores damage twice, and your melee hits deal 1d6 more necrotic.
+6|Fungal Infestation|Reaction|When a Small or Medium beast or person dies within 10 ft, it rises as a zombie with 1 HP and obeys you for 1 hour.|wis
+10|Spreading Spores|Bonus action|While Symbiotic Entity lasts, fill a 10 ft cube within 30 ft with spores for 1 minute. Anyone there gets your Halo damage. You cannot use Halo meanwhile.
+= Druid/Circle of Stars
+!always Guidance@2,Guiding Bolt@2
+2|Star Map|When you cast Guiding Bolt|Cast it without spending a spell.|pb
+2|Starry Form|Bonus action|Spend a use of Wild Shape to glow for 10 minutes. Pick one{s:2=;10=, and swap it each turn}.\n**Archer:** as a bonus action, {a:wis} to hit within 60 ft for {s:2=1d8;10=2d8}{+:wis} radiant.\n**Chalice:** when you heal with a spell, you or someone within 30 ft regains {s:2=1d8;10=2d8}{+:wis} HP.\n**Dragon:** a 9 or lower counts as 10 on Int and Wis checks and on saves to keep concentration.{s:2=;10= You also fly 20 ft.}
+6|Cosmic Omen|Reaction|After each long rest, roll a die. **Even:** add 1d6 to someone's attack, check or save within 30 ft. **Odd:** take 1d6 off it.|pb
+= Druid/Circle of Wildfire
+!spells Burning Hands@2,Cure Wounds@2;Flaming Sphere,Scorching Ray;Plant Growth,Revivify;Aura of Life,Fire Shield;Flame Strike,Mass Cure Wounds
+2|Wildfire Spirit|Action|Spend a use of Wild Shape to call it within 30 ft for 1 hour: AC 13, {x5p5} HP, fly 30 ft. Others within 10 ft of it make a {dc:wis} Dexterity save or take 2d6 fire. As a bonus action, it does one.\n**Flame Seed:** {a:wis} to hit within 60 ft, 1d6{+pb} fire.\n**Fiery Teleport:** it and friends within 5 ft teleport 15 ft. Anyone near where they left makes the save or takes 1d6{+pb} fire.
+6|Enhanced Bond||While your spirit is out, add 1d8 to one roll of your fire damage or healing spells. You can cast from its spot.
+10|Cauterizing Flames|Reaction|When something dies within 30 ft of you or your spirit, leave a flame there. When someone enters it, heal or burn them for 2d10{+:wis}.|pb
+= Fighter/Battle Master
+!pool Superiority dice|3=4;7=5
+!pick man|Maneuvers|3=3;7=5;10=7
++Trip Attack|When you hit|Add {sup} damage. Large or smaller makes a {dc:sd} Strength save or falls prone.|Superiority dice
++Precision Attack|When you attack|Add {sup} to the attack roll.|Superiority dice
++Riposte|Reaction|When an enemy misses you in melee, attack it and add {sup} damage.|Superiority dice
++Commander's Strike|When you attack|Give up one attack and a bonus action. A friend attacks with their reaction and adds {sup} damage.|Superiority dice
++Disarming Attack|When you hit|Add {sup} damage. They make a {dc:sd} Strength save or drop something you pick.|Superiority dice
++Distracting Strike|When you hit|Add {sup} damage. The next attack on them by someone else has advantage.|Superiority dice
++Evasive Footwork|When you move|Add {sup} to your AC until you stop.|Superiority dice
++Feinting Attack|Bonus action|Advantage on your next attack this turn against someone next to you, and {sup} more damage if it hits.|Superiority dice
++Goading Attack|When you hit|Add {sup} damage. They make a {dc:sd} Wisdom save or have disadvantage to attack anyone but you until the end of your next turn.|Superiority dice
++Lunging Attack|When you attack|Reach 5 ft farther, and add {sup} damage if you hit.|Superiority dice
++Maneuvering Attack|When you hit|Add {sup} damage. A friend uses their reaction to move half their speed, safe from the target.|Superiority dice
++Menacing Attack|When you hit|Add {sup} damage. They make a {dc:sd} Wisdom save or are frightened of you until the end of your next turn.|Superiority dice
++Parry|Reaction|When you are hit in melee, take {sup}{+:dex} off the damage.|Superiority dice
++Pushing Attack|When you hit|Add {sup} damage. Large or smaller makes a {dc:sd} Strength save or is pushed 15 ft.|Superiority dice
++Rally|Bonus action|A friend gets {sup}{+:cha} temporary HP.|Superiority dice
++Sweeping Attack|When you hit|If the same roll hits someone else next to the target, they take {sup} damage.|Superiority dice
++Ambush|When you roll Stealth or initiative|Add {sup}.|Superiority dice
++Bait and Switch|When you move|Swap places with a friend next to you. One of you gets {sup} AC until your next turn.|Superiority dice
++Brace|Reaction|When an enemy moves into your reach, attack it and add {sup} damage.|Superiority dice
++Commanding Presence|When you roll a Charisma check|Add {sup} to Intimidation, Performance or Persuasion.|Superiority dice
++Grappling Strike|Bonus action|After a melee hit, grab the target. Add {sup} to your Athletics.|Superiority dice
++Quick Toss|Bonus action|Draw and throw a weapon. Add {sup} damage.|Superiority dice
++Tactical Assessment|When you roll a check|Add {sup} to Investigation, History or Insight.|Superiority dice
+7|Know Your Enemy|After 1 minute of watching|Learn if they are better, equal or worse than you at two things, like Strength, AC or HP.
+= Fighter/Eldritch Knight
+!third W
+3|Weapon Bond|Bonus action|Call a bonded weapon to your hand from anywhere. You cannot be disarmed of it.
+7|War Magic|Bonus action|After you cast a cantrip with your action, make one weapon attack.
+10|Eldritch Strike||When you hit someone, they have disadvantage on their next save against your spells before the end of your next turn.
+= Fighter/Arcane Archer
+!pool Arcane shots|3=2
+!pick shot|Arcane shots|3=2;7=3;10=4
++Grasping Arrow|When your arrow hits|2d6 more poison damage, and they are 10 ft slower for 1 minute and take 2d6 slashing the first time they move each turn. A {dc:int} Athletics check pulls the vines off.|Arcane shots
++Bursting Arrow|When your arrow hits|The target and everyone within 10 ft of it take 2d6 force damage.|Arcane shots
++Banishing Arrow|When your arrow hits|They make a {dc:int} Charisma save or vanish until the end of their next turn.|Arcane shots
++Beguiling Arrow|When your arrow hits|2d6 more psychic damage. They make a {dc:int} Wisdom save or are charmed by a friend of yours until your next turn.|Arcane shots
++Enfeebling Arrow|When your arrow hits|2d6 more necrotic damage. They make a {dc:int} Constitution save or deal half weapon damage until your next turn.|Arcane shots
++Piercing Arrow|Instead of rolling to hit|Shoot a line 30 ft long, through everything. Each creature makes a {dc:int} Dexterity save. Fail: the arrow's damage plus 1d6. Pass: half.|Arcane shots
++Seeking Arrow|Instead of rolling to hit|Shoot at someone you saw in the last minute, around corners. They make a {dc:int} Dexterity save. Fail: the arrow's damage plus 1d6 force. Pass: half.|Arcane shots
++Shadow Arrow|When your arrow hits|2d6 more psychic damage. They make a {dc:int} Wisdom save or cannot see past 5 ft until your next turn.|Arcane shots
+7|Magic Arrow||Your arrows count as magic.
+7|Curving Shot|Bonus action|When a magic arrow misses, roll again against someone else within 60 ft of the target.
+= Fighter/Cavalier
+3|Born to the Saddle||Advantage on saves to stay on your mount. Getting on or off takes only 5 ft of movement.
+3|Unwavering Mark|When you hit in melee|Mark them until the end of your next turn. Next to you, they have disadvantage to attack anyone else. If they hurt someone else, attack them as a bonus action next turn with advantage and {hf} more damage. That attack is what you can only do a few times.|str
+7|Warding Maneuver|Reaction|When you or someone within 5 ft is hit, add 1d8 to their AC. If it still hits, they take half damage.|con
+10|Hold the Line||Enemies provoke an attack from you by moving 5 ft or more in your reach. If you hit, they stop.
+= Fighter/Samurai
+3|Fighting Spirit|Bonus action|Advantage on your weapon attacks this turn, and {s:3=5;10=10} temporary HP.|3
+7|Elegant Courtier||Add {n:wis} to Persuasion. You are also good at Wisdom saves: add {pb} by hand.
+10|Tireless Spirit||If you have no Fighting Spirit left when a fight starts, get one back.
+= Fighter/Psi Warrior
+!pool Psionic energy|3=2pb
+3|Protective Field|Reaction|When you or someone within 30 ft is hurt, take {s:3=1d6;5=1d8}{+:int} off the damage.|Psionic energy
+3|Psionic Strike|Once a turn, when you hit|Deal {s:3=1d6;5=1d8}{+:int} more force damage to someone within 30 ft.|Psionic energy
+3|Telekinetic Movement|Action|Move a loose Large or smaller object, or a willing creature, 30 ft. Once for free each short rest, then it costs energy.|1
+7|Psi-Powered Leap|Bonus action|Fly {2speed} ft this turn.|1
+7|Telekinetic Thrust||When your Psionic Strike hurts someone, they make a {dc:int} Strength save or fall prone or are moved 10 ft.
+10|Guarded Mind||You take half psychic damage. Spend one energy die at the start of your turn to stop being charmed or frightened.
+= Fighter/Rune Knight
+3|Giant's Might|Bonus action|For 1 minute you are Large, have advantage on Strength checks and saves, and once a turn a hit deals 1d{s:3=6;10=8} more damage.|pb
+!pick rune|Runes|3=2;7=3;10=4
++Cloud Rune|Reaction|Advantage on Sleight of Hand and Deception. When someone within 30 ft is hit, move the attack to another creature within 30 ft. Back after a short rest.|1
++Fire Rune|When you hit|You are twice as good with tools. The target takes 2d6 more fire damage and makes a {dc:con} Strength save or is stuck for 1 minute, taking 2d6 fire each turn. Back after a short rest.|1
++Frost Rune|Bonus action|Advantage on Animal Handling and Intimidation. For 10 minutes, +2 to Strength and Constitution checks and saves. Back after a short rest.|1
++Stone Rune|Reaction|Advantage on Insight, and you see 120 ft in the dark. Someone who ends their turn within 30 ft makes a {dc:con} Wisdom save or stands dazed for 1 minute. Back after a short rest.|1
++Hill Rune|Bonus action|Advantage on saves against poison, and half poison damage. For 1 minute you take half damage from weapons and claws. Back after a short rest. Needs level 7.|1
++Storm Rune|Bonus action|Advantage on Arcana, and you cannot be surprised. For 1 minute, use your reaction to give anyone within 60 ft advantage or disadvantage on a roll. Back after a short rest. Needs level 7.|1
+7|Runic Shield|Reaction|When someone within 60 ft is hit, the attacker rolls again and must use it.|pb
+10|Great Stature||You grew 3d4 inches taller.
+= Fighter/Echo Knight
+3|Manifest Echo|Bonus action|A gray copy of you appears within 15 ft: AC {14pb}, 1 HP. Move it 30 ft for free. Your attacks can come from its spot. Swap places with it for 15 ft of movement.
+3|Unleash Incarnation|When you attack|Make one more melee attack from your echo.|con
+7|Echo Avatar|Action|See and hear through your echo for 10 minutes, up to 1,000 ft away.
+10|Shadow Martyr|Reaction|When someone else is attacked, your echo jumps in front and takes the attack. Back after a short rest.|1
+= Fighter/Banneret
+3|Rallying Cry||When you use Second Wind, up to 3 friends within 60 ft regain {L} HP.
+7|Royal Envoy||You are good at Persuasion, with double your bonus. Add it by hand.
+10|Inspiring Surge||When you use Action Surge, a friend within 60 ft can attack once with their reaction.
+= Monk/Way of Shadow
+!always Minor Illusion@3
+3|Shadow Arts|Action|Spend 2 Ki to cast Darkness, Darkvision, Pass Without Trace or Silence.|Ki
+6|Shadow Step|Bonus action|In dim light or darkness, teleport 60 ft to another dark place. Your next melee attack this turn has advantage.
+= Monk/Way of the Four Elements
+3|Elemental Attunement|Action|A small trick with air, earth, fire or water: sparks, a chill, a shape in dirt or mist.
+!pick elem|Disciplines|3=1;6=2
++Fangs of the Fire Snake|When you attack|Your unarmed strikes reach 10 ft farther and deal fire damage this turn. Spend 1 more Ki on a hit for 1d10 more.|Ki
++Fist of Unbroken Air|Action|Costs 2 Ki. Someone within 30 ft makes a {dc:wis} Strength save. Fail: 3d10 bludgeoning, pushed 20 ft and prone. Pass: half. Each Ki more adds 1d10.|Ki
++Water Whip|Action|Costs 2 Ki. Someone within 30 ft makes a {dc:wis} Dexterity save. Fail: 3d10 bludgeoning, and knocked prone or pulled 25 ft. Pass: half. Each Ki more adds 1d10.|Ki
++Fist of Four Thunders|Action|Costs 2 Ki. Everyone in a 15 ft cube next to you makes a {dc:wis} Constitution save. Fail: 2d8 thunder and pushed 10 ft. Pass: half.|Ki
++Rush of the Gale Spirits|Action|Costs 2 Ki. Cast Gust of Wind.|Ki
++Shape the Flowing River|Action|Costs 1 Ki. Turn water within 120 ft to ice and back, or shape ice, up to 30 ft across.|Ki
++Sweeping Cinder Strike|Action|Costs 2 Ki. A 15 ft cone: {dc:wis} Dexterity save. Fail: 3d6 fire. Pass: half.|Ki
++Clench of the North Wind|Action|Costs 3 Ki, from level 6. Cast Hold Person.|Ki
++Gong of the Summit|Action|Costs 3 Ki, from level 6. A 10 ft radius within 60 ft: {dc:wis} Constitution save. Fail: 3d8 thunder. Pass: half.|Ki
+= Monk/Way of the Drunken Master
+!sk Performance
+3|Drunken Technique||When you use Flurry of Blows, you also Disengage and are 10 ft faster this turn.
+6|Tipsy Sway|Reaction|Standing up costs only 5 ft. When a melee attack misses you, spend 1 Ki to make it hit someone else within 5 ft of you.|Ki
+= Monk/Way of the Kensei
+!wx Longbow,Longsword,Battleaxe,Warhammer,Rapier
+3|Kensei Weapons||Pick {s:3=2;6=3} weapons, one melee and one ranged, that are not heavy. They count as monk weapons.
+3|Agile Parry||If you make an unarmed strike as part of your attack while holding your weapon, get +2 AC until your next turn.
+3|Kensei's Shot|Bonus action|Your kensei ranged hits deal 1d4 more damage this turn.
+6|Deft Strike|Once a turn, when you hit|Add {md} damage with a kensei weapon. These weapons count as magic.|Ki
+= Monk/Way of the Sun Soul
+3|Radiant Sun Bolt|Action|Range 30 ft. Roll {a:dex} to hit. Damage is {md}{+:dex} radiant. Use it in place of any attack. Spend 1 Ki to make 2 more as a bonus action.
+6|Searing Arc Strike|Bonus action|After you attack, spend 2 Ki to cast Burning Hands. Each Ki more, up to {hf} in all, adds 1d6.|Ki
+= Monk/Way of the Long Death
+3|Touch of Death||When you drop someone within 5 ft to 0 HP, get {Lplus:wis} temporary HP.
+6|Hour of Reaping|Action|Everyone within 30 ft who sees you makes a {dc:wis} Wisdom save or is frightened until the end of your next turn.
+= Monk/Way of Mercy
+!sk Insight,Medicine
+3|Hand of Healing|Action|Touch someone: they regain {md}{+:wis} HP. In Flurry of Blows, swap one strike for this with no more Ki.{s:3=;6= It also ends one disease, or being blinded, deafened, paralyzed, poisoned or stunned.}|Ki
+3|Hand of Harm|Once a turn, when you hit unarmed|Deal {md}{+:wis} more necrotic damage.{s:3=;6= They are poisoned until the end of your next turn.}|Ki
+= Monk/Way of the Astral Self
+3|Arms of the Astral Self|Bonus action|For 10 minutes, ghostly arms. Others you choose within 10 ft make a {dc:wis} Dexterity save or take 2 dice of {md} force. Your unarmed strikes reach 5 ft farther, can use Wisdom ({a:wis} to hit, {md}{+:wis} force), and you can use Wisdom for Strength checks and saves.|Ki
+6|Visage of the Astral Self|Bonus action|For 10 minutes, a ghostly face: see 120 ft in any darkness, advantage on Insight and Intimidation, and choose who hears you, from 60 ft to 600 ft.|Ki
+= Monk/Way of the Ascendant Dragon
+3|Draconic Disciple||Your unarmed strikes can deal acid, cold, fire, lightning or poison. Once a day, roll a failed Persuasion or Intimidation again with your reaction.
+3|Breath of the Dragon|When you attack|Swap one attack for a 20 ft cone or a 30 ft line. {dc:wis} Dexterity save. Fail: 2 dice of {md} acid, cold, fire, lightning or poison. Pass: half. After these uses, each costs 2 Ki.|pb
+6|Wings Unfurled|When you use Step of the Wind|Fly your walking speed until the end of the turn.|pb
+= Paladin/Oath of the Ancients
+!spells Ensnaring Strike,Speak with Animals;Misty Step,Moonbeam;Plant Growth,Protection From Energy
+3|Nature's Wrath|Action|Vines grab someone within 10 ft. They make a {dc:cha} Strength or Dexterity save or are stuck. They try again at the end of each turn. Back after a short rest.|Channel Divinity
+3|Turn the Faithless|Action|Fey and fiends within 30 ft make a {dc:cha} Wisdom save or run from you for 1 minute, or until hurt.|Channel Divinity
+7|Aura of Warding||You and friends within 10 ft take half damage from spells.
+= Paladin/Oath of Vengeance
+!spells Bane,Hunter's Mark;Hold Person,Misty Step;Haste,Protection From Energy
+3|Abjure Enemy|Action|Someone within 60 ft makes a {dc:cha} Wisdom save or is frightened and cannot move for 1 minute, or until hurt. Pass: half speed. Fiends and undead have disadvantage.|Channel Divinity
+3|Vow of Enmity|Bonus action|Advantage on attacks against someone within 10 ft for 1 minute. Back after a short rest.|Channel Divinity
+7|Relentless Avenger||When you hit someone who moves away, move up to half your speed right after.
+= Paladin/Oath of Conquest
+!spells Armor of Agathys,Command;Hold Person,Spiritual Weapon;Bestow Curse,Fear
+3|Conquering Presence|Action|People you choose within 30 ft make a {dc:cha} Wisdom save or are frightened of you for 1 minute. They try again each turn.|Channel Divinity
+3|Guided Strike|When you attack|Add 10 to the roll, after you see it.|Channel Divinity
+7|Aura of Conquest||Anyone frightened of you within 10 ft cannot move, and takes {hf} psychic damage at the start of their turn.
+= Paladin/Oath of Redemption
+!spells Sanctuary,Sleep;Calm Emotions,Hold Person;Counterspell,Hypnotic Pattern
+3|Emissary of Peace|Bonus action|+5 to Persuasion for 10 minutes.|Channel Divinity
+3|Rebuke the Violent|Reaction|When someone within 30 ft hurts another person, they make a {dc:cha} Wisdom save. Fail: they take the same damage as radiant. Pass: half.|Channel Divinity
+7|Aura of the Guardian|Reaction|When someone within 10 ft is hurt, take the damage for them.
+= Paladin/Oath of Glory
+!spells Guiding Bolt,Heroism;Enhance Ability,Magic Weapon;Haste,Protection From Energy
+3|Peerless Athlete|Bonus action|For 10 minutes: advantage on Athletics and Acrobatics, carry twice as much, and jump 10 ft farther.|Channel Divinity
+3|Inspiring Smite|Bonus action|Right after a Divine Smite, share 2d8{+L} temporary HP among people within 30 ft.|Channel Divinity
+7|Aura of Alacrity||You are 10 ft faster. Friends who start their turn within 5 ft of you are too.
+= Paladin/Oath of the Watchers
+!spells Alarm,Detect Magic;Moonbeam,See Invisibility;Counterspell,Nondetection
+3|Watcher's Will|Action|Up to {n:cha} people within 30 ft have advantage on Int, Wis and Cha saves for 1 minute.|Channel Divinity
+3|Abjure the Extraplanar|Action|Aberrations, celestials, elementals, fey and fiends within 30 ft make a {dc:cha} Wisdom save or run from you for 1 minute, or until hurt.|Channel Divinity
+7|Aura of the Sentinel||You and friends within 10 ft add {pb} to initiative.
+= Paladin/Oath of the Crown
+!spells Command,Compelled Duel;Warding Bond,Zone of Truth;Aura of Vitality,Spirit Guardians
+3|Champion Challenge|Bonus action|People you choose within 30 ft make a {dc:cha} Wisdom save or cannot move more than 30 ft away from you.|Channel Divinity
+3|Turn the Tide|Bonus action|Friends within 30 ft at half HP or less regain 1d6{+:cha} HP.|Channel Divinity
+7|Divine Allegiance|Reaction|When someone within 5 ft is hurt, take the damage for them.
+= Paladin/Oathbreaker
+!spells Hellish Rebuke,Inflict Wounds;Crown of Madness,Darkness;Animate Dead,Bestow Curse
+3|Control Undead|Action|An undead within 30 ft, weaker than your level, makes a {dc:cha} Wisdom save or obeys you for 24 hours.|Channel Divinity
+3|Dreadful Aspect|Action|People you choose within 30 ft make a {dc:cha} Wisdom save or are frightened of you for 1 minute.|Channel Divinity
+7|Aura of Hate||You, and fiends and undead within 10 ft, deal {n:cha} more melee weapon damage. That includes enemies.
+= Ranger/Beast Master
+3|Ranger's Companion||A beast of challenge 1/4 or lower fights beside you. It has at least {x4} HP and adds {pb} to its AC, attacks and damage. {s:3=Use your action to make it attack. If you do, you do not;5=When you make it attack, you can still attack once yourself}.
+7|Exceptional Training||When it does not attack, your bonus action makes it Dash, Disengage or Help. Its attacks count as magic.
+= Ranger/Gloom Stalker
+!spells Disguise Self;Rope Trick;Fear
+3|Dread Ambusher|On your first turn of a fight|Add {n:wis} to initiative. On your first turn, you are 10 ft faster and make one more weapon attack that deals 1d8 more.
+3|Umbral Sight||You see 60 ft in the dark, or 30 ft farther if you already could. Creatures that need darkvision to see you cannot.
+7|Iron Mind||You are good at Wisdom saves. Add {pb} by hand.
+= Ranger/Horizon Walker
+!spells Protection from Evil and Good;Misty Step;Haste
+3|Detect Portal|Action|Know the way to the closest portal within 1 mile. Back after a short rest.|1
+3|Planar Warrior|Bonus action|Pick someone within 30 ft. Your next weapon hit on them this turn is all force damage, with 1d8 more.
+7|Ethereal Step|Bonus action|Cast Etherealness until the end of the turn: walk through walls and cannot be touched. Back after a short rest.|1
+= Ranger/Monster Slayer
+!spells Protection from Evil and Good;Zone of Truth;Magic Circle
+3|Hunter's Sense|Action|Learn what someone within 60 ft is immune to, resists and is weak to.|wis
+3|Slayer's Prey|Bonus action|Mark someone within 60 ft. Your first weapon hit on them each turn deals 1d6 more damage.
+7|Supernatural Defense||Add 1d6 to saves against your prey, and to escape its grab.
+= Ranger/Fey Wanderer
+!spells Charm Person;Misty Step;Dispel Magic
+!pick skDom1|A fey skill|3=1
++Deception
++Performance
++Persuasion
+3|Dreadful Strikes||Once a turn for each target, your weapon hits deal 1d4 more psychic damage.
+3|Otherworldly Glamour||Add {n:wis} to Charisma checks.
+7|Beguiling Twist|Reaction|Advantage on saves against charm and fear. When someone within 120 ft passes such a save, another makes a {dc:wis} Wisdom save or is charmed or frightened by you for 1 minute.
+= Ranger/Swarmkeeper
+!spells Faerie Fire;Web;Gaseous Form
+!always Mage Hand@3
+3|Gathered Swarm|Once a turn, when you hit|Pick one: 1d6 more piercing damage, the target makes a {dc:wis} Strength save or moves 15 ft, or you move 5 ft.
+7|Writhing Tide|Bonus action|Fly 10 ft a turn for 1 minute.|pb
+= Ranger/Drakewarden
+!always Thaumaturgy@3
+3|Drake Companion|Action|Call a small drake within 30 ft: AC {14pb}, {x5p5} HP, walks 40 ft. As a bonus action it bites: {a:wis} to hit, 1d6{+pb}. When a friend within 30 ft hits, it adds 1d6 of its element with its reaction. Call it again by spending a spell.|1
+7|Bond of Fang and Scale||Your drake is Medium and can fly, or carry you on the ground. Its bite deals 1d6 more, and you take half damage from its element.
+= Rogue/Assassin
+3|Assassinate||Advantage on attacks against anyone who has not had a turn yet. Any hit on someone surprised is critical.
+3|Tools of the Trade||You are good with disguise kits and poison.
+9|Infiltration Expertise||With 7 days and 25 gold, make a perfect false identity.
+= Rogue/Arcane Trickster
+!third W
+!always Mage Hand@3
+3|Mage Hand Legerdemain|Bonus action|Your Mage Hand is invisible. It can plant or steal things, pick locks and disarm traps, with Sleight of Hand to go unseen.
+9|Magical Ambush||If you are hidden from someone when you cast at them, they have disadvantage on the save.
+= Rogue/Inquisitive
+3|Ear for Deceit||When you use Insight to spot a lie, a roll of 7 or lower counts as 8.
+3|Eye for Detail|Bonus action|Search for something hidden, or look for clues.
+3|Insightful Fighting|Bonus action|Roll Insight against their Deception. If you win, you can Sneak Attack them for 1 minute without advantage.
+9|Steady Eye||Advantage on Perception and Investigation if you move half your speed or less.
+= Rogue/Mastermind
+3|Master of Intrigue||You are good with disguises, forgery and one game, know two more languages, and can copy anyone's accent after 1 minute.
+3|Master of Tactics|Bonus action|Help a friend attack someone within 30 ft of you: advantage on their next attack.
+9|Insightful Manipulator|After 1 minute of watching|Learn if someone is better, equal or worse than you at two of Int, Wis, Cha and class level.
+= Rogue/Scout
+!sk Nature,Survival
+!exp Nature,Survival
+3|Skirmisher|Reaction|When an enemy ends its turn next to you, move half your speed without being attacked for it.
+9|Superior Mobility||You are 10 ft faster.
+= Rogue/Swashbuckler
+3|Fancy Footwork||Anyone you attack in melee cannot attack you for moving away this turn.
+3|Rakish Audacity||Add {n:cha} to initiative. You can Sneak Attack someone next to you with no one else within 5 ft of you.
+9|Panache|Action|Roll Persuasion against their Insight. An enemy has disadvantage to attack others for 1 minute. Anyone else is charmed.
+= Rogue/Phantom
+3|Whispers of the Dead||After each rest, pick one skill or tool to be good at.
+3|Wails from the Grave|After a Sneak Attack|Someone else within 30 ft of the target takes {ws}d6 necrotic damage.|pb
+9|Tokens of the Departed|Reaction|When someone dies within 30 ft, keep a soul trinket, up to {pb}. While you have one: advantage on death and Constitution saves. Break one for a free Wails, or to ask the soul a question.
+= Rogue/Soulknife
+!pool Psionic energy|3=2pb
+3|Psychic Blades|Action|Range 60 ft, or in hand. Roll {a:dex} to hit. Damage is 1d6{+:dex} psychic. Then attack again as a bonus action for 1d4{+:dex}. Works with Sneak Attack.
+3|Psi-Bolstered Knack|When you fail a check|Add {s:3=1d6;5=1d8} to a skill or tool you are good at. The die is only spent if you pass.|Psionic energy
+3|Psychic Whispers|Action|Talk by thought with up to {pb} people for a roll of {s:3=1d6;5=1d8} hours, up to 1 mile. Free once a day.|1
+9|Homing Strikes|When a psychic blade misses|Add 1d8 to the roll. The die is only spent if it hits.|Psionic energy
+9|Psychic Teleportation|Bonus action|Throw a blade and teleport to it: up to 10 ft times a roll of 1d8.|Psionic energy
+= Sorcerer/Wild Magic
+1|Wild Magic Surge||After you cast a leveled spell, the GM can ask for a d20. On a 1, something wild happens: roll on the surge table.
+1|Tides of Chaos|When you roll an attack, check or save|Get advantage. After that, the GM can make you surge on your next leveled spell, and then this comes back.|1
+6|Bend Luck|Reaction|Spend 2 sorcery points when someone rolls an attack, check or save: add or take away 1d4.|Sorcery points
+= Sorcerer/Divine Soul
+!list C
+1|Favored by the Gods|When you miss or fail a save|Add 2d4 to the roll. Back after a short rest.|1
+1|Divine Magic||You can learn cleric spells too.
+6|Empowered Healing||When you or someone within 5 ft rolls dice to heal, spend 1 sorcery point to reroll any of them.
+= Sorcerer/Shadow Magic
+1|Eyes of the Dark||You see 120 ft in the dark.{s:1=;3= Spend 2 sorcery points to cast Darkness, and you can see through it.}
+1|Strength of the Grave|When you drop to 0 HP|Make a Charisma save against 5 plus the damage. Pass: drop to 1 HP instead. Not against radiant damage or a critical hit.|1
+6|Hound of Ill Omen|Bonus action|Spend 3 sorcery points. A shadow wolf appears within 30 ft of someone within 120 ft and hunts them for 5 minutes, with {hf} temporary HP. They have disadvantage on saves against your spells while it is next to them.|Sorcery points
+= Sorcerer/Storm Sorcery
+1|Wind Speaker||You speak the language of air, water, earth and fire spirits.
+1|Tempestuous Magic|Bonus action|Before or after you cast a leveled spell, fly 10 ft without being attacked for it.
+6|Heart of the Storm||You take half lightning and thunder damage. When you cast a leveled spell of either kind, enemies you choose within 10 ft take {hf} damage.
+6|Storm Guide|Action|Stop the rain around you, or as a bonus action change where the wind blows.
+= Sorcerer/Aberrant Mind
+!known Arms of Hadar,Dissonant Whispers;Calm Emotions,Detect Thoughts;Hunger of Hadar,Sending;Black Tentacles,Summon Aberration;Telepathic Bond,Telekinesis
+!always Mind Sliver@1
+1|Telepathic Speech|Bonus action|Talk by thought with someone within 30 ft for {L} minutes, up to {n:cha} miles apart.
+6|Psionic Sorcery||Cast your Aberrant Mind spells with sorcery points equal to their level instead of a spell, with no words or gestures.
+6|Psychic Defenses||You take half psychic damage. Advantage on saves against being charmed or frightened.
+= Sorcerer/Clockwork Soul
+!known Alarm,Protection from Evil and Good;Aid,Lesser Restoration;Dispel Magic,Protection From Energy;Freedom of Movement,Summon Construct;Greater Restoration,Wall of Force
+1|Restore Balance|Reaction|When someone within 60 ft rolls a d20, they roll it with no advantage or disadvantage.|pb
+6|Bastion of Law|Action|Spend 1 to 5 sorcery points to give someone within 30 ft that many d8s. When they are hurt, they roll some of them and take that off the damage.|Sorcery points
+= Sorcerer/Lunar Sorcery
+!known Shield,Ray of Sickness,Color Spray;Lesser Restoration,Blindness/Deafness,Alter Self;Dispel Magic,Vampiric Touch,Phantom Steed;Death Ward,Confusion,Hallucinatory Terrain;Telepathic Bond,Hold Monster,Mislead
+!always Sacred Flame@1
+1|Lunar Embodiment|After a long rest|Pick your moon: Full (Shield), New (Ray of Sickness) or Crescent (Color Spray). Cast that spell once for free.|1
+1|Moon Fire||Your Sacred Flame can hit two targets within 5 ft of each other.
+6|Lunar Boons||Metamagic costs 1 point less on two schools of magic, by your moon. Full: abjuration, divination. New: enchantment, necromancy. Crescent: illusion, transmutation. {pb} times a day.
+6|Waxing and Waning|Bonus action|Spend 1 sorcery point to change your moon.|Sorcery points
+= Warlock/The Archfey
+!also Faerie Fire,Sleep,Calm Emotions,Phantasmal Force,Blink,Plant Growth,Dominate Beast,Greater Invisibility,Dominate Person,Seeming
+1|Fey Presence|Action|Everyone in a 10 ft cube next to you makes a {dc:cha} Wisdom save or is charmed or frightened by you until the end of your next turn. Back after a short rest.|1
+6|Misty Escape|Reaction|When you are hurt, turn invisible and teleport 60 ft. It lasts until your next turn, or until you attack or cast. Back after a short rest.|1
+10|Beguiling Defenses||You cannot be charmed. When someone tries, use your reaction: they make a {dc:cha} Wisdom save or are charmed by you for 1 minute.
+= Warlock/The Great Old One
+!also Dissonant Whispers,Hideous Laughter,Detect Thoughts,Phantasmal Force,Clairvoyance,Sending,Dominate Beast,Black Tentacles,Dominate Person,Telekinesis
+1|Awakened Mind||Talk by thought to anyone within 30 ft who knows a language.
+6|Entropic Ward|Reaction|Give an attack on you disadvantage. If it misses, your next attack on them has advantage. Back after a short rest.|1
+10|Thought Shield||Nobody can read your mind. You take half psychic damage, and whoever dealt it takes as much.
+= Warlock/The Celestial
+!also Cure Wounds,Guiding Bolt,Flaming Sphere,Lesser Restoration,Daylight,Revivify,Guardian of Faith,Wall of Fire,Flame Strike,Greater Restoration
+!always Light@1,Sacred Flame@1
+!pool Healing Light|1=1L
+1|Heal with Light|Bonus action|Someone within 60 ft regains 1d6 HP for each die you spend, up to {n:cha} at once.|Healing Light
+6|Radiant Soul||You take half radiant damage. Your fire and radiant spells deal {n:cha} more damage to one target.
+10|Celestial Resilience||After each rest, get {Lplus:cha} temporary HP, and up to 5 friends get {hfplus:cha}.
+= Warlock/The Hexblade
+!also Shield,Wrathful Smite,Blur,Branding Smite,Blink,Elemental Weapon,Phantasmal Killer,Staggering Smite,Banishing Smite,Cone of Cold
+!ar MS
+!we m
+!wa cha
+1|Hexblade's Curse|Bonus action|Curse someone within 30 ft for 1 minute. Your damage rolls against them deal {pb} more, you crit on 19 or 20, and if they die you regain {Lplus:cha} HP. Back after a short rest.|1
+1|Hex Warrior||You use Charisma to attack with one weapon that is not two-handed. It is already counted for all of yours.
+6|Accursed Specter|When you kill a person|Their ghost serves you until your next long rest, with {hf} temporary HP and {+:cha} to hit.|1
+10|Armor of Hexes|Reaction|When the one you cursed hits you, roll a d6. On 4 or more, it misses.
+= Warlock/The Fathomless
+!also Create or Destroy Water,Thunderwave,Gust of Wind,Silence,Lightning Bolt,Sleet Storm,Control Water,Summon Elemental,Arcane Hand,Cone of Cold
+1|Tentacle of the Deeps|Bonus action|A tentacle appears within 60 ft for 1 minute and strikes within 10 ft: {a:cha} to hit, {s:1=1d8;10=2d8} cold, and 10 ft slower. As a bonus action, move it 30 ft and strike again.|pb
+1|Gift of the Sea||You swim 40 ft and breathe underwater.
+6|Oceanic Soul||You take half cold damage. Underwater, everyone there understands each other.
+6|Guardian Coil|Reaction|When someone within 10 ft of the tentacle is hurt, reduce it by {s:6=1d8;10=2d8}.
+10|Grasping Tentacles|Action|Cast Black Tentacles once without a spell. You get {L} temporary HP, and damage does not break your concentration on it.|1
+= Warlock/The Genie
+!also Detect Evil and Good,Phantasmal Force,Create Food and Water,Phantasmal Killer,Creation
+!pick genie|Kind of genie|1=1
++Dao||Your patron is of the earth. Once a turn, a hit deals {pb} more bludgeoning damage.{s:1=;6= You take half bludgeoning damage.}||Sanctuary,Spike Growth,Meld Into Stone,Stone Shape,Wall of Stone
++Djinni||Your patron is of the air. Once a turn, a hit deals {pb} more thunder damage.{s:1=;6= You take half thunder damage.}||Thunderwave,Gust of Wind,Wind Wall,Greater Invisibility,Seeming
++Efreeti||Your patron is of fire. Once a turn, a hit deals {pb} more fire damage.{s:1=;6= You take half fire damage.}||Burning Hands,Scorching Ray,Fireball,Fire Shield,Flame Strike
++Marid||Your patron is of water. Once a turn, a hit deals {pb} more cold damage.{s:1=;6= You take half cold damage.}||Fog Cloud,Blur,Sleet Storm,Control Water,Cone of Cold
+1|Bottled Respite|Action|Slip inside your genie vessel for up to {2pb} hours. It is a cozy room, and you can hear outside.{s:1=;10= Bring up to 5 friends. After 10 minutes inside, it counts as a short rest.}|1
+6|Elemental Gift|Bonus action|Fly 30 ft for 10 minutes.|pb
+= Warlock/The Undying
+!also False Life,Ray of Sickness,Blindness/Deafness,Silence,Feign Death,Speak with Dead,Aura of Life,Death Ward,Contagion,Legend Lore
+!always Spare the Dying@1
+1|Among the Dead||Advantage on saves against disease. Undead must pass a {dc:cha} Wisdom save to attack you first.
+6|Defy Death|When you pass a death save|You regain 1d8{+:con} HP. Also when you steady someone with Spare the Dying.|1
+10|Undying Nature||You need no food, water, air or sleep, but you still rest.
+= Warlock/The Undead
+!also Bane,False Life,Blindness/Deafness,Phantasmal Force,Phantom Steed,Speak with Dead,Death Ward,Greater Invisibility,Antilife Shell,Cloudkill
+1|Form of Dread|Bonus action|For 1 minute: 1d10{+L} temporary HP, you cannot be frightened, and once a turn when you hit someone they make a {dc:cha} Wisdom save or are frightened until the end of your next turn.|pb
+6|Grave Touched||You need no food, water or air. Once a turn, turn a hit's damage necrotic, and in your dread form roll one more damage die.
+10|Necrotic Husk|When you drop to 0 HP|You take half necrotic damage, or none in your dread form. Drop to 1 HP instead, and everyone you choose within 30 ft takes 2d10{+L} necrotic. You get one level of exhaustion. Back after 1d4 long rests.|1
+= Wizard/School of Abjuration
+2|Arcane Ward|When you cast an abjuration spell|A ward with {x2plus:int} HP takes damage for you. Each abjuration spell you cast after gives it back 2 HP for each spell level.|1
+6|Projected Ward|Reaction|When someone within 30 ft is hurt, your ward takes the damage.
+10|Improved Abjuration||Add {pb} to checks you make for Counterspell and Dispel Magic.
+= Wizard/School of Conjuration
+2|Minor Conjuration|Action|Make a small nonmagical item you have seen, up to 3 ft across and 10 pounds, for 1 hour or until it is damaged.
+6|Benign Transposition|Action|Teleport 30 ft, or swap places with a willing Small or Medium creature. Comes back when you cast a leveled conjuration spell.|1
+10|Focused Conjuration||Damage cannot break your concentration on a conjuration spell.
+= Wizard/School of Divination
+2|Portent|After a long rest|Roll two d20s and write them down. Swap one in for any attack, check or save you can see, before it is rolled.|2
+6|Expert Divination||When you cast a divination spell of 2nd level or higher, get back a spell of a lower level.
+10|The Third Eye|Action|Until you rest, pick one: see 60 ft in the dark, see into the ethereal world, read any language, or see invisible things within 10 ft. Back after a short rest.|1
+= Wizard/School of Enchantment
+2|Hypnotic Gaze|Action|Someone within 5 ft makes a {dc:int} Wisdom save or stands dazed until the end of your next turn. Use your action to keep it going.|1
+6|Instinctive Charm|Reaction|When someone within 30 ft attacks you, they make a {dc:int} Wisdom save or must attack whoever is closest to them instead.
+10|Split Enchantment||An enchantment spell with one target can hit two.
+= Wizard/School of Illusion
+!always Minor Illusion@2
+2|Better Minor Illusion||Your Minor Illusion can make a sound and an image at once.
+6|Malleable Illusions|Action|Change an illusion spell you have going.
+10|Illusory Self|Reaction|A copy of you takes an attack, and it misses. Back after a short rest.|1
+= Wizard/School of Necromancy
+2|Grim Harvest||When your leveled spell kills something, regain HP equal to twice the spell's level, or three times for necromancy. Not from undead or constructs.
+6|Undead Thralls||You know Animate Dead, and it raises one more. Your undead have {L} more HP and deal {pb} more damage.
+10|Inured to Undeath||You take half necrotic damage, and your maximum HP cannot be lowered.
+= Wizard/School of Transmutation
+2|Minor Alchemy|Over 10 minutes|Turn a 1 ft cube of wood, stone, iron, copper or silver into another of those for up to 1 hour.
+6|Transmuter's Stone|Carry it or give it away|Pick one, and change it when you cast a transmutation spell: see 60 ft in the dark, 10 ft faster, good at Constitution saves, or half damage from acid, cold, fire, lightning or thunder.
+10|Shapechanger|Action|Cast Polymorph on yourself for free to become an animal of challenge 1 or lower. Back after a short rest.|1
+= Wizard/Bladesinging
+!ar L
+!wx Rapier,Shortsword,Scimitar,Longsword
+!sk Performance
+!attacks 6
+2|Bladesong|Bonus action|For 1 minute, in light or no armor and no shield: +{n:int} AC, 10 ft faster, advantage on Acrobatics, and +{n:int} on saves to keep concentration.|pb
+6|Cantrip Strike||One of your two attacks can be a cantrip.
+10|Song of Defense|Reaction|During Bladesong, spend a spell to take 5 damage off a hit for each of its levels.
+= Wizard/War Magic
+2|Arcane Deflection|Reaction|When you are hit, get +2 AC against it. Or when you fail a save, get +4. Then you can only cast cantrips until the end of your next turn.
+2|Tactical Wit||Add {n:int} to initiative.
+6|Power Surge|Once a turn, when your spell hurts someone|Deal {hf} more force damage to one target. You start with 1, and get one each time you stop a spell with Counterspell or Dispel Magic.|int
+10|Durable Magic||While you concentrate on a spell, +2 AC and +2 to all saves.
+= Wizard/Order of Scribes
+2|Wizardly Quill|Bonus action|Make a magic pen that needs no ink. It copies spells into your book in 2 minutes for each level.
+2|Awakened Spellbook||Swap a spell's damage type for that of another spell of the same level in your book. Once a day, cast a ritual at its normal speed.
+6|Manifest Mind|Bonus action|Your book's ghostly mind appears within 60 ft and glows. See and hear through it, move it 30 ft, and cast from its spot. These uses are for casting.|pb
+10|Master Scrivener|After a long rest|Your book makes a free scroll of a 1st or 2nd level spell, cast one level higher.|1
+= Wizard/Chronurgy
+2|Chronal Shift|Reaction|After someone within 30 ft rolls an attack, check or save, make them roll again.|2
+2|Temporal Awareness||Add {n:int} to initiative.
+6|Momentary Stasis|Action|A Large or smaller creature within 60 ft makes a {dc:int} Constitution save or is frozen in time until the end of your next turn, or until hurt.|int
+10|Arcane Abeyance|When you cast a spell up to 4th level|Store it in a small bead for 1 hour. Anyone holding it can cast it with an action. Back after a short rest.|1
+= Wizard/Graviturgy
+2|Adjust Density|Action|Someone Large or smaller within 30 ft weighs half or double for up to 1 minute. Unwilling: {dc:int} Constitution save. **Half:** 10 ft faster, jumps twice as far, disadvantage on Strength. **Double:** 10 ft slower, advantage on Strength.
+6|Gravity Well||When your spell hits someone, or they fail its save, move them 5 ft.
+10|Violent Attraction|Reaction|When someone within 60 ft hits with a weapon, add 1d10 damage. Or when someone falls, add 2d10.|int
+= Artificer/Alchemist
+!spells Healing Word,Ray of Sickness;Flaming Sphere,Acid Arrow;Gaseous Form,Mass Healing Word
+3|Experimental Elixir|After a long rest|Make {s:3=one elixir;6=two elixirs}. Drinking takes an action. Roll a d6 for each, or spend a spell to pick.\n**1 Healing:** 2d4{+:int} HP.\n**2 Swiftness:** 10 ft faster for 1 hour.\n**3 Resilience:** +1 AC for 10 minutes.\n**4 Boldness:** add 1d4 to attacks and saves for 1 minute.\n**5 Flight:** fly 10 ft for 10 minutes.\n**6 Transformation:** Alter Self for 10 minutes.|3=1;6=2
+5|Alchemical Savant||Add {n:int} to one roll of a spell that heals, or deals acid, fire, necrotic or poison damage.
+9|Restorative Reagents|Action|Cast Lesser Restoration for free. Also, anyone who drinks your elixir gets 2d6{+:int} temporary HP.|int
+= Artificer/Armorer
+!spells Magic Missile,Thunderwave;Mirror Image,Shatter;Hypnotic Pattern,Lightning Bolt
+!ar H
+!attacks 5
+3|Arcane Armor||Put on or take off your power armor with an action. It ignores the Strength it needs, and nobody can take it off you.
+!pick model|Armor model, swap after a rest|3=1
++Guardian|Action|Thunder gauntlets: roll {a:int} to hit, damage is 1d8{+:int} thunder, and they have disadvantage to attack anyone but you until your next turn. As a bonus action, {pb} times a day, get {L} temporary HP.
++Infiltrator|Action|Lightning launcher, range 90 ft: roll {a:int} to hit, damage is 1d6{+:int} lightning, and 1d6 more once a turn. You are 5 ft faster and have advantage on Stealth.
+9|Armor Modifications||Your armor can hold four infusions, one each in the armor, boots, helmet and weapon. You can have two more infusions going.
+= Artificer/Artillerist
+!spells Shield,Thunderwave;Scorching Ray,Shatter;Fireball,Wind Wall
+3|Eldritch Cannon|Action|Build a cannon next to you for 1 hour: AC 18, {x5} HP. It fires as a bonus action within 60 ft of you, and can walk 15 ft. Spend a spell to build another. Pick one kind.\n**Flamethrower:** a 15 ft cone, {dc:int} Dexterity save. Fail: {s:3=2;9=3}d8 fire. Pass: half.\n**Force Ballista:** {a:int} to hit, 120 ft, {s:3=2;9=3}d8 force and pushed 5 ft.\n**Protector:** you and friends within 10 ft of it get 1d8{+:int} temporary HP.|1
+5|Arcane Firearm||Cast through your carved wand, staff or rod to add 1d8 to one damage roll of a spell.
+9|Blow It Up|Action|Your cannon explodes: everyone within 20 ft of it makes a {dc:int} Dexterity save. Fail: 3d8 force. Pass: half.
+= Artificer/Battle Smith
+!spells Heroism,Shield;Branding Smite,Warding Bond;Aura of Vitality,Conjure Barrage
+!we m
+!wa int
+!attacks 5
+3|Battle Ready||You use Intelligence to attack with magic weapons. It is already counted for all of yours, so infuse them.
+3|Steel Defender|Bonus action|Your metal friend: AC 15, {x5plus2:int} HP, walks 40 ft. Tell it to strike: {a:int} to hit, 1d8{+pb} force. It can repair itself for 2d8{+pb} HP, 3 times a day. As its reaction, it gives an attack on someone next to it disadvantage.
+9|Arcane Jolt|Once a turn, when you or your defender hits|Deal 2d6 more force damage, or heal someone within 30 ft of the target for 2d6.|int

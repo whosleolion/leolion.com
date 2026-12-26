@@ -1,0 +1,494 @@
+# Species beyond the free rules, in our own short words. Not SRD content. Same line format as subclasses.txt.
+# = Name|book   !up con2 wis1 fixed bonuses   !any 2,1 bonuses to put anywhere   !sp speed   !dv darkvision   !sk skills   !skills 2|list   !free Spell@level^cast at   !ab spell ability
+= Variant human|Player's Handbook
+!any 1,1
+!skills 1|any
+1|Feat||Pick one feat with your GM and add it by hand.
+= Mountain dwarf|Player's Handbook
+!up str2 con2
+!sp 25
+!dv 60
+!ar LM
+!w Battleaxe,Handaxe,Light hammer,Warhammer
+!l Dwarvish
+1|Dwarven Resilience||Advantage on saves against poison, and you take half poison damage.
+1|Stonecunning||You know a lot about stonework.
+= Wood elf|Player's Handbook
+!up dex2 wis1
+!sp 35
+!dv 60
+!fey
+!sk Perception
+!w Longsword,Shortsword,Shortbow,Longbow
+!l Elvish
+1|Mask of the Wild||You can hide in light cover from nature, like leaves, rain or mist.
+= Drow|Player's Handbook
+!up dex2 cha1
+!dv 120
+!fey
+!sk Perception
+!w Rapier,Shortsword,Hand crossbow
+!l Elvish
+!ab cha
+!free Dancing Lights;Faerie Fire@3;Darkness@5
+1|Sunlight Sensitivity||In sunlight you have disadvantage on attacks and on Perception by sight.
+= Stout halfling|Player's Handbook
+!up dex2 con1
+!sp 25
+!small
+!l Halfling
+1|Lucky||When you roll a 1 on a d20 for an attack, check or save, roll again and use the new one.
+1|Brave||Advantage on saves against being frightened.
+1|Stout||Advantage on saves against poison, and you take half poison damage.
+1|Small and Quick||You can move through the space of anyone bigger than you.
+= Forest gnome|Player's Handbook
+!up int2 dex1
+!sp 25
+!small
+!dv 60
+!l Gnomish
+!ab int
+!free Minor Illusion
+1|Gnome Cunning||Advantage on Intelligence, Wisdom and Charisma saves against magic.
+1|Small Friends||You can share simple ideas with small animals.
+= Aarakocra|Monsters of the Multiverse
+!any 2,1
+!free Gust of Wind@3
+1|Flight||You fly {speed} ft, but not in medium or heavy armor.
+1|Talons|Action|Roll {a:str} to hit. Damage is 1d6{+:str} slashing.
+= Aasimar|Monsters of the Multiverse
+!any 2,1
+!dv 60
+!ab cha
+!free Light
+1|Celestial Resistance||You take half necrotic and radiant damage.
+1|Healing Hands|Action|Touch someone. They regain {pb}d4 HP.|1
+3|Celestial Revelation|Bonus action|For 1 minute, once a turn deal {pb} more damage with an attack or spell. Pick one form.\n**Necrotic Shroud:** more necrotic. Others within 10 ft make a {dc:cha} Charisma save or are frightened until the end of your next turn.\n**Radiant Consumption:** more radiant. You glow, and at the end of your turns everyone within 10 ft takes {pb} radiant.\n**Radiant Soul:** more radiant, and you fly {speed} ft.|1
+= Bugbear|Monsters of the Multiverse
+!any 2,1
+!dv 60
+!fey
+!sk Stealth
+1|Long Limbs||Your melee attacks on your turn reach 5 ft farther. You carry as much as someone Large.
+1|Squeeze||You can move through and stop in a space big enough for someone Small.
+1|Surprise Attack||Your hits deal 2d6 more damage to anyone who has not had a turn yet in this fight.
+= Centaur|Monsters of the Multiverse
+!any 2,1
+!sp 40
+!skills 1|Survival,Nature,Animal Handling,Medicine
+1|Charge|Bonus action|If you move 30 ft straight at someone and hit them with a melee weapon, attack them with your hooves too.
+1|Hooves|Action|Roll {a:str} to hit. Damage is 1d6{+:str} bludgeoning.
+1|Horse Body||You carry as much as someone Large. Climbing is four times as slow for you.
+= Changeling|Monsters of the Multiverse
+!any 2,1
+!skills 2|Deception,Persuasion,Insight,Intimidation,Performance
+1|Shapechanger|Action|Change your looks and voice to any person you have seen or made up. Your clothes do not change.
+= Deep gnome|Monsters of the Multiverse
+!any 2,1
+!small
+!dv 120
+!free Disguise Self@3;Nondetection@5
+1|Gnomish Magic Resistance||Advantage on Intelligence, Wisdom and Charisma saves against spells.
+1|Stone Camouflage|When you roll Stealth|Get advantage.|pb
+= Duergar|Monsters of the Multiverse
+!any 2,1
+!dv 120
+!free Enlarge/Reduce@3;Invisibility@5
+1|Dwarven Resilience||Advantage on saves against poison, and you take half poison damage.
+1|Psionic Fortitude||Advantage on saves against being charmed or stunned.
+= Eladrin|Monsters of the Multiverse
+!any 2,1
+!dv 60
+!fey
+!sk Perception
+!pick season|Your season, swap after a long rest|1=1
++Autumn|Bonus action|Teleport 30 ft.{s:1=;3= Then up to two people within 10 ft make a {dc:cha} Wisdom save or are charmed by you for 1 minute, or until hurt.}|pb
++Winter|Bonus action|Teleport 30 ft.{s:1=;3= Before you go, someone within 5 ft makes a {dc:cha} Wisdom save or is frightened of you until the end of your next turn.}|pb
++Spring|Bonus action|Teleport 30 ft.{s:1=;3= Or send a willing person within 5 ft instead.}|pb
++Summer|Bonus action|Teleport 30 ft.{s:1=;3= Everyone you choose within 5 ft of where you land takes {pb} fire damage.}|pb
+= Fairy|Monsters of the Multiverse
+!any 2,1
+!small
+!free Druidcraft;Faerie Fire@3;Enlarge/Reduce@5
+1|Flight||You fly {speed} ft, but not in medium or heavy armor.
+= Firbolg|Monsters of the Multiverse
+!any 2,1
+!free Detect Magic;Disguise Self
+1|Hidden Step|Bonus action|Turn invisible until your next turn, or until you attack, deal damage or make someone save.|pb
+1|Gentle Giant||You carry as much as someone Large. Animals and plants understand you, though you may not understand them.
+= Air genasi|Monsters of the Multiverse
+!any 2,1
+!sp 35
+!dv 60
+!free Shocking Grasp;Feather Fall@3;Levitate@5
+1|Unending Breath||You can hold your breath as long as you like.
+1|Lightning Resistance||You take half lightning damage.
+= Earth genasi|Monsters of the Multiverse
+!any 2,1
+!dv 60
+!free Pass Without Trace@5
+1|Earth Walk||Rough ground does not slow you.
+1|Blade Ward|Bonus action|Until the end of your next turn, you take half damage from weapon attacks. You can also do it with an action any time, for free.|pb
+= Fire genasi|Monsters of the Multiverse
+!any 2,1
+!dv 60
+!free Produce Flame;Burning Hands@3;Flame Blade@5
+1|Fire Resistance||You take half fire damage.
+= Water genasi|Monsters of the Multiverse
+!any 2,1
+!dv 60
+!free Acid Splash;Create or Destroy Water@3;Water Walk@5
+1|Water Body||You swim {speed} ft, breathe underwater, and take half acid damage.
+= Githyanki|Monsters of the Multiverse
+!any 2,1
+!free Mage Hand;Jump@3;Misty Step@5
+1|Astral Knowledge||After each long rest, pick one skill and one weapon or tool to be good at.
+1|Psychic Resilience||You take half psychic damage. Your Mage Hand is invisible.
+= Githzerai|Monsters of the Multiverse
+!any 2,1
+!free Mage Hand;Shield@3;Detect Thoughts@5
+1|Mental Discipline||Advantage on saves against being charmed or frightened.
+1|Psychic Resilience||You take half psychic damage. Your Mage Hand is invisible.
+= Goblin|Monsters of the Multiverse
+!any 2,1
+!small
+!dv 60
+!fey
+1|Fury of the Small|Once a turn, when you hurt someone bigger|Deal {pb} more damage.|pb
+1|Nimble Escape|Bonus action|Disengage or Hide.
+= Goliath|Monsters of the Multiverse
+!any 2,1
+!sk Athletics
+1|Mountain Born||You take half cold damage. You carry as much as someone Large.
+1|Stone's Endurance|Reaction|When you are hurt, take 1d12{+:con} off the damage.|pb
+= Harengon|Monsters of the Multiverse
+!any 2,1
+!sk Perception
+1|Hare-Trigger||Add {pb} to initiative.
+1|Lucky Footwork|Reaction|When you fail a Dexterity save, add 1d4 to it.
+1|Rabbit Hop|Bonus action|Jump {xpb5} ft without being attacked for it.|pb
+= Hobgoblin|Monsters of the Multiverse
+!any 2,1
+!dv 60
+!fey
+1|Fey Gift|Bonus action|Help someone.{s:1=;3= Then pick one. You both get 1d6{+pb} temporary HP, or are both 10 ft faster, or the next one they hit has disadvantage on its next attack this minute.}|pb
+1|Fortune from the Many|Reaction|When you miss or fail a check or save, add 1 for each friend you see within 30 ft, up to 3.|pb
+= Kenku|Monsters of the Multiverse
+!any 2,1
+!skills 2|any
+1|Kenku Recall|When you roll a skill you are good at|Get advantage.|pb
+1|Mimicry||You can copy any sound or voice you have heard, and make perfect copies of writing.
+= Kobold|Monsters of the Multiverse
+!any 2,1
+!small
+!dv 60
+1|Draconic Cry|Bonus action|Until your next turn, you and friends have advantage on attacks against enemies within 10 ft of you.|pb
+1|Defiance||Advantage on saves against being frightened.
+= Lizardfolk|Monsters of the Multiverse
+!any 2,1
+!skills 2|Perception,Survival,Stealth,Nature,Animal Handling,Medicine
+!ac 13 dex
+1|Bite|Action|Roll {a:str} to hit. Damage is 1d6{+:str} slashing.
+1|Hungry Jaws|Bonus action|Bite someone. If it hits, get {pb} temporary HP.|pb
+1|Lizard Body||You swim {speed} ft and hold your breath for 15 minutes. Your scales are already in your AC.
+= Minotaur|Monsters of the Multiverse
+!any 2,1
+1|Horns|Action|Roll {a:str} to hit. Damage is 1d6{+:str} piercing.
+1|Goring Rush|Bonus action|After you Dash at least 20 ft, attack with your horns.
+1|Hammering Horns|Bonus action|After you hit someone up to Large in melee, they make a {dc:str} Strength save or are pushed 10 ft.
+1|Maze Sense||You always know which way is north. You cannot get lost where you have been.
+= Orc|Monsters of the Multiverse
+!any 2,1
+!dv 60
+1|Adrenaline Rush|Bonus action|Dash, and get {pb} temporary HP.|pb
+1|Relentless Endurance|When you drop to 0 HP|Drop to 1 HP instead.|1
+1|Powerful Build||You carry as much as someone Large.
+= Satyr|Monsters of the Multiverse
+!any 2,1
+!sp 35
+!sk Performance,Persuasion
+1|Ram|Action|Roll {a:str} to hit. Damage is 1d6{+:str} bludgeoning.
+1|Magic Resistance||Advantage on saves against spells.
+1|Mirthful Leaps||Add 1d8 ft to your jumps.
+= Sea elf|Monsters of the Multiverse
+!any 2,1
+!dv 60
+!fey
+!sk Perception
+1|Child of the Sea||You swim {speed} ft, breathe underwater and take half cold damage. You can share simple ideas with swimming animals.
+= Shadar-kai|Monsters of the Multiverse
+!any 2,1
+!dv 60
+!fey
+!sk Perception
+1|Necrotic Resistance||You take half necrotic damage.
+1|Blessing of the Raven Queen|Bonus action|Teleport 30 ft.{s:1=;3= Until your next turn, you take half of all damage.}|pb
+= Shifter|Monsters of the Multiverse
+!any 2,1
+!dv 60
+!skills 1|Survival,Athletics,Acrobatics,Intimidation
+!pick shift|How you shift|1=1
++Beasthide Shifting|Bonus action|For 1 minute: {2pb}+1d6 temporary HP, and +1 AC.|pb
++Longtooth Shifting|Bonus action|For 1 minute: {2pb} temporary HP. Now and each turn, bite as a bonus action: roll {a:str} to hit, 1d6{+:str} piercing.|pb
++Swiftstride Shifting|Bonus action|For 1 minute: {2pb} temporary HP and 10 ft faster. When an enemy ends its turn next to you, move 10 ft with your reaction.|pb
++Wildhunt Shifting|Bonus action|For 1 minute: {2pb} temporary HP and advantage on Wisdom checks. Nobody within 30 ft has advantage to attack you.|pb
+= Tabaxi|Monsters of the Multiverse
+!any 2,1
+!dv 60
+!sk Perception,Stealth
+1|Claws|Action|Roll {a:str} to hit. Damage is 1d6{+:str} slashing. You climb {speed} ft.
+1|Feline Agility||Move twice as fast for one turn. Then you must spend a turn without moving before you do it again.
+= Tortle|Monsters of the Multiverse
+!any 2,1
+!ac 17
+!skills 1|Survival,Perception,Stealth,Nature,Animal Handling,Medicine
+1|Claws|Action|Roll {a:str} to hit. Damage is 1d6{+:str} slashing.
+1|Shell Defense|Action|Hide in your shell: +4 AC and advantage on Strength and Constitution saves, but you cannot move and have disadvantage on Dexterity saves. Come out with a bonus action.
+1|Shell||Your AC is always 17, and armor does not help. A shield does. You hold your breath for 1 hour.
+= Triton|Monsters of the Multiverse
+!any 2,1
+!dv 60
+!free Fog Cloud;Gust of Wind@3;Water Walk@5
+1|Child of the Sea||You swim {speed} ft, breathe underwater and take half cold damage. Water animals understand you.
+= Yuan-ti|Monsters of the Multiverse
+!any 2,1
+!dv 60
+!free Poison Spray;Suggestion@3
+1|Magic Resistance||Advantage on saves against spells.
+1|Poison Resilience||Advantage on saves against poison, and you take half poison damage.
+1|Snake Friend||You can cast Animal Friendship on snakes any time, for free.
+= Kalashtar|Eberron
+!up wis2 cha1
+1|Dual Mind||Advantage on Wisdom saves.
+1|Mental Discipline||You take half psychic damage, and you do not dream.
+1|Mind Link||Talk by thought with someone within {x10} ft.
+= Warforged|Eberron
+!up con2
+!any 1
+!skills 1|any
+!ac +1
+1|Made, Not Born||Advantage on saves against poison, and half poison damage. No need to eat, drink, breathe or sleep, and you cannot get sick. Your AC is already 1 higher.
+= Loxodon|Ravnica
+!up con2 wis1
+!ac 12 con
+1|Trunk||It grabs, lifts and holds simple things, and works as a snorkel. Advantage on checks that use smell.
+1|Loxodon Serenity||Advantage on saves against being charmed or frightened. You carry as much as someone Large.
+= Simic hybrid|Ravnica
+!up con2
+!any 1
+!dv 60
+!pick anim|Animal enhancement|1=1;5=2
++Manta Glide||When you fall, glide 2 ft for each 1 ft down, and take 100 ft off the fall.
++Nimble Climber||You climb {speed} ft.
++Underwater Adaptation||You swim {speed} ft and breathe underwater.
++Grappling Appendages|Bonus action|Needs level 5. After you attack, hit with your extra limbs: {a:str} to hit, 1d6{+:str}. A hit lets you try to grab them right away.
++Carapace||Needs level 5. +1 AC when you are not in heavy armor. Add it by hand.
++Acid Spit|Action|Needs level 5. Someone within 30 ft makes a {dc:con} Dexterity save or takes 2d10 acid damage.|con
+= Vedalken|Ravnica
+!up int2 wis1
+!skills 1|Investigation,Arcana,History,Medicine,Performance,Sleight of Hand
+1|Vedalken Dispassion||Advantage on Intelligence, Wisdom and Charisma saves.
+1|Tireless Precision||Add 1d4 to checks with the skill you picked for your species.
+1|Partly Aquatic||You breathe underwater for up to 1 hour a day.
+= Leonin|Theros
+!up con2 str1
+!sp 35
+!dv 60
+!skills 1|Perception,Athletics,Intimidation,Survival
+1|Claws|Action|Roll {a:str} to hit. Damage is 1d4{+:str} slashing.
+1|Daunting Roar|Bonus action|People you choose within 10 ft make a {dc:con} Wisdom save or are frightened of you until the end of your next turn. Back after a short rest.|1
+= Dhampir|Van Richten's
+!any 2,1
+!sp 35
+!dv 60
+!skills 2|any
+1|Deathless||You do not need to breathe. You climb {speed} ft{s:1=;3=, even on ceilings with no hands}.
+1|Vampiric Bite|Action|Roll {a:con} to hit, with advantage if you are at half HP or less. Damage is 1d4{+:con} piercing. The uses are for this: heal by the damage, or add it to your next check or attack.|pb
+= Hexblood|Van Richten's
+!any 2,1
+!dv 60
+!skills 2|any
+!free Disguise Self;Hex
+1|Eerie Token|Bonus action|Pull off a lock of hair or a nail and give it to someone. Until your next long rest, send them a short message up to 10 miles away, or use an action to see and hear from it for 1 minute.|1
+= Reborn|Van Richten's
+!any 2,1
+!skills 2|any
+1|Deathless Nature||Advantage on saves against disease and poison, and on death saves. Half poison damage. No need to eat, drink, breathe or sleep.
+1|Knowledge from a Past Life|When you roll a skill|Add 1d6.|pb
+= Chromatic dragonborn|Fizban's
+!any 2,1
+!pick scale|Your dragon|1=1
++Red|When you attack|Swap one attack for fire breath in a line 30 ft long. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 fire. Pass: half. You take half fire damage.|pb
++Black|When you attack|Swap one attack for acid breath in a line 30 ft long. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 acid. Pass: half. You take half acid damage.|pb
++Blue|When you attack|Swap one attack for lightning breath in a line 30 ft long. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 lightning. Pass: half. You take half lightning damage.|pb
++Green|When you attack|Swap one attack for poison breath in a line 30 ft long. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 poison. Pass: half. You take half poison damage.|pb
++White|When you attack|Swap one attack for cold breath in a line 30 ft long. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 cold. Pass: half. You take half cold damage.|pb
+5|Chromatic Warding|Action|For 1 minute, take no damage from your dragon's element.|1
+= Metallic dragonborn|Fizban's
+!any 2,1
+!pick scale|Your dragon|1=1
++Gold|When you attack|Swap one attack for fire breath in a 15 ft cone. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 fire. Pass: half. You take half fire damage.|pb
++Brass|When you attack|Swap one attack for fire breath in a 15 ft cone. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 fire. Pass: half. You take half fire damage.|pb
++Bronze|When you attack|Swap one attack for lightning breath in a 15 ft cone. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 lightning. Pass: half. You take half lightning damage.|pb
++Copper|When you attack|Swap one attack for acid breath in a 15 ft cone. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 acid. Pass: half. You take half acid damage.|pb
++Silver|When you attack|Swap one attack for cold breath in a 15 ft cone. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 cold. Pass: half. You take half cold damage.|pb
+5|Metallic Breath|When you attack|Swap one attack for a 15 ft cone. Pick one.\n**Weakening gas:** {dc:con} Constitution save or they cannot act until your next turn.\n**Push:** {dc:con} Strength save or pushed 20 ft and prone.|1
+= Gem dragonborn|Fizban's
+!any 2,1
+!pick scale|Your dragon|1=1
++Amethyst|When you attack|Swap one attack for force breath in a 15 ft cone. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 force. Pass: half. You take half force damage.|pb
++Crystal|When you attack|Swap one attack for radiant breath in a 15 ft cone. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 radiant. Pass: half. You take half radiant damage.|pb
++Emerald|When you attack|Swap one attack for psychic breath in a 15 ft cone. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 psychic. Pass: half. You take half psychic damage.|pb
++Sapphire|When you attack|Swap one attack for thunder breath in a 15 ft cone. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 thunder. Pass: half. You take half thunder damage.|pb
++Topaz|When you attack|Swap one attack for necrotic breath in a 15 ft cone. {dc:con} Dexterity save. Fail: {s:1=1;5=2}d10 necrotic. Pass: half. You take half necrotic damage.|pb
+1|Psionic Mind||Talk by thought to anyone within 30 ft who knows a language.
+5|Gem Flight|Bonus action|Fly {speed} ft for 1 minute.|1
+= Astral elf|Spelljammer
+!any 2,1
+!dv 60
+!fey
+!sk Perception
+!free Sacred Flame
+1|Starlight Step|Bonus action|Teleport 30 ft.|pb
+1|Astral Trance||After each long rest, pick one skill and one weapon or tool to be good at.
+= Autognome|Spelljammer
+!any 2,1
+!small
+!ac 13 dex
+1|Built for Success|When you roll an attack, check or save|Add 1d4, after you see the roll.|pb
+1|Mechanical Nature||Half poison damage. Advantage on saves against being paralyzed or poisoned. You cannot get sick, and need no food, water, air or sleep. Your plating is already in your AC.
+1|Healing Machine||The Mending spell lets you spend a hit die to heal. Healing spells work on you.
+= Giff|Spelljammer
+!any 2,1
+1|Astral Spark|Once a turn, when you hit with a weapon|Deal {pb} more force damage.|pb
+1|Hippo Build||Advantage on Strength checks and saves. You carry as much as someone Large.
+1|Firearms||You are good with all firearms. Reloading and long range do not slow you.
+= Hadozee|Spelljammer
+!any 2,1
+1|Glide||You climb {speed} ft. When you fall 10 ft or more, use your reaction to glide sideways and take no damage.
+1|Clever Feet||Use an object with your feet as a bonus action.
+1|Hadozee Dodge|Reaction|When you are hurt, take 1d6{+pb} off the damage.|pb
+= Plasmoid|Spelljammer
+!any 2,1
+!dv 60
+1|Amorphous||Squeeze through a gap 1 inch wide if you carry nothing. Advantage to grab or escape. You hold your breath for 1 hour.
+1|Natural Resilience||You take half acid and poison damage. Advantage on saves against poison.
+1|Shape Self|Action|Change your shape, or grow a soft arm up to 10 ft long that can move things but not attack.
+= Thri-kreen|Spelljammer
+!any 2,1
+!dv 60
+!ac 13 dex
+1|Chameleon Shell|Action|Change color to blend in: advantage on Stealth to hide. Your shell is already in your AC.
+1|Extra Arms||Two small extra arms can hold things, open doors or use a light weapon.
+1|Hive Mind||Talk by thought with willing people within 120 ft. You do not need to sleep.
+= Owlin|Strixhaven
+!any 2,1
+!dv 120
+!sk Stealth
+1|Flight||You fly {speed} ft, but not in medium or heavy armor.
+= Kender|Dragonlance
+!any 2,1
+!small
+!skills 1|Sleight of Hand,Stealth,Insight,Investigation,Survival
+1|Fearless||Advantage on saves against being frightened.
+1|Brave Heart|When you fail a save against being frightened|Pass it instead.|1
+1|Taunt|Bonus action|Someone within 60 ft makes a {dc:cha} Wisdom save or has disadvantage to attack anyone but you until your next turn.|pb
+= Ghostwise halfling|Sword Coast
+!up dex2 wis1
+!sp 25
+!small
+!l Halfling
+1|Lucky||When you roll a 1 on a d20 for an attack, check or save, roll again and use the new one.
+1|Brave||Advantage on saves against being frightened.
+1|Silent Speech||Talk by thought to one person within 30 ft who shares a language with you.
+= Lotusden halfling|Wildemount
+!up dex2 wis1
+!sp 25
+!small
+!l Halfling
+!ab wis
+!free Druidcraft;Entangle@3;Spike Growth@5
+1|Lucky||When you roll a 1 on a d20 for an attack, check or save, roll again and use the new one.
+1|Brave||Advantage on saves against being frightened.
+1|Timberwalk||You are hard to track, and plants on the ground do not slow you.
+= Pallid elf|Wildemount
+!up dex2 wis1
+!dv 60
+!fey
+!sk Perception
+!l Elvish
+!ab wis
+!free Light;Sleep@3;Invisibility@5
+1|Incisive Sense||Advantage on Investigation and Insight.
+= Draconblood|Wildemount
+!up int2 cha1
+!dv 60
+!l Draconic
+!pick scale|Your breath|1=1
++Fire Breath|Action|A 15 ft cone. {dc:con} Dexterity save. Fail: {s:1=2;6=3}d6 fire. Pass: half. Back after a short rest.|1
++Lightning Breath|Action|A line 30 ft long. {dc:con} Dexterity save. Fail: {s:1=2;6=3}d6 lightning. Pass: half. Back after a short rest.|1
++Acid Breath|Action|A line 30 ft long. {dc:con} Dexterity save. Fail: {s:1=2;6=3}d6 acid. Pass: half. Back after a short rest.|1
++Cold Breath|Action|A 15 ft cone. {dc:con} Constitution save. Fail: {s:1=2;6=3}d6 cold. Pass: half. Back after a short rest.|1
++Poison Breath|Action|A 15 ft cone. {dc:con} Constitution save. Fail: {s:1=2;6=3}d6 poison. Pass: half. Back after a short rest.|1
+1|Forceful Presence|When you roll Intimidation or Persuasion|Get advantage. Back after a short rest.|1
+= Ravenite|Wildemount
+!up str2 con1
+!dv 60
+!l Draconic
+!pick scale|Your breath|1=1
++Fire Breath|Action|A 15 ft cone. {dc:con} Dexterity save. Fail: {s:1=2;6=3}d6 fire. Pass: half. Back after a short rest.|1
++Lightning Breath|Action|A line 30 ft long. {dc:con} Dexterity save. Fail: {s:1=2;6=3}d6 lightning. Pass: half. Back after a short rest.|1
++Acid Breath|Action|A line 30 ft long. {dc:con} Dexterity save. Fail: {s:1=2;6=3}d6 acid. Pass: half. Back after a short rest.|1
++Cold Breath|Action|A 15 ft cone. {dc:con} Constitution save. Fail: {s:1=2;6=3}d6 cold. Pass: half. Back after a short rest.|1
++Poison Breath|Action|A 15 ft cone. {dc:con} Constitution save. Fail: {s:1=2;6=3}d6 poison. Pass: half. Back after a short rest.|1
+1|Vengeful Assault|Reaction|When someone hurts you, attack them with a weapon if they are in range. Back after a short rest.|1
+= Verdan|Acquisitions Incorporated
+!up cha2 con1
+!small
+!sk Persuasion
+1|Black Blood Healing||When you heal with a hit die, reroll a 1 or 2.
+1|Telepathic Insight||Advantage on Wisdom and Charisma saves. Share simple ideas by thought within 30 ft.
+= Locathah|Locathah Rising
+!up str2 dex1
+!sk Athletics,Perception
+!ac 12 dex
+1|Leviathan Will||Advantage on saves against being charmed, frightened, paralyzed, poisoned, stunned or put to sleep.
+1|Fish Body||You swim 30 ft and breathe air and water, but must go in water every 4 hours. Your scales are already in your AC.
+= Grung|One Grung Above
+!up dex2 con1
+!sp 25
+!small
+!sk Perception
+1|Frog Body||You climb 25 ft, breathe air and water, and jump 25 ft far or 15 ft high. You need an hour in water each day.
+1|Poisonous Skin||Poison cannot hurt you. Anyone who touches your skin makes a DC 12 Constitution save or is poisoned for 1 minute. You can poison your piercing weapons: the same save or 2d4 more poison damage.
+= Baalzebul tiefling|Tome of Foes
+!tief int1
+!free Thaumaturgy;Ray of Sickness@3^2;Crown of Madness@5
+= Dispater tiefling|Tome of Foes
+!tief dex1
+!free Thaumaturgy;Disguise Self@3;Detect Thoughts@5
+= Fierna tiefling|Tome of Foes
+!tief wis1
+!free Friends;Charm Person@3^2;Suggestion@5
+= Glasya tiefling|Tome of Foes
+!tief dex1
+!free Minor Illusion;Disguise Self@3;Invisibility@5
+= Levistus tiefling|Tome of Foes
+!tief con1
+!free Ray of Frost;Armor of Agathys@3^2;Darkness@5
+= Mammon tiefling|Tome of Foes
+!tief int1
+!free Mage Hand;Floating Disk@3;Arcane Lock@5
+= Mephistopheles tiefling|Tome of Foes
+!tief int1
+!free Mage Hand;Burning Hands@3^2;Flame Blade@5
+= Zariel tiefling|Tome of Foes
+!tief str1
+!free Thaumaturgy;Searing Smite@3^2;Branding Smite@5
+= Winged tiefling|Sword Coast
+!tief int1
+1|Flight||You fly 30 ft, but not in heavy armor.
+= Custom lineage|Tasha's
+!any 2
+!dv 60
+1|Feat||Pick one feat with your GM and add it by hand.

@@ -1,0 +1,16 @@
+# Artificer infusions in our own short words. Not SRD content. level|name|text
+2|Enhanced Defense|A suit of armor or a shield gets +{s:1=1;10=2} AC. Add it by hand while it is on.
+2|Enhanced Weapon|A weapon gets +{s:1=1;10=2} to hit and damage, and counts as magic.
+2|Repeating Shot|A bow, crossbow or firearm gets +1 to hit and damage, makes its own ammo and never needs loading.
+2|Homunculus Servant|A tiny helper: AC 13, {homun} HP, flies 30 ft. As a bonus action it attacks within 30 ft: {a:int} to hit, 1d4{+pb} force. It can also deliver your touch spells.
+2|Enhanced Arcane Focus|A wand, staff or rod gives +{s:1=1;10=2} to hit with spells, and your spells ignore half cover.
+2|Mind Sharpener|Armor or robes with 4 charges. When the wearer loses concentration, use a reaction and a charge to keep it.
+2|Returning Weapon|A thrown weapon gets +1 to hit and damage and comes back to your hand.
+2|Armor of Magical Strength|Armor with 6 charges. Spend one to add {n:int} to a Strength check or save, or to not fall prone.
+2|Replicate Magic Item|Make a simple magic item, like a bag of holding, goggles of night or a sending stone. Pick it with your GM.
+6|Boots of the Winding Path|Bonus action: teleport up to 15 ft back to a place you were this turn.
+6|Radiant Weapon|A weapon gets +1 to hit and damage and lights 30 ft. It has 4 charges: when you are hit, use a reaction and a charge, and the attacker makes a {dc:int} Constitution save or is blinded until the end of its next turn.
+6|Repulsion Shield|A shield gets +1 AC more. It has 4 charges: when you are hit in melee, use a reaction and a charge to push the attacker 15 ft.
+6|Resistant Armor|The wearer takes half damage from one kind you pick, like fire or poison.
+6|Spell-Refueling Ring|Once a day, use an action to get back one spell of up to 3rd level.
+10|Helm of Awareness|The wearer has advantage on initiative and cannot be surprised while awake.

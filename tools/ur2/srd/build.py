@@ -30,5 +30,13 @@ for line in open(here + '/spells.txt'):
     out.append([n, d['level'], FIX.get(n) or ''.join(sorted(C[q[8:]] for q in d.get('classes', []) if q[8:] in C)), w, ('c' if d.get('concentration') else '') + ('r' if d.get('ritual') else ''), t] + up)
 for n, d in D.items():
     if d['level'] < 6: bad.append(f'missing: {n}')
+# the artificer is not in the SRD: this is which of these spells it can pick, up to 3rd level
+ART = 'Acid Splash,Dancing Lights,Fire Bolt,Guidance,Light,Mage Hand,Mending,Message,Poison Spray,Prestidigitation,Ray of Frost,Resistance,Shocking Grasp,Spare the Dying,Alarm,Cure Wounds,Detect Magic,Disguise Self,Expeditious Retreat,Faerie Fire,False Life,Feather Fall,Grease,Identify,Jump,Longstrider,Purify Food and Drink,Sanctuary,Aid,Alter Self,Arcane Lock,Blur,Continual Flame,Darkvision,Enhance Ability,Enlarge/Reduce,Heat Metal,Invisibility,Lesser Restoration,Levitate,Magic Mouth,Magic Weapon,Protection from Poison,Rope Trick,See Invisibility,Spider Climb,Web,Blink,Create Food and Water,Dispel Magic,Fly,Glyph of Warding,Haste,Protection From Energy,Revivify,Water Breathing,Water Walk'.split(',')
+for o in out:
+    if o[0] in ART: o[2] = 'A' + o[2]; ART.remove(o[0])
+if ART: bad.append('artificer spells not found: ' + ', '.join(ART))
+for line in open(here + '/more-spells.txt'):
+    if line.startswith('#') or not line.strip(): continue
+    n, lv, cl, w, k, *t = line.rstrip('\n').split('|'); out.append([n, int(lv), cl, w, k] + t)
 print('\n'.join(bad)); print(len(out), 'spells'); os.makedirs(here + '/../../../src/ur2/build', exist_ok=True)
 open(here + '/../../../src/ur2/build/spells.json', 'w').write('[\n' + ',\n'.join(json.dumps(o, ensure_ascii=False) for o in out) + '\n]\n')

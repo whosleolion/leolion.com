@@ -1,0 +1,31 @@
+# Spells from outside the free rules that subclasses and species give, in our own short words. Not SRD content.
+# Name|level|classes (as letters, A is artificer)|when|c concentration r ritual|short text|what one level higher adds
+Friends|0|BSKW|Action|c|You have advantage on Charisma checks with one person who is not angry at you, for up to 1 minute. When it ends they know, and may turn on you.
+Mind Sliver|0|SKW|Action||Someone within 60 ft makes a {dc} Intelligence save. Fail: {c:1d6} psychic damage, and they take 1d4 off their next save before the end of your next turn.
+Armor of Agathys|1|K|Action||For 1 hour you have 5 temporary HP of frost. While you have them, anyone who hits you in melee takes 5 cold damage.|5 more HP and 5 more damage
+Arms of Hadar|1|K|Action||Everyone within 10 ft of you makes a {dc} Strength save. Fail: 2d6 necrotic damage and no reactions until their next turn. Pass: half.|+1d6 damage
+Compelled Duel|1|P|Bonus action|c|Someone within 30 ft makes a {dc} Wisdom save or for up to 1 minute has disadvantage to attack anyone but you, and must save again to move more than 30 ft from you.
+Dissonant Whispers|1|B|Action||Someone within 60 ft makes a {dc} Wisdom save. Fail: 3d6 psychic damage, and they run from you with their reaction. Pass: half.|+1d6 damage
+Ensnaring Strike|1|R|Bonus action|c|Your next weapon hit within 1 minute wraps the target in vines: {dc} Strength save or stuck, taking 1d6 piercing damage at the start of each turn. A {dc} Strength check breaks free.|+1d6 damage
+Hex|1|K|Bonus action|c|Curse someone within 90 ft for up to 1 hour. Your hits deal 1d6 more necrotic damage to them, and they have disadvantage on checks with one ability you pick. If they drop to 0 HP, move it as a bonus action.
+Ray of Sickness|1|SW|Action||Range 60 ft. Roll {a} to hit. Damage is 2d8 poison, and the target makes a {dc} Constitution save or is poisoned until the end of your next turn.|+1d8 damage
+Searing Smite|1|PR|Bonus action|c|Your next melee weapon hit within 1 minute deals 1d6 more fire damage and sets them on fire. At the start of each turn they make a {dc} Constitution save: fail 1d6 fire, pass it ends.|+1d6 damage
+Wrathful Smite|1|P|Bonus action|c|Your next melee weapon hit within 1 minute deals 1d6 more psychic damage, and they make a {dc} Wisdom save or are frightened of you. A {dc} Wisdom check with an action ends it.
+Crown of Madness|2|BSKW|Action|c|A person within 120 ft makes a {dc} Wisdom save or is charmed for up to 1 minute. On its turn it must first attack someone you pick next to it. Use your action each turn to keep it going.
+Phantasmal Force|2|BSW|Action|c|Someone within 60 ft makes a {dc} Intelligence save or sees something that is not there, up to 10 ft across, for up to 1 minute. If it could hurt them, it deals 1d6 psychic damage each turn. A {dc} Investigation check ends it.
+Aura of Vitality|3|P|Action|c|For up to 1 minute, use a bonus action to heal someone within 30 ft of you for 2d6 HP.
+Conjure Barrage|3|R|Action||Throw a weapon or shoot a wave of copies: a 60 ft cone. {dc} Dexterity save. Fail: 3d8 damage of the weapon's kind. Pass: half.
+Crusader's Mantle|3|P|Action|c|For up to 1 minute, you and friends within 30 ft deal 1d4 more radiant damage with each weapon hit.
+Elemental Weapon|3|P|Action|c|A weapon is magic for up to 1 hour: +1 to hit, and 1d4 more acid, cold, fire, lightning or thunder damage.
+Feign Death|3|BCDW|Action|r|Touch someone willing. For 1 hour they seem dead, cannot see or move, and take half of all damage but psychic.
+Hunger of Hadar|3|K|Action|c|A 20 ft radius of black, freezing nothing within 150 ft for up to 1 minute. Nobody can see inside, and it is slow to cross. Starting a turn in it: 2d6 cold damage. Ending a turn in it: {dc} Dexterity save or 2d6 acid damage.
+Aura of Life|4|P|Action|c|For up to 10 minutes, you and friends within 30 ft take half necrotic damage, and friends at 0 HP regain 1 HP at the start of their turn.
+Aura of Purity|4|P|Action|c|For up to 10 minutes, you and friends within 30 ft take half poison damage, cannot get sick, and have advantage on saves against being blinded, charmed, deafened, frightened, paralyzed, poisoned or stunned.
+Grasping Vine|4|DR|Bonus action|c|A vine grows within 30 ft for up to 1 minute. Now and as a bonus action each turn, someone within 30 ft of it makes a {dc} Dexterity save or is pulled 20 ft to it.
+Staggering Smite|4|P|Bonus action|c|Your next melee weapon hit within 1 minute deals 4d6 more psychic damage, and they make a {dc} Wisdom save or have disadvantage on attacks and checks and no reactions until the end of their next turn.
+Summon Aberration|4|KW|Action|c|A strange spirit appears within 90 ft for up to 1 hour and obeys you: AC 15, 40 HP. It attacks twice: {a} to hit. Pick a flying Beholderkin (1d8+7 psychic, 150 ft), a Slaad (1d10+7 slashing) or a Star Spawn (1d8+7 psychic in melee).
+Summon Construct|4|AW|Action|c|A spirit of clay, metal or stone appears within 90 ft for up to 1 hour and obeys you: AC 17, 40 HP. It attacks twice: {a} to hit, 1d8+8 bludgeoning.
+Summon Elemental|4|DRW|Action|c|A spirit of air, earth, fire or water appears within 90 ft for up to 1 hour and obeys you: AC 15, 50 HP. It attacks twice: {a} to hit, 1d10+8 damage, fire for a fire spirit.
+Banishing Smite|5|P|Bonus action|c|Your next weapon hit within 1 minute deals 5d10 more force damage. If that leaves them at 50 HP or less, they vanish for up to 1 minute.
+Circle of Power|5|P|Action|c|For up to 10 minutes, you and friends within 30 ft have advantage on saves against magic, and take no damage when a pass would mean half.
+Destructive Wave|5|P|Action||People you choose within 30 ft make a {dc} Constitution save. Fail: 5d6 thunder and 5d6 radiant or necrotic damage, and prone. Pass: half.
