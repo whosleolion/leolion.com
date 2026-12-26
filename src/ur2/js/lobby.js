@@ -4,7 +4,7 @@
 //   lb/<lobby> {n, o, x}            name, order, x is deleted
 //   sh/<lobby>/<sheet> {t, p, o, x}  the text, the text before the last edit, order, x is deleted
 //   use/<lobby>/<sheet> {hp, tmp, <pool>}    HP now, temporary HP, and how many of each pool are used
-import { openStore } from './store.js'; import { pic, upload } from '/ur/js/data.js'; import { parse, key, fact, num, split } from './sheet.js'; import { esc, lab, btn, paint, rich, dots, maxHp, sheetBody } from './sheetview.js';
+import { openStore } from './store.js'; import { pic, upload } from '/ur/js/data.js'; import { parse, key, fact, num, split, comeBack, backName } from './sheet.js'; import { esc, lab, btn, paint, rich, dots, maxHp, backText, sheetBody } from './sheetview.js';
 const $ = i => document.getElementById(i), GM = document.body.dataset.role === 'gm', app = $('app'), pop = $('pop'), store = openStore('ur2-sheets'), S = () => store.state || {}, Q = location.search;
 const IC = { back: '<path d="M15 5l-7 7 7 7"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>' }, I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const FILES = { 'level-1': 'Level 1', 'level-3': 'Level 3', 'level-5': 'Level 5' }, file = {}; let draft = null, open = null, tt;
@@ -37,10 +37,12 @@ HP: 28
 AC: 18
 Color: #c4161c
 Any word: shows on the sheet
-Spells: [3]          3 uses to share
+Spells: [3 long]     3 uses to share, back after a long rest
 
 # Big power (Action) [1]
 One # is a big card. [1] is one use.
+[1 short] and [1 long] come back after a rest.
+Any other word works too: [1 dawn] adds a Refill dawn button.
 
 ## Power (Bonus action) [Spells]
 Two # is a small card. It spends Spells.`;
@@ -69,7 +71,7 @@ let was = ''; function render() {
 const load = l => { if (!FILES[l] || l in file) return; file[l] = undefined; fetch(`/ur2/sheets/${l}.md`).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => { file[l] = split(t); }).catch(() => { file[l] = []; toast('Some sheets did not load. Refresh the page.'); }).finally(render); };
 function powerUI() {
   const [l, id] = at(), h = one(l, id), p = open.i != null ? h?.s.pw[open.i] : null, k = p ? p.pool : open.k, q = h?.s.pools[k]; if (!h || (!p && !q)) return close(); const n = q ? left(l, h, k) : 0;
-  pop.innerHTML = `<div ${paint(h.s)}><header><h2>${esc(p ? p.n : q.n)}</h2>${p?.when ? `<p>${esc(p.when)}</p>` : ''}</header><div class="in">${p ? p.t.split(/\n+/).filter(Boolean).map(t => `<p>${rich(t)}</p>`).join('') + (p.n.endsWith('*') ? '<p class="s">* Concentration: you can only keep one of these going at a time.</p>' : '') : ''}${q ? `<div class="lim">${dots(n, q.max)}<span>${n} of ${q.max} left${q.shared && p ? `, ${esc(q.n)}` : ''}</span>${n < q.max ? btn('Undo', 'unuse:' + k, 'quiet') : ''}</div>${btn(n ? 'Use it' : 'All used', 'use:' + k, 'go', n ? '' : 'disabled')}` : ''}${btn('Close', 'close')}</div></div>`; if (!pop.open) pop.showModal();
+  pop.innerHTML = `<div ${paint(h.s)}><header><h2>${esc(p ? p.n : q.n)}</h2>${p?.when ? `<p>${esc(p.when)}</p>` : ''}</header><div class="in">${p ? p.t.split(/\n+/).filter(Boolean).map(t => `<p>${rich(t)}</p>`).join('') + (p.n.endsWith('*') ? '<p class="s">* Concentration: you can only keep one of these going at a time.</p>' : '') : ''}${q ? `<div class="lim">${dots(n, q.max)}<span>${n} of ${q.max} left${q.shared && p ? `, ${esc(q.n)}` : ''}${q.back ? `<small>${esc(backText(q))}</small>` : ''}</span>${n < q.max ? btn('Undo', 'unuse:' + k, 'quiet') : ''}</div>${btn(n ? 'Use it' : 'All used', 'use:' + k, 'go', n ? '' : 'disabled')}` : ''}${btn('Close', 'close')}</div></div>`; if (!pop.open) pop.showModal();
 }
 const close = () => { open = null; if (pop.open) pop.close(); }; pop.addEventListener('close', () => { open = null; }); pop.addEventListener('click', e => { if (e.target === pop) close(); });
 const ask = (t, yes, a) => { open = null; pop.innerHTML = `<div class="in"><h2>${esc(t)}</h2>${btn(yes, a, 'go')}${btn('Cancel', 'close')}</div>`; pop.showModal(); };
@@ -88,6 +90,7 @@ const A = {
   async rolltv() { if (tray.wait) return; const mineNow = tray, by = one(...at())?.s.n || 'Player'; live ??= openStore('ur2-live'); A.roll(); const { l, tot } = tray.r, m = tray.m, n = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t = DICE.filter(d => tray.d[d]).map(d => tray.d[d] + 'd' + d).join('+') + (m ? (m < 0 ? '-' : '+') + Math.abs(m) : ''), d = l.length > 1 || m ? l.length <= 30 ? l.map(q => q[1]).join(' + ') + (m ? ` ${m < 0 ? '-' : '+'} ${Math.abs(m)}` : '') : l.length + ' dice' : '';
     tray.tv = tray.wait = true; diceUI(); const r = await live.update({ dice: { n, by, t, g: DICE.filter(k => tray.d[k]).map(k => [k, l.filter(q => q[0] === k).map(q => q[1])]), mod: m, tot, d }, [`log/${n}`]: { by, t, tot, d } }); const land = () => { mineNow.wait = false; diceUI(); }; if (!r.ok) { land(); return toast('That did not reach the TV. Check your wifi.'); } tvt = setTimeout(land, 3000); },
   roll() { tray.tv = false; const l = DICE.flatMap(d => Array.from({ length: tray.d[d] || 0 }, () => [d, 1 + Math.floor(Math.random() * d)])); tray.r = { l, tot: l.reduce((a, [, v]) => a + v, tray.m) }; $('dice')._h = ''; diceUI(); },
+  rest(w) { const [l, id] = at(), h = one(l, id); if (h) ask(w === 'long' ? 'Take a long rest? You get back all HP, and everything that comes back on a short or long rest.' : w === 'short' ? 'Take a short rest?' : `Refill everything marked ${w}?`, backName(w), 'rest2:' + w); }, rest2(w) { const [l, id] = at(), h = one(l, id), U = `use/${l}/${id}/`; close(); if (!h) return; const u = Object.fromEntries(comeBack(h.s, w).map(k => [U + 'u-' + k, null])); if (w === 'long') Object.assign(u, { [U + 'hp']: null, [U + 'tmp']: null }); put(u); render(); },
   refill() { ask('Refill all HP and uses?', 'Refill', 'refill2'); }, refill2() { const [l, id] = at(); close(); put({ [`use/${l}/${id}`]: null }); render(); },
   edit() { const [l, id] = at(); start(l, id, one(l, id).t); }, cancel() { const [l, id] = at(), fresh = !one(l, id); draft = null; was = ''; if (fresh) go(l); else render(); },
   async save() { const { l, id, t } = draft, h = one(l, id), u = {}; if (!t.trim()) return toast('The sheet is empty.'); if (t !== h?.t) { u[`sh/${l}/${id}/t`] = t; if (h) u[`sh/${l}/${id}/p`] = h.t; else Object.assign(u, { [`sh/${l}/${id}/o`]: Math.max(-1, ...sheets(l).map(q => q.o || 0)) + 1, [`sh/${l}/${id}/x`]: null }); if (!await put(u)) return; toast('Saved'); } draft = null; was = ''; render(); scrollTo(0, 0); },
