@@ -1,6 +1,6 @@
 // Ur 2 lobbies: pages of character sheets that are only text (the format is in sheet.js), drawn as cards with uses to tap off.
 // /ur2/lobby/#level-3 is a lobby, /ur2/lobby/#level-3/red is a sheet. /ur2/lobby/gm/ is the same with every lobby, QR codes, copies and deletes.
-// Two lobbies come as files in /ur2/sheets/. Anything edited is kept in the database under 'ur2-sheets' and wins over the file:
+// Three lobbies come as files in /ur2/sheets/. Anything edited is kept in the database under 'ur2-sheets' and wins over the file:
 //   lb/<lobby> {n, o, x}            name, order, x is deleted
 //   sh/<lobby>/<sheet> {t, p, o, x}     the text, the text before the last edit, order, x is deleted
 //   use/<lobby>/<sheet> {hp, tmp, <pool>}    HP now, temporary HP, and how many of each pool are used
@@ -8,7 +8,7 @@ import { openStore } from './store.js'; import { pic, upload } from '/ur/js/data
 const $ = i => document.getElementById(i), GM = document.body.dataset.role === 'gm', app = $('app'), pop = $('pop'), store = openStore('ur2-sheets'), S = () => store.state || {}, Q = location.search;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), lab = t => `aria-label="${esc(t)}" title="${esc(t)}"`, btn = (t, a, c = '', x = '') => `<button type="button" class="${c}" data-a="${esc(a)}" ${x}>${t}</button>`;
 const IC = { back: '<path d="M15 5l-7 7 7 7"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>' }, I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-const FILES = { 'level-3': 'Level 3', 'level-5': 'Level 5' }, file = {}; let draft = null, open = null, tt;
+const FILES = { 'level-1': 'Level 1', 'level-3': 'Level 3', 'level-5': 'Level 5' }, file = {}; let draft = null, open = null, tt;
 const toast = (h, ms = 3000) => { const e = $('toast'); e.textContent = h; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, ms); };
 async function put(u) { const r = await store.update(u); if (!r.ok) toast('That did not save. Check your wifi.'); return r.ok; }
 const at = () => location.hash.slice(1).split('/').map(s => key(s)).filter(s => s !== 'x'), go = (...p) => { location.hash = p.join('/'); };
@@ -71,12 +71,12 @@ function preview() { const h = { id: 'preview', s: parse(draft.t) }, e = $('pv')
 let code; let live; function listView() {
   const on = live?.state?.qr?.l; return `<header class="w top"><h1>Lobbies</h1>${btn('Table', 'gmtable')}</header><div class="w lobs">${lobbies().map(l => `<section class="lob">${code ? code(link(l.id)) : '<div class="qr"></div>'}<div><input data-n="${l.id}" value="${esc(l.n)}" maxlength="40" aria-label="Lobby name"><p class="s">${sheets(l.id).length} sheets</p><div class="r wrap">${btn('Open', 'to:' + l.id, 'go')}${btn(on === l.id ? 'On the TV' : 'QR on the TV', 'tvqr:' + l.id, '', `aria-pressed="${on === l.id}"`)}${btn('Copy link', 'link:' + l.id)}${btn('Copy lobby', 'dup:' + l.id)}${btn('Delete', 'dellob:' + l.id, 'bad')}</div></div></section>`).join('')}</div><div class="w">${btn(I('plus') + ' New lobby', 'lobby')}</div>`;
 }
-/* ---------- a player's own dice: tap dice to build a roll, then Roll. It stays in this page and is never sent ---------- */
-const DICE = [4, 6, 8, 10, 12, 20], fresh = () => ({ d: {}, m: 0, r: null }); let tray = fresh();
+/* ---------- a player's own dice: tap dice to build a roll, then Roll. It stays in this page, unless they roll it on the TV ---------- */
+const DICE = [4, 6, 8, 10, 12, 20], fresh = () => ({ d: {}, m: 0, r: null }); let tray = fresh(), tvt;
 const said = () => DICE.filter(d => tray.d[d]).map(d => tray.d[d] + 'd' + d).join(' + ') + (tray.m ? ` ${tray.m < 0 ? '-' : '+'} ${Math.abs(tray.m)}` : '');
 function diceUI() {
   const e = $('dice'); if (!e) return; const [l, id] = at(); e.hidden = !!draft || !id || !one(l, id); document.body.classList.toggle('bar', !e.hidden); if (e.hidden) return; const any = Object.keys(tray.d).length, r = tray.r;
-  const h = `<div class="w">${!any ? '' : `<div class="tray">${r ? `<b class="tot">${r.tot}</b><p><span>${said()}</span><small>${r.l.map(([d, v]) => `<span aria-label="d${d}: ${v}" class="${d === 20 && v === 20 ? 'hi' : d === 20 && v === 1 ? 'lo' : ''}">${v}</span>`).join(' ')}</small></p>${btn('Again', 'roll')}` : `${btn('-', 'mod:-1', 'sq', lab('Take 1 off'))}<b class="say">${said()}</b>${btn('+', 'mod:1', 'sq', lab('Add 1'))}${btn('Roll', 'roll', 'go')}`}${btn(I('x'), 'clear', 'sq', lab('Clear the dice'))}</div>`}<div class="ds">${DICE.map(d => btn('d' + d, 'die:' + d)).join('')}</div></div>`; if (e._h !== h) e.innerHTML = e._h = h;
+  const h = `<div class="w">${!any ? '' : `<div class="tray">${tray.wait ? '<b class="say">Look at the TV!</b>' : r ? `<b class="tot">${r.tot}</b><p><span>${said()}</span><small>${r.l.map(([d, v]) => `<span aria-label="d${d}: ${v}" class="${d === 20 && v === 20 ? 'hi' : d === 20 && v === 1 ? 'lo' : ''}">${v}</span>`).join(' ')}</small></p>${btn('Again', tray.tv ? 'rolltv' : 'roll')}` : `${btn('-', 'mod:-1', 'sq', lab('Take 1 off'))}<b class="say">${said()}</b>${btn('+', 'mod:1', 'sq', lab('Add 1'))}`}${btn(I('x'), 'clear', 'sq', lab('Clear the dice'))}</div>${r || tray.wait ? '' : `<div class="two2">${btn('Roll', 'roll', 'go')}${btn('Roll on the TV', 'rolltv', 'go')}</div>`}`}<div class="ds">${DICE.map(d => btn('d' + d, 'die:' + d)).join('')}</div></div>`; if (e._h !== h) e.innerHTML = e._h = h;
 }
 /* ---------- drawing ---------- */
 let was = ''; function render() {
@@ -101,8 +101,11 @@ const start = (l, id, t) => { draft = { l, id, t }; diceUI(); was = ''; app.inne
 const setText = t => { draft.t = $('tx').value = t; preview(); };
 const A = {
   to(p) { go(p); }, gmtable() { location.href = '/ur2/' + Q; }, close, hpbox: hpBox, power(i) { open = { i: +i }; powerUI(); }, pool(k) { open = { k }; powerUI(); }, use(k) { spend(k, 1); if (open?.i != null) close(); }, unuse(k) { spend(k, -1); }, hp(d) { hit(+d); },
-  die(d) { if (tray.r) tray = fresh(); tray.d[d] = Math.min(20, (tray.d[d] || 0) + 1); diceUI(); }, mod(n) { tray.m = Math.max(-50, Math.min(50, tray.m + +n)); diceUI(); }, clear() { tray = fresh(); diceUI(); },
-  roll() { const l = DICE.flatMap(d => Array.from({ length: tray.d[d] || 0 }, () => [d, 1 + Math.floor(Math.random() * d)])); tray.r = { l, tot: l.reduce((a, [, v]) => a + v, tray.m) }; $('dice')._h = ''; diceUI(); },
+  die(d) { if (tray.r) tray = fresh(); tray.d[d] = Math.min(20, (tray.d[d] || 0) + 1); diceUI(); }, mod(n) { tray.m = Math.max(-50, Math.min(50, tray.m + +n)); diceUI(); }, clear() { clearTimeout(tvt); tray = fresh(); diceUI(); },
+  // the same shape of roll that table.js makes, so the TV, the GM and the list all know it. The total waits here until the dice have landed there
+  async rolltv() { if (tray.wait) return; const mineNow = tray, by = one(...at())?.s.n || 'Player'; live ??= openStore('ur2-live'); A.roll(); const { l, tot } = tray.r, m = tray.m, n = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t = DICE.filter(d => tray.d[d]).map(d => tray.d[d] + 'd' + d).join('+') + (m ? (m < 0 ? '-' : '+') + Math.abs(m) : ''), d = l.length > 1 || m ? l.length <= 30 ? l.map(q => q[1]).join(' + ') + (m ? ` ${m < 0 ? '-' : '+'} ${Math.abs(m)}` : '') : l.length + ' dice' : '';
+    tray.tv = tray.wait = true; diceUI(); const r = await live.update({ dice: { n, by, t, g: DICE.filter(k => tray.d[k]).map(k => [k, l.filter(q => q[0] === k).map(q => q[1])]), mod: m, tot, d }, [`log/${n}`]: { by, t, tot, d } }); const land = () => { mineNow.wait = false; diceUI(); }; if (!r.ok) { land(); return toast('That did not reach the TV. Check your wifi.'); } tvt = setTimeout(land, 3000); },
+  roll() { tray.tv = false; const l = DICE.flatMap(d => Array.from({ length: tray.d[d] || 0 }, () => [d, 1 + Math.floor(Math.random() * d)])); tray.r = { l, tot: l.reduce((a, [, v]) => a + v, tray.m) }; $('dice')._h = ''; diceUI(); },
   refill() { ask('Refill all HP and uses?', 'Refill', 'refill2'); }, refill2() { const [l, id] = at(); close(); put({ [`use/${l}/${id}`]: null }); render(); },
   edit() { const [l, id] = at(); start(l, id, one(l, id).t); }, cancel() { const [l, id] = at(), fresh = !one(l, id); draft = null; was = ''; if (fresh) go(l); else render(); },
   async save() { const { l, id, t } = draft, h = one(l, id), u = {}; if (!t.trim()) return toast('The sheet is empty.'); if (t !== h?.t) { u[`sh/${l}/${id}/t`] = t; if (h) u[`sh/${l}/${id}/p`] = h.t; else Object.assign(u, { [`sh/${l}/${id}/o`]: Math.max(-1, ...sheets(l).map(q => q.o || 0)) + 1, [`sh/${l}/${id}/x`]: null }); if (!await put(u)) return; toast('Saved'); } draft = null; was = ''; render(); scrollTo(0, 0); },
