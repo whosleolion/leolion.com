@@ -15,6 +15,7 @@ const at = () => location.hash.slice(1).split('/').map(s => key(s)).filter(s => 
 /* ---------- what there is ---------- */
 const lobbies = () => [...new Set([...Object.keys(FILES), ...Object.keys(S().lb || {})])].map((id, i) => ({ id, n: FILES[id] || id, o: i, ...S().lb?.[id] })).filter(l => !l.x).sort((a, b) => a.o - b.o || a.id.localeCompare(b.id));
 function sheets(l) { const m = {}; (file[l] || []).forEach((t, i) => { m[key(parse(t).n)] = { t, o: i, file: t }; }); for (const [k, v] of Object.entries(S().sh?.[l] || {})) m[k] = { ...m[k], ...v }; return Object.entries(m).filter(([, v]) => !v.x && v.t != null).map(([id, v]) => ({ id, ...v, s: parse(v.t) })).sort((a, b) => (a.o || 0) - (b.o || 0) || a.id.localeCompare(b.id)); }
+const mine = s => /^img:/.test(fact(s, 'Picture') || '') ? ' photo' : ''; // an uploaded picture is a photo more often than a token, so it is cropped to a square
 const one = (l, id) => sheets(l).find(h => h.id === id), used = (l, id) => S().use?.[l]?.[id] || {}, left = (l, h, k) => { const p = h.s.pools[k]; return Math.max(0, p.max - (used(l, h.id)['u-' + k] || 0)); };
 const hpNow = (l, h) => Math.min(maxHp(h.s) ?? 0, used(l, h.id).hp ?? maxHp(h.s) ?? 0), tmpHp = (l, h) => used(l, h.id).tmp || 0;
 const free = (id, has) => { let k = id, i = 2; while (has(k)) k = `${id}-${i++}`; return k; };
@@ -24,12 +25,12 @@ const link = l => `${location.origin}/ur2/lobby/#${l}`;
 function lobbyView(l) {
   const L = lobbies().find(q => q.id === l); if (!L) return `<div class="w none"><h1>No lobby here</h1><p>${GM ? 'It may have been deleted.' : 'Ask the GM for the link or the QR code.'}</p>${GM ? btn('All lobbies', 'to:', 'go') : ''}</div>`;
   const all = sheets(l), taken = file[l] === undefined && FILES[l];
-  return `<header class="w top">${GM ? btn(I('back'), 'to:', 'sq', lab('All lobbies')) : ''}<h1>${esc(L.n)}</h1></header><div class="w tiles">${all.map(h => { const p = pic(fact(h.s, 'Picture'), render); return `<a class="tile" href="#${l}/${h.id}" ${paint(h.s)}><span>${esc(h.s.n || 'No name')}</span>${p ? `<img src="${esc(p)}" alt="">` : ''}</a>`; }).join('')}</div>${taken ? '<p class="w s">Loading...</p>' : !all.length ? '<p class="w s">No sheets here yet.</p>' : ''}<div class="w">${GM ? `<div class="r wrap">${btn(I('plus') + ' New sheet', 'new')}</div>` : ''}</div>`;
+  return `<header class="w top">${GM ? btn(I('back'), 'to:', 'sq', lab('All lobbies')) : ''}<h1>${esc(L.n)}</h1></header><div class="w tiles">${all.map(h => { const p = pic(fact(h.s, 'Picture'), render); return `<a class="tile${mine(h.s)}" href="#${l}/${h.id}" ${paint(h.s)}><span>${esc(h.s.n || 'No name')}</span>${p ? `<img src="${esc(p)}" alt="">` : ''}</a>`; }).join('')}</div>${taken ? '<p class="w s">Loading...</p>' : !all.length ? '<p class="w s">No sheets here yet.</p>' : ''}<div class="w">${GM ? `<div class="r wrap">${btn(I('plus') + ' New sheet', 'new')}</div>` : ''}</div>`;
 }
 /* ---------- a sheet ---------- */
 function sheetView(l, id) {
   const h = one(l, id); if (!h) return FILES[l] && file[l] === undefined ? '<p class="w s">Loading...</p>' : `<div class="w none"><h1>No sheet here</h1>${btn('Back to the lobby', 'to:' + l, 'go')}</div>`;
-  const p = pic(fact(h.s, 'Picture'), render); return `<header class="hd" ${paint(h.s)}><div class="w">${btn(I('back'), 'to:' + l, 'sq', lab('Everyone'))}${p ? `<img src="${esc(p)}" alt="">` : ''}<h1>${esc(h.s.n)}</h1>${btn(I('edit'), 'edit', 'sq', lab('Edit as text'))}</div></header><div ${paint(h.s)}>${sheetBody(h.s, { left: k => left(l, h, k), hp: hpNow(l, h), tmp: tmpHp(l, h) })}</div>`;
+  const p = pic(fact(h.s, 'Picture'), render); return `<header class="hd${mine(h.s)}" ${paint(h.s)}><div class="w">${btn(I('back'), 'to:' + l, 'sq', lab('Everyone'))}${p ? `<img src="${esc(p)}" alt="">` : ''}<h1>${esc(h.s.n)}</h1>${btn(I('edit'), 'edit', 'sq', lab('Edit as text'))}</div></header><div ${paint(h.s)}>${sheetBody(h.s, { left: k => left(l, h, k), hp: hpNow(l, h), tmp: tmpHp(l, h) })}</div>`;
 }
 /* ---------- markup mode ---------- */
 const HELP = `# Name
