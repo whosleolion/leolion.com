@@ -4,7 +4,7 @@
 //   lb/<lobby> {n, o, x, as}        name, order, x is deleted, as: the lobby whose sheets it shows for now (heroes.js)
 //   sh/<lobby>/<sheet> {t, p, o, x}  the text, the text before the last edit, order, x is deleted
 //   use/<lobby>/<sheet> {hp, tmp, <pool>}    HP now, temporary HP, and how many of each pool are used
-import { openStore } from './store.js'; import { pic, upload } from '/ur/js/data.js'; import { parse, key, fact, comeBack, backName } from './sheet.js'; import { FILES, sheets as inLobby, fetchFile, upTo, isItem, addItem, dropItem } from './heroes.js'; import { esc, lab, btn, paint, rich, dots, maxHp, backText, sheetBody } from './sheetview.js';
+import { openStore } from './store.js'; import { pic, upload } from '/ur/js/data.js'; import { parse, key, fact, comeBack, backName } from './sheet.js'; import { FILES, sheets as inLobby, fetchFile, upTo, isItem, addItem, dropItem } from './heroes.js'; import { esc, lab, btn, paint, rich, dots, maxHp, backText, sheetBody } from './sheetview.js?v=2';
 const $ = i => document.getElementById(i), GM = document.body.dataset.role === 'gm', app = $('app'), pop = $('pop'), store = openStore('ur2-sheets'), S = () => store.state || {}, Q = location.search;
 const IC = { back: '<path d="M15 5l-7 7 7 7"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>' }, I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const file = {}; let draft = null, open = null, tt;
