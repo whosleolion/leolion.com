@@ -23,7 +23,7 @@ dialog{border:0;padding:18px;width:min(400px,calc(100vw - 28px));border-radius:1
 .im{display:grid;grid-template-columns:44px 78px 1fr 44px;gap:6px 10px;align-items:center;margin-top:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}.im .ck{display:flex;align-items:center;gap:8px;margin:0;font-weight:500}.im+button{margin-top:10px;width:100%}dialog{max-height:calc(100dvh - 28px);overflow:auto}
 #nav{display:none}
 [data-role=play]{grid-template:"main dice" minmax(0,1fr)/minmax(0,1fr) 264px}
-[data-role=tv]{display:block;background:#15171b;color:#fff;cursor:default}[data-role=tv] main{position:fixed;inset:0}[data-role=tv] #bd{cursor:default}
+[data-role=tv]{display:block;background:#15171b;color:#fff}[data-role=tv] main{position:fixed;inset:0}[data-role=tv] #bd{cursor:inherit}
 #title{position:fixed;inset:0;background:#1f45b5;display:grid;place-content:center;text-align:center;gap:3vh}#title h1{font-size:18vh}#title p{font-size:4.4vh;margin:0}#cr{position:fixed;right:2vw;bottom:2vh;margin:0;font-size:1.9vh}
 #say{position:fixed;inset:0;background:rgba(21,23,27,.8);display:grid;place-content:center;text-align:center;padding:0 5vw;font:800 13vh/1.05 Anybody,sans-serif;overflow-wrap:anywhere;text-wrap:balance;transition:opacity .25s}#say:has(~#throw.on){opacity:0}
 #throw{position:fixed;inset:0;background:rgba(21,23,27,.74);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}#throw.on{opacity:1;visibility:visible}#throw canvas{position:absolute;inset:0;width:100%;height:100%}#sum{position:absolute;inset:auto 0 0;padding:0 4vw 4vh;text-align:center;opacity:0}#sum.on{opacity:1;transition:opacity .2s}#sum b{display:block;font:800 24vh/.95 Anybody,sans-serif}#sum p{margin:0;font-size:3.6vh;font-weight:600}
@@ -40,3 +40,4 @@ body,[data-role=play]{grid-template:"top" auto "main" minmax(0,1fr) "nav" auto/m
 #tools .pins button{background:radial-gradient(closest-side,var(--c) 58%,var(--soft) 61% 65%,#0000 68%)}#tools .pins button[aria-pressed=true]{background:radial-gradient(closest-side,var(--c) 58%,var(--soft) 61% 65%,var(--bg) 68% 78%,var(--ink) 81% 97%,#0000 100%)}
 #undice{position:absolute;right:10px;bottom:72px;z-index:9;background:#fff;color:#15171b;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 [data-role=gm] #throw{pointer-events:none;z-index:8;background:rgba(21,23,27,.6)}[data-role=gm] #sum{color:#fff}[data-role=gm] #sum b{font-size:min(20vh,150px)}[data-role=gm] #sum p{font-size:clamp(16px,2.6vh,24px)}
+#full{position:fixed;right:20px;top:20px;z-index:20;background:#fff;color:#15171b;box-shadow:0 2px 10px rgba(0,0,0,.35);min-height:52px;padding-inline:20px;font-size:18px}#full[hidden]{display:none}

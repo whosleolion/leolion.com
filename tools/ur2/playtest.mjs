@@ -43,5 +43,7 @@ try {
   // an announcement stays on the TV until it is taken down
   await a(gm, 'say'); await gm.keyboard.press('Enter'); assert.ok(await gm.locator('#pop').isVisible(), 'an empty one does nothing'); await gm.keyboard.type('Krampus <b>is here</b>'); await gm.keyboard.press('Enter'); await gm.waitForTimeout(250); assert.equal(await tv.locator('#say').innerText(), 'Krampus <b>is here</b>'); assert.ok(await tv.locator('#say').isVisible()); if (process.argv[2]) { await tv.screenshot({ path: process.argv[2] + '/say-tv.png' }); await gm.screenshot({ path: process.argv[2] + '/say-gm.png' }); }
   await a(gm, 'unsay'); await gm.waitForTimeout(250); assert.ok(await tv.locator('#say').isHidden()); await a(gm, 'say'); await gm.keyboard.press('Escape');
+  // the TV's full screen button
+  { const v = await page('tv/', { viewport: { width: 1280, height: 720 } }), f = v.locator('#full'), full = () => v.evaluate(() => !!document.fullscreenElement); assert.ok(await f.isVisible()); await shot(v, 'full'); await w(5000); assert.ok(await f.isHidden(), 'out of the way'); await v.mouse.move(300, 300); assert.ok(await f.isVisible()); await f.click(); await w(400); assert.ok(await full()); await v.mouse.move(500, 300); assert.ok(await f.isHidden()); await v.evaluate(() => document.exitFullscreen()); await w(300); assert.ok(await f.isVisible()); }
   assert.deepEqual(errs, []); console.log('ok');
 } catch (e) { console.log(String(e.stack).slice(0, 900), errs); process.exitCode = 1; } await b.close(); srv.closeAllConnections?.(); srv.close();
