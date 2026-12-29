@@ -10,7 +10,7 @@ export const maxHp = s => num(fact(s, 'HP'));
 const HIDE = ['hp', 'ac', 'speed', 'color', 'picture', 'stats', 'saves'], AB = ['str', 'dex', 'con', 'int', 'wis', 'cha'], sg = n => (n < 0 ? '-' : '+') + Math.abs(n);
 const list = v => (v || '').split(',').map(q => /^\s*(.+?)\s+([-+]?\d+)\s*$/.exec(q)).filter(Boolean).map(m => [m[1], m[2]]);
 function card(s, now, p, i) { const n = p.pool ? now.left(p.pool) : null, own = p.pool && !s.pools[p.pool].shared; return btn(`<b>${esc(p.n)}</b><span>${own ? dots(n, s.pools[p.pool].max) : ''}${esc(p.when)}</span>`, 'power:' + i, `card${p.big ? ' big' : ''}${n === 0 ? ' out' : ''}`); }
-// now: { left(pool), hp, tmp }, what this player has used so far
+// now: { left(pool), hp, tmp }, what this player has used so far. add: a button for a new item
 export function sheetBody(s, now) {
   const max = maxHp(s), hp = now.hp ?? max, tmp = now.tmp || 0, stats = list(fact(s, 'Stats')), sv = Object.fromEntries(list(fact(s, 'Saves')).map(([k, v]) => [k.toLowerCase(), v])), ix = s.pw.map((p, i) => [p, i]), pools = Object.entries(s.pools).filter(([, p]) => p.shared), mine = f => ix.filter(([p]) => f(p)).map(([p, i]) => card(s, now, p, i)).join('');
   const box = ['AC', 'Speed'].filter(k => fact(s, k) != null).map(k => `<div><b class="dis">${esc(fact(s, k))}</b><small>${k}</small></div>`).join('');
@@ -19,5 +19,5 @@ export function sheetBody(s, now) {
     ${s.facts.filter(([k]) => !HIDE.includes(k.toLowerCase()) || (k.toLowerCase() === 'saves' && !stats.length)).map(([k, v]) => `<p class="f"><b>${esc(k)}</b> ${rich(v)}</p>`).join('')}${s.tx.map(t => `<p class="f">${rich(t)}</p>`).join('')}
     ${mine(p => p.big)}<div class="grid">${mine(p => !p.big && !s.pools[p.pool]?.shared)}</div>
     ${pools.map(([k, p]) => `${btn(`<b>${esc(p.n)}</b>${dots(now.left(k), p.max)}`, 'pool:' + k, 'ph' + (now.left(k) ? '' : ' out'))}<div class="grid">${mine(q => !q.big && q.pool === k)}</div>`).join('')}
-    ${words(s).length ? `<div class="r wrap rest">${words(s).map(w => btn(esc(backName(w)), 'rest:' + w)).join('')}</div>` : ''}${max != null || Object.keys(s.pools).length ? btn('Refill HP and uses', 'refill', 'quiet') : ''}</div>`;
+    ${words(s).length ? `<div class="r wrap rest">${words(s).map(w => btn(esc(backName(w)), 'rest:' + w)).join('')}</div>` : ''}<div class="r foot">${max != null || Object.keys(s.pools).length ? btn('Refill HP and uses', 'refill', 'quiet') : ''}${now.add ? btn('+ Item', 'item') : ''}</div></div>`;
 }
