@@ -72,7 +72,7 @@ Roll +7 to hit. Damage is 2d10. Fire damage. Range 120 ft.
 Your toy owl gives one friend advantage on one attack. It can also fly off and scout for you at will.
 
 ## Tinker (During a short rest) [1]
-Get back spells adding up to 3 levels. Tap Undo on those spells to refill them.
+Get back spells adding up to 3 levels. Use Refill to get those spells back.
 
 ## Magic Missile (Action) [1st level spells]
 Launch 3 toy planes at targets within 120 ft. Each one deals 1d4+1 force damage and never misses. Aim them all at one target or split them up.

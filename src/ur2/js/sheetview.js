@@ -19,5 +19,5 @@ export function sheetBody(s, now) {
     ${s.facts.filter(([k]) => !HIDE.includes(k.toLowerCase()) || (k.toLowerCase() === 'saves' && !stats.length)).map(([k, v]) => `<p class="f"><b>${esc(k)}</b> ${rich(v)}</p>`).join('')}${s.tx.map(t => `<p class="f">${rich(t)}</p>`).join('')}
     ${mine(p => p.big)}<div class="grid">${mine(p => !p.big && !s.pools[p.pool]?.shared)}</div>
     ${pools.map(([k, p]) => `${btn(`<b>${esc(p.n)}</b>${dots(now.left(k), p.max)}`, 'pool:' + k, 'ph' + (now.left(k) ? '' : ' out'))}<div class="grid">${mine(q => !q.big && q.pool === k)}</div>`).join('')}
-    ${words(s).length ? `<div class="r wrap rest">${words(s).map(w => btn(esc(backName(w)), 'rest:' + w)).join('')}</div>` : ''}<div class="r foot">${max != null || Object.keys(s.pools).length ? btn('Refill HP and uses', 'refill', 'quiet') : ''}${now.add ? btn('+ Item', 'item') : ''}</div></div>`;
+    ${words(s).length ? `<div class="r wrap rest">${words(s).map(w => btn(esc(backName(w)), 'rest:' + w)).join('')}</div>` : ''}<div class="r foot">${max != null || Object.keys(s.pools).length ? btn('Refill', 'refill', 'quiet') : ''}${now.add ? btn('+ Item', 'item') : ''}</div></div>`;
 }
