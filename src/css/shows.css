@@ -1,0 +1,37 @@
+/* Show pages: plain type, no eyebrows, phone first. Loaded after each page's own style block. */
+
+/* meta line under the title, replaces the tracked caps label above it */
+.show-meta { font-family: var(--font-body); font-size: 1rem; line-height: 1.5; color: var(--muted); margin: 0 0 1.5rem; max-width: 36rem; text-wrap: balance; }
+.show-h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.75rem, 4vw, 2.75rem); line-height: 1; margin: 0 0 1.5rem; text-wrap: balance; }
+
+/* no tracked caps on small text, no pills */
+.proof-block__label, .spec-cell__label, .meta-credit, .meta-review cite, .meta-photo-credit,
+.proof-block__link, .lb__counter, .insomnia-history-venue, .tf-history-venue, .tf-history-year {
+  letter-spacing: 0; text-transform: none; font-size: 0.95rem; font-weight: 500;
+}
+.lock-time { letter-spacing: 0; text-transform: none; }
+.meta-credit { line-height: 1.55; }
+.meta-review cite { font-size: 1rem; }
+.hero-role-tag { all: unset; }
+.hero-role-tag + .hero-role-tag::before { content: " · "; }
+.hero-role-tags { margin: 0 0 1.5rem; color: var(--muted); font-size: 1rem; }
+
+/* buttons: sentence case, thumb-sized */
+.btn { letter-spacing: 0; text-transform: none; font-size: 1rem; font-weight: 600; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; text-align: center; padding: 0.75rem 1.5rem; }
+
+/* decoration off */
+.lock-hero::before, .show-hero-full::before { display: none; }
+
+h1, h2 { text-wrap: balance; }
+.meta-hero__title { font-size: clamp(2.25rem, 8.4vw, 10rem); overflow-wrap: normal; }
+.lock-title { font-size: clamp(3.5rem, 14vw, 14rem); }
+
+@media (max-width: 700px) {
+  .lock-hero, .meta-hero { min-height: 82svh; padding-top: calc(var(--nav-h) + 2rem); }
+  .lock-ctas, .meta-hero__content > div, .shf-content > div:last-child, .contact-ctas { flex-direction: column; align-items: stretch; }
+  .lock-ctas .btn, .meta-hero__content .btn, .shf-content .btn, .contact-ctas .btn { width: 100%; }
+  .section { padding-top: 3rem; padding-bottom: 3rem; }
+  .shf-image { height: 280px; }
+  .proof-block { padding: 1.5rem; }
+  .meta-gallery { grid-template-columns: repeat(2, 1fr); }
+}
